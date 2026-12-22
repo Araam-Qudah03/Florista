@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body class="page">
 <!-- Menu page: Baianati Platform's /menu UX (baianati-reference/platform-ux.md, source/platform-pages/menu.*.html), in Florista's look -->
@@ -37,14 +37,19 @@
 <div class="table-bar" id="tableBar" hidden></div>
 
 <main class="mp" id="menuTop">
-  <div class="wrap mp-head">
-    <h1 class="d-m" data-i18n="mp_title">قائمة المنتجات</h1>
-    <p class="muted" data-i18n="mp_sub"></p>
+  <!-- Menu hero (layout from the 2026-12-22 menu reference): text and search on the start side, a large faded bouquet photo on the end side -->
+  <div class="wrap mp-head mp-hero">
+    <div class="mp-hero-img" aria-hidden="true"><img src="img/scene/menu-hero.webp" alt="" width="869" height="880" fetchpriority="high" decoding="async"></div>
+    <div class="mp-hero-txt">
+    <p class="mp-eyebrow"><span data-i18n="nav_menu">المنيو</span></p>
+    <h1 class="d-l" data-i18n="mp_title">قائمة المنتجات</h1>
+    <p class="kicker mp-sub" data-i18n="mp_sub"></p>
     <form class="search" id="searchForm" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="search" type="search" data-i18n-ph="search_ph" placeholder="ابحث عن منتجك…" autocomplete="off">
       <button class="btn primary xs" type="submit" data-i18n="search_btn">بحث</button>
     </form>
+    </div>
   </div>
 
   <!-- Sticky category tab bar: "All" first, then one pill per category (round image + name) -->
@@ -83,6 +88,6 @@
 
 <script src="data.js?v=1"></script>
 <script src="shop.js?v=1"></script>
-<script src="menu.js?v=1"></script>
+<script src="menu.js?v=2"></script>
 </body>
 </html>

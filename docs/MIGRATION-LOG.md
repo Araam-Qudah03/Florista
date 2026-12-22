@@ -188,3 +188,113 @@ Tools (all were already installed; winget installed nothing):
 - Check every product for options before the storyboard: with none, a "build your item" scene does not apply; a category ("occasions") scene fills its place.
 - Scan the interface strings for colloquial words before checking; the platform's Arabic is standard.
 - Saved platform pages hold a session CSRF token and the platform's Google Maps browser key: both replaced with `REDACTED` in `source/platform-pages/` before the first commit. Redact them right after saving next time.
+
+## Step 4b — Menu layout redesign (prototype)
+
+### Prompt (in full)
+The prompt came with a phone screenshot of a reference menu: a hero with a large faded bouquet photo and a big title, rounded category pills with the active one dark, and a two-column grid of products with arched photos, a number on each photo, name, short description, price and a round + / stepper.
+
+> ENGLISH PROMPT — FLORISTA MENU REDESIGN
+>
+> I want you to redesign ONLY the main menu page/section of my existing FLORISTA website, using the attached reference image as the visual layout inspiration.
+>
+> VERY IMPORTANT: DO NOT CHANGE THE EXISTING WEBSITE IDENTITY OR DESIGN SYSTEM.
+>
+> This is a menu layout redesign only, NOT a website redesign.
+>
+> 1. Preserve the Existing Website
+>
+> * Keep the exact existing color palette.
+> * Keep the current fonts and typography styles.
+> * Keep the existing logo and branding.
+> * Keep all existing visual elements, design language, and styling.
+> * Do not change the header, footer, navigation, buttons, or any other website sections outside the menu.
+> * Do not change any existing content, category names, product names, descriptions, prices, or images.
+>
+> 2. Redesign the Main Menu Layout
+>
+> Use the attached reference image as inspiration for the structure and arrangement:
+>
+> * Create an elegant and visually attractive main menu screen.
+> * Add a beautiful hero section at the top, with a large floral image and a clear title and subtitle.
+> * Display the main menu categories in a horizontal, elegant navigation bar with rounded category buttons.
+> * Make the selected category visually clear using the website’s existing colors.
+> * Display products and collections in a clean, organized grid layout, similar to the reference image.
+> * Use attractive product image presentations, with clear product names, descriptions, and prices.
+> * Keep the layout balanced, modern, premium, and easy to navigate.
+>
+> 3. Preserve the Existing Menu Hierarchy
+>
+> This is extremely important:
+>
+> My existing website already contains main menu categories, and each main category has its own existing subcategories and products.
+>
+> Keep the EXACT same:
+>
+> * Main menu categories.
+> * Subcategories inside every main category.
+> * Products inside each subcategory.
+> * Existing category relationships and navigation structure.
+>
+> Do not delete, rename, merge, add, or replace any categories or subcategories.
+>
+> When a visitor selects a main category, display its existing subcategories. When they select a subcategory, display the products that already belong to it.
+>
+> 4. Responsive Design
+>
+> Make the redesigned menu work perfectly on:
+>
+> * Mobile phones.
+> * Tablets.
+> * Desktop screens.
+>
+> Ensure smooth navigation, clear spacing, beautiful image proportions, and a consistent experience across all screen sizes.
+>
+> 5. Final Instruction
+>
+> Before making any changes, inspect the existing website structure and menu hierarchy.
+>
+> Then redesign ONLY the menu interface to match the visual arrangement and presentation of the attached reference image.
+>
+> Do not rebuild the website. Do not modify existing functionality. Do not change the brand identity, colors, fonts, or content. Only improve the menu’s visual layout and presentation.
+>
+> The final result should look polished, elegant, premium, and professionally designed while still feeling like the exact same FLORISTA website.
+
+### Inspection first
+- The site is still the Step 4 prototype (`prototype/menu.html`, `menu.js`, `styles.css`); there is no `site/` yet.
+- The hierarchy is flat: 10 categories, 336 listed products, each product in one category (`data/menu.json`, from the platform's catalogue). There are **no subcategories** on the platform or in the data. So nothing was added: the 10 categories, their order, their products and the tab → section navigation stay exactly as they are. The reference's text (titles, product names, prices) was not used.
+
+### What was produced
+- `prototype/menu.html`: a hero replaces the plain heading: eyebrow «المنيو», the existing title «قائمة المنتجات» and subtitle, the search field, and a large bouquet photo fading into the page.
+- `prototype/menu.js`: the item card markup became a grid card (photo with its place number and the + / stepper on it, then name, description, price). Same data attributes, actions, item sheet, scroll-spy, collapse, search and unavailable group.
+- `prototype/styles.css`: the menu block rewritten (hero, pill tabs, section titles in display type, 2 / 3 / 4-column grid, arched photos). Palette, fonts, header, footer, buttons and cart bar unchanged.
+- `prototype/img/scene/menu-hero.webp` (869 × 880, 57 KB) made with Pillow from `img/scene/bouquet.jpg`; the JPEG stays.
+- `docs/DESIGN.md`: ordering-screen note, menu hero, tab bar, section and card updated.
+
+| From | To | Why |
+|---|---|---|
+| Plain page heading + search | Hero: eyebrow, display title, kicker subtitle, search, faded bouquet photo | Requested; layout from the reference, texts are the page's existing ones |
+| List rows (photo on the side), max 900 px | Card grid, 2 / 3 / 4 columns, max 1180 px | Requested; follows the reference's grid |
+| + / stepper in the row footer | + / stepper on the photo's end corner | A 2-column phone card is ~160 px wide: price and stepper do not fit side by side |
+| No item number | «01, 02…» per section on the photo | From the reference; it is the item's place in its section, not new content |
+| Section title Tajawal 22 px | Display type 24–30 px | Closer to the reference's elegant headings, still the existing fonts |
+| One-line description | Up to two lines | Cards are narrower; two lines show more of the existing text |
+
+Behaviour is the platform's as before (platform-ux parity): sticky tabs with "All" first, scroll-spy, tap to scroll, collapsible sections with counts, + → − n +, item sheet on tap, cart bar.
+
+### Checks (visible browser pane)
+- 375 × 812: hero photo beside the title, search full width, 2-column grid, + turns into − 1 + and the cart bar and toast appear; English mirrors correctly («Product list», "Flower Bags 33 items").
+- 768 × 1024: 3 columns; 1366 × 860: 4 columns, desktop arrows on the tab bar.
+- Tapping «ورد أحمر» lands its header under the tab bar and that tab ends active; tapping a card opens the item sheet.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Hero JPEG never painted: every `.jpg` request from the browser pane to the Python server was reset (curl got it fine; `.webp` was fine) | Hero served as WebP like all other prototype images |
+| First screenshots showed the old layout | Browser cache; reloaded with a query string (CSS/JS versions also bumped) |
+| Mid-scroll tabs flicker after a tap in the hidden pane | Smooth scroll started ~1.2 s late in a background page, after the 1100 ms click lock; it lands on the right tab. Existing behaviour, not changed |
+
+### For the next shop's migration
+- Check the real hierarchy before believing a prompt's description: this shop has no subcategories, so "keep the subcategories" meant keeping the flat structure.
+- Serve every prototype image as WebP; JPEGs from `python -m http.server` were reset in the browser pane on this machine.
+- For a 2-column phone grid, put the + / stepper on the photo, not next to the price.

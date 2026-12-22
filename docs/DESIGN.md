@@ -58,7 +58,7 @@ Amiri sits low and tall; Arabic display lines get the larger line height above.
 
 ## 4. Spacing, radius, shadow
 - 4 px grid: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96.
-- Gutter 20 px on phones, 6 % on desktop. Ordering pages max 900 px (menu list) / 1180 px (checkout).
+- Gutter 20 px on phones, 6 % on desktop. Ordering pages max 1180 px (menu grid and checkout).
 - Radius: buttons **999 px** (pill, like ribbons and the round sticker), cards **22 px**, sheets **26 px** (top corners on phones), inputs 14 px, photos inside cards 16 px.
 - Shadow on light: `0 12px 32px rgba(43,38,39,.08)`; sheets `0 24px 60px rgba(43,38,39,.18)`. No hard borders on cards: a 1 px `line` border plus the soft shadow.
 - Petal divider: a soft wavy SVG edge in `cream` between the story and the next section (replaces JO LION's saw-tooth).
@@ -75,19 +75,22 @@ Amiri sits low and tall; Arabic display lines get the larger line height above.
 Hover: primary → `rose-ink`; outline → filled `ink` with `cream` text · Press: scale .97 · Focus: 3 px `rose` ring, 2 px offset.
 
 ### Ordering screens: Baianati Platform's UX in Florista's look
-The menu, item sheet, cart bar and checkout keep the platform's layout and behaviour (`baianati-reference/platform-ux.md`, `source/platform-pages/menu.*.html`, `checkout.*.html`); only colours, type, radius and imagery change. Pages are light (`cream`) under a light glass header.
+The menu, item sheet, cart bar and checkout keep the platform's layout and behaviour (`baianati-reference/platform-ux.md`, `source/platform-pages/menu.*.html`, `checkout.*.html`); only colours, type, radius, imagery and (since 2026-12-22) the menu's presentation change: a hero at the top and a card grid in place of list rows, with the same sections, tabs, actions and behaviour. Pages are light (`cream`) under a light glass header.
 
 #### Header
 64 px, `cream` at 90 % with blur and a hairline. Wordmark logo (30 px tall) on the start side · nav (Home, Menu, How to order) on desktop · AR/EN · call (opens the platform's two-number chooser «اختر رقماً للاتصال») · cart with count bubble (`rose-deep`) · on the home page "Order now". On the story the header turns transparent with white logo and icons over dark scenes, and gets a 2 px `rose` progress bar.
 
+#### Menu hero (menu page)
+Layout from the 2026-12-22 menu reference. Start side: a short `rose-deep` eyebrow with a hairline («المنيو / Menu»), the page title in display type (`d-l`: «قائمة المنتجات / Product list»), the existing subtitle in the `kicker` style (`rose-deep`), then the search field (white, 16 px radius, soft shadow). End side: a large bouquet photo (`img/scene/menu-hero.webp`, from the bouquet scene poster) that fades into the cream page through a radial mask. Phones: title block and photo side by side (photo 42 % wide), search full width underneath. Desktop: photo up to 440 px.
+
 #### Category tab bar (menu page)
-Sticky under the header (and the table bar in a QR session). Pills 46 px tall: a 34 px round category photo + name; «الكل / All» first with a letter disc. Inactive: white, `line` border. Active: `ink` fill, `cream` text, 2 px `rose` ring round the photo. Scroll-spy and tab taps exactly as the platform (see BRIEF §8.5). Arrows 40 px on desktop only.
+Sticky under the header (and the table bar in a QR session). Rounded pills 44 px tall: a 34 px round category photo + name; «الكل / All» first with a letter disc. Inactive: white, `line` border (`petal` on hover). Active: `ink` fill, `cream` text, soft shadow, 2 px `rose` ring round the photo. Scroll-spy and tab taps exactly as the platform (see BRIEF §8.5). Arrows 40 px on desktop only.
 
 #### Menu section
-Title (Tajawal 700, 22 px) · count of orderable items in `stone` («33 منتجاً» / "33 items") · chevron to collapse. Unavailable items in a closed group at the end («منتج واحد غير متوفر حالياً»). None are unavailable today.
+Title (display type, 24–30 px) · count of orderable items in `stone` («33 منتجاً» / "33 items") · chevron to collapse. Unavailable items in a closed group at the end («منتج واحد غير متوفر حالياً»), shown in the same grid. None are unavailable today.
 
-#### Menu row (item card)
-White, 22 px radius, list row: portrait photo on the start side (104–140 px wide, `cover`, the shop front stays visible), name (16–17 px, 700), one-line description in `stone` (most items have none), price (Tajawal 700, `rose-deep`) with the regular price struck through in `stone` when there is a sale price (as on the platform), round **+** (40 px, `rose-deep`, white). After the first add the + becomes an inline stepper (`ink` pill: − n +). The card counts only the plain line of the item (no note), as the platform does.
+#### Menu card (item card)
+Grid of cards: 2 columns on phones, 3 from 700 px, 4 from 1040 px. Photo 4:5 with an arched top (full round top, 22 px bottom corners), `cover`, soft shadow; on hover it lifts 3 px and the photo zooms 4 %. On the photo: the item's place in its section as a small `cream` pill («01», Playfair) on the start corner, and the round **+** (40 px, `rose-deep`, white, soft shadow) on the end corner. After the first add the + becomes the inline stepper (`ink` pill: − n +) in the same place. Under the photo: name (15–17 px, 700), up to two lines of description in `stone` (most items have none), price (Tajawal 700, `rose-deep`) with the regular price struck through in `stone` when there is a sale price. Tapping the card opens the item sheet; the card counts only the plain line of the item (no note), as the platform does.
 
 #### Item sheet
 White. Bottom sheet on phones, centred 560 px dialog on desktop. Photo on `blush` (contain, so the whole arrangement shows) with a round close button; name (display-m); description (line breaks kept: the named items list their flowers line by line); price with strike-through regular price; prep time only when above 0 (all are 0 today, so it never shows); «أي طلبات خاصة؟ — إضافة ملاحظة» opens the note box (250 characters, counter, Save). Footer: quantity stepper + full-width **«إضافة الصنف • total»**. No option groups today; the sheet still renders them if the admin adds options later.

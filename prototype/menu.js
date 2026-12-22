@@ -46,14 +46,18 @@
   }
   // Search text as on the platform (data-search-text): name, description and category, both languages
   const searchText = p => [p.name_ar, p.name_en, p.desc_ar, p.desc_en, catOf[p.cat]?.name_ar, catOf[p.cat]?.name_en].join(" ").toLowerCase();
-  const rowHTML = p => `
+  // Grid card (layout from the 2026-12-22 menu reference): arched photo with its place in the section ("01") and the
+  // + / stepper on the photo, then name, description and price. Same data, actions and item sheet as the list row.
+  const rowHTML = (p, i) => `
     <article class="row${p.available ? "" : " na"}" data-id="${p.id}" data-search="${esc(searchText(p))}">
       <button class="row-open" data-open="${p.id}" ${p.available ? "" : "disabled"} aria-label="${esc(nm(p))}"></button>
-      <div class="row-img"><img src="${p.img}" alt="" loading="lazy" decoding="async" width="220" height="340"></div>
+      <div class="row-img"><img src="${p.img}" alt="" loading="lazy" decoding="async" width="220" height="340">
+        <span class="row-no" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+        <span class="row-act" data-act-for="${p.id}">${actHTML(p)}</span></div>
       <div class="row-body">
         <h3>${esc(nm(p))}</h3>
         ${ds(p) ? `<p>${esc(ds(p))}</p>` : ""}
-        <div class="row-foot"><span class="row-price">${priceHTML(p)}</span><span class="row-act" data-act-for="${p.id}">${actHTML(p)}</span></div>
+        <div class="row-foot"><span class="row-price">${priceHTML(p)}</span></div>
       </div>
     </article>`;
   function renderTabs() {
@@ -73,7 +77,7 @@
           ${on.map(rowHTML).join("")}
           ${off.length ? `<div class="na-group${naOpen.has(c.id) ? " open" : ""}">
             <button class="na-h" data-na="${c.id}" aria-expanded="${naOpen.has(c.id)}"><span>${naText(off.length)}</span><span class="chev" aria-hidden="true"></span></button>
-            <div class="na-list">${off.map(rowHTML).join("")}</div></div>` : ""}
+            <div class="na-list">${off.map((p, i) => rowHTML(p, on.length + i)).join("")}</div></div>` : ""}
         </div></div></section>`;
     }).join("");
     applySearch();
