@@ -696,3 +696,57 @@ Default used (no question asked): **prototype only**, as Baianati chose for the 
 ### For the next shop's migration
 - Keep owner-editable home images in their own table and overlay them on the story at render time; never write them into scenes.json, so a new UI package can replace the story without losing the owner's images.
 - Plan the three owner tools (products, home page images, gallery) as one dashboard nav from the start.
+
+## Step 4 closed — Baianati approved the prototype
+
+### Prompt (in full)
+> Everything is now approved and finalized.
+>
+> Please save and permanently preserve the entire current website exactly as it is.
+>
+> * Confirm that all implemented changes are saved.
+> * Make sure all features and functionality are working correctly.
+> * Preserve the current design, colors, fonts, layouts, menu, homepage, images, and dashboard.
+> * Do not make any additional design changes.
+> * Do not remove, modify, or overwrite anything that has already been completed.
+> * Make sure all changes are saved in the actual project and database, not just as temporary previews.
+>
+> IMPORTANT: Consider the current stage fully completed and approved.
+>
+> I want to move directly to the next stage of the project.
+>
+> Do not restart, redesign, or rebuild anything. Continue from the exact current state of the website and start the next task immediately.
+
+### What was done
+- All six prototype pages (home, menu, checkout, Products, Homepage Management, Bouquet gallery) loaded without errors; menu 336 products, home 6 scenes.
+- Everything committed: `1dad80a` (Steps 4c–4g). The prototype is frozen as the approved design.
+- There is no database yet: the owner's dashboard changes in the prototype live in each browser's storage. Saving them in a real database is what Step 5 builds (BRIEF §8.6–8.8).
+
+## Step 5 (part 1) — development environment and the Laravel project
+
+Started on the same prompt ("start the next task immediately"); JO LION's matching step is its Step 3 (the real storefront in Laravel).
+
+### What was produced
+- **PHP 8.5.14** (winget `PHP.PHP.NTS.8.5`), `php.ini` from `php.ini-development` with curl, fileinfo, gd, intl, mbstring, exif, openssl, pdo_mysql, sodium, zip; 512 MB memory, 25 MB uploads.
+- **Composer 2.11.4** in `%USERPROFILE%\bin` (not on winget; official installer after its SHA-384 signature check).
+- **MySQL 8.4.9** (winget `Oracle.MySQL`), run as the project's own server: config and data in `%USERPROFILE%\baianati-data\florista-mysql` (outside OneDrive), `127.0.0.1:3307` only, utf8mb4. Databases `florista` and `florista_testing`, user `florista`; root has a password. Passwords were generated and saved only in `%USERPROFILE%\baianati-secrets\florista\local-mysql.env` and `site/.env` (not in git).
+- **site/**: Laravel 13.48, Livewire 4.4, Laravel Boost 2.11 (guidelines, 6 skills, MCP for Claude Code), `.env` with Arabic as the default locale and the MySQL connection; first migrations ran. `site/scripts/dev-windows.ps1` starts MySQL after a restart and checks the dependency links. `.claude/launch.json` entry `site` (`php artisan serve`, 127.0.0.1:8000); the welcome page loads.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| JO LION: Laravel Herd + DBngin / Docker MySQL (macOS) | winget PHP + Composer installer + MySQL 8.4 as a user process on port 3307 | Windows; no Docker on this PC; a user process needs no admin rights or service. Port 3307 keeps 3306 free for anything else (JO LION lesson) |
+| JO LION: git initialised inside site/ | site/ is part of the project's one git repo | This project already has git at the root |
+| `vendor/` and `node_modules/` inside site/ | Junctions to `%USERPROFILE%\baianati-data\florista-site-deps` | See problems: OneDrive locks new files. Code stays in site/ (OneDrive and git); only re-downloadable libraries live outside |
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| PHP could not open any https site (`certificate verify failed`) | Avast Web Shield re-signs https traffic with its own root, which Windows trusts but PHP does not. Built `%USERPROFILE%\bin\cacert-windows.pem` from the Windows trusted roots and set `curl.cainfo` / `openssl.cafile` to it. Nothing was turned off |
+| `composer create-project` in OneDrive failed: `rename(...tmp.zip): Access is denied` twice | The same command outside OneDrive worked, so OneDrive locks freshly written files. Built the project outside, moved it into site/, and linked `vendor` / `node_modules` to a folder outside OneDrive; `composer require` inside site/ then worked |
+| A new shell did not see `php` after the winget install | Used the full path in that shell; the PATH is set for new terminals |
+
+### For the next shop's migration
+- On Windows, check for an https-scanning antivirus first (look at the certificate chain of any https site from PowerShell); give PHP a CA file built from the Windows trusted roots.
+- If the project folder is inside OneDrive, put `vendor/` and `node_modules/` outside it from the start (junctions), before the first `composer` or `npm` command.
+- Keep MySQL data outside OneDrive too.

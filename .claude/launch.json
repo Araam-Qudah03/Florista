@@ -7,6 +7,13 @@
       "runtimeArgs": ["-I", "prototype/tools/serve.py", "8770"],
       "port": 8770,
       "url": "http://127.0.0.1:8770"
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "C:\\Users\\User\\AppData\\Local\\Microsoft\\WinGet\\Packages\\PHP.PHP.NTS.8.5_Microsoft.Winget.Source_8wekyb3d8bbwe\\php.exe",
+      "runtimeArgs": ["site/artisan", "serve", "--host=127.0.0.1", "--port=8000"],
+      "port": 8000,
+      "url": "http://127.0.0.1:8000"
     }
   ]
 }
