@@ -6,8 +6,8 @@
   const S = window.FLShowcase;
   const { $, esc, t } = FL;
   FL.strings({
-    ar: { sc_eyebrow: "معرض المحل", sc_title: "من تنسيقاتنا", sc_sub: "باقات مختارة من أعمال المحل", sc_menu: "تصفّح المنيو" },
-    en: { sc_eyebrow: "Our gallery", sc_title: "From our atelier", sc_sub: "Bouquets picked from the shop's work", sc_menu: "Browse the menu" }
+    ar: { sc_eyebrow: "معرض المحل", sc_title: "من تنسيقاتنا", sc_sub: "باقات مختارة من أعمال المحل", sc_menu: "تصفّح الأصناف" },
+    en: { sc_eyebrow: "Our gallery", sc_title: "From our atelier", sc_sub: "Bouquets picked from the shop's work", sc_menu: "Browse categories" }
   });
   const name = b => (FL.lang === "en" && b.name_en) ? b.name_en : b.name_ar;
   const desc = b => (FL.lang === "en" && b.desc_en) ? b.desc_en : b.desc_ar;

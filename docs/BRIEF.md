@@ -321,3 +321,17 @@ From: the home page photos come only from data/scenes.json (the story) and canno
 
 - Prototype (Step 4): `prototype/homepage-admin.html` + `homepage-admin.js`; `home-media.js` stores images in this browser's IndexedDB (`florista_home` / `media`, resized to at most 2000 px, WebP); `app.js` swaps the first scene's poster (and turns off its video) when a main image is set; `home-banners.js` renders the carousel. Live updates between open tabs (BroadcastChannel `fl_home`).
 - Real site (Step 5–7), to build: table `home_media` (`id`, `image_path`, `title_ar`, `title_en`, `text_ar`, `text_en`, `is_published`, `is_hero`, `sort`, timestamps; at most one `is_hero`, enforced in the model); images on the public disk, resized to ≤ 2000 px WebP; Filament page «إدارة الصفحة الرئيسية» (upload, reorder by drag, publish toggle, "make main image" action, delete with confirmation); the home page Blade view reads the main image into the first scene and renders the banner carousel; cache cleared on save so the change is live at once.
+
+
+### 8.9 Categories levels, advance bookings and homepage sections (added 2026-12-22, Step 4h, Baianati's request)
+**Categories («أصناف»).** From «المنيو» to «أصناف» everywhere: Baianati's request. Three levels: categories → subcategories (only when a category has any) → products. The platform has no subcategories, so today every category opens its products; `products.sub_ar` / `sub_en` (nullable) let the owner add them later. Step 5: a nullable `subcategory` on products (or a `subcategories` table if the owner starts using them heavily), routes `/categories`, `/categories/{cat}`, `/categories/{cat}/{sub}`.
+
+**Advance bookings.** From: none on the platform. To: appointments for زينة سيارات (142) and ستاند افتتاح (146). Why: Baianati's request; these are made for a date and time. Rules: slots from the working hours (default every day 10:00–22:00, 60 minutes, 1 booking per slot shop-wide), up to 60 days ahead, at least 3 hours' notice; blocked days/slots; statuses pending → confirmed → done, or rejected / cancelled; only pending and confirmed hold a slot. Step 5:
+- `bookings` (ref, product_id, date, time, name, phone, notes, status, history json, timestamps); the slot check runs in a transaction with a lock (`lockForUpdate` on the slot's rows) so capacity is never exceeded.
+- `booking_settings` (one row: days json, slot_minutes, capacity, horizon_days, notice_hours, categories) and `booking_blocks` (date, time nullable = whole day, reason).
+- Filament resource "Bookings" (list, filters, actions confirm/reject/done/cancel/reschedule, settings page, blocks); API endpoints for the app; push to the app for a new booking, like a new order.
+
+**Homepage sections.** After the story: slider, featured bouquets, shop by occasion, best sellers, bouquet gallery, photo strip, reviews, why Florista; the owner orders, hides and titles them and picks the products. Occasion → category: graduation 138, weddings 140, newborns 145, openings 146, birthdays 139, anniversaries 144 (no new categories). Reviews: only what the owner shows; customers' reviews arrive hidden (the platform has 0 reviews; none are invented). Step 5:
+- `home_settings` (draft json, published json, published_at); preview at `/?preview=1` for signed-in staff only.
+- `reviews` (name, rating 1–5, text, source customer/owner, approved, sort); a rate limit on the public form.
+- Filament page "Homepage" with the same tabs as the prototype.

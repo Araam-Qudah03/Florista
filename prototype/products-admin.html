@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body class="adm">
 <!-- Shop owner's dashboard: Products (prototype of the Filament product resource planned for Step 5) -->
@@ -18,16 +18,17 @@
   <img src="img/brand/wordmark-pink.png" alt="Flò.Rista" width="122" height="31">
   <nav class="adm-nav" aria-label="لوحة المحل">
     <a href="products-admin.html" aria-current="page">المنتجات</a>
+    <a href="bookings-admin.html">الحجوزات</a>
     <a href="homepage-admin.html">إدارة الصفحة الرئيسية</a>
     <a href="showcase-admin.html">معرض الباقات</a>
   </nav>
-  <a class="btn outline xs" href="menu.html" target="_blank" rel="noopener">عرض المنيو ↗</a>
+  <a class="btn outline xs" href="menu.html" target="_blank" rel="noopener">عرض الأصناف ↗</a>
 </header>
 
 <main class="adm-main">
   <div class="adm-head">
     <h1>المنتجات <small>Products</small></h1>
-    <p class="muted">أضف منتجات جديدة، وعدّل الأسماء والأسعار والصور والأوصاف، وانقل المنتجات بين الأقسام، وأخفِها أو احذفها. يظهر كل منتج منشور في قسمه في المنيو بنفس تصميم باقي المنتجات.</p>
+    <p class="muted">أضف منتجات جديدة، وعدّل الأسماء والأسعار والصور والأوصاف، وانقل المنتجات بين الأقسام، وأخفِها أو احذفها. يظهر كل منتج منشور في قسمه في الأصناف بنفس تصميم باقي المنتجات.</p>
     <p class="adm-note">نموذج تجريبي: التغييرات والصور محفوظة في هذا المتصفح فقط، وفي الموقع الحقيقي تُحفظ على الخادم.</p>
   </div>
 
@@ -65,9 +66,15 @@
         <label class="field"><span>السعر قبل الخصم (اختياري)</span><input id="pRegular" type="number" inputmode="decimal" min="0" step="0.01"></label>
       </div>
       <label class="field"><span>القسم *</span><select id="pCat" required></select></label>
+      <div class="adm-2">
+        <label class="field"><span>القسم الفرعي (عربي، اختياري)</span><input id="pSubAr" maxlength="40" list="subList" placeholder="مثال: باقات صغيرة"></label>
+        <label class="field"><span>القسم الفرعي (English، اختياري)</span><input id="pSubEn" maxlength="40" dir="ltr"></label>
+      </div>
+      <datalist id="subList"></datalist>
+      <p class="muted small adm-hint">عند إضافة أقسام فرعية لقسم ما، يعرض الموقع أقسامه الفرعية أولاً، ثم منتجات القسم الفرعي المختار.</p>
       <label class="field"><span>وصف قصير (عربي، اختياري)</span><textarea id="pDescAr" maxlength="300" rows="2"></textarea></label>
       <label class="field"><span>وصف قصير (English، اختياري)</span><textarea id="pDescEn" maxlength="300" rows="2" dir="ltr"></textarea></label>
-      <label class="adm-switch"><input type="checkbox" id="pShown" checked><span>ظاهر في المنيو (منشور)</span></label>
+      <label class="adm-switch"><input type="checkbox" id="pShown" checked><span>ظاهر في الأصناف (منشور)</span></label>
       <label class="adm-switch"><input type="checkbox" id="pAvail" checked><span>متوفر للطلب</span></label>
       <p class="adm-err" id="formErr" hidden></p>
     </div>
@@ -79,8 +86,8 @@
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=8"></script>
-<script src="catalog.js?v=8"></script>
-<script>FLCatalog.boot(["products-admin.js?v=8"], { withHidden: true });</script>
+<script src="data.js?v=10"></script>
+<script src="catalog.js?v=10"></script>
+<script>FLCatalog.boot(["products-admin.js?v=10"], { withHidden: true });</script>
 </body>
 </html>

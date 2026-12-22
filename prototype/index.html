@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body class="home">
-<a class="skip" href="menu.html" data-i18n="skip">تخطَّ القصة إلى المنيو</a>
+<a class="skip" href="menu.html" data-i18n="skip">تخطَّ القصة إلى الأصناف</a>
 
 <!-- Prototype notice: nothing is ever sent from this page -->
 <div class="proto-flag" data-i18n="proto">نموذج تجريبي — لا يتم إرسال أي طلب</div>
@@ -24,7 +24,7 @@
   </a>
   <nav class="hdr-nav" aria-label="Main">
     <button data-act="scene" data-scene="" data-i18n="nav_home">الرئيسية</button>
-    <a href="menu.html" data-i18n="nav_menu">المنيو</a>
+    <a href="menu.html" data-i18n="nav_menu">أصناف</a>
     <button data-open="channels" data-i18n="nav_order_ways">طرق الطلب</button>
   </nav>
   <div class="hdr-actions">
@@ -52,20 +52,52 @@
 
   <div class="petals" aria-hidden="true"></div>
 
-  <!-- ===== Featured banners: the owner's promo images from "Homepage Management" (home-banners.js) ===== -->
-  <section class="banners" id="banners" hidden aria-roledescription="carousel" tabindex="-1">
+  <!-- ===== Homepage sections (Step 4h). Their order, visibility and titles come from the owner's
+       "Homepage Management" (home-config.js, home-sections.js); the scroll story above always comes first. ===== -->
+  <div class="home-secs" id="homeSections">
+
+  <!-- Main image slider: the owner's slides from "Homepage Management" (home-banners.js); shop photos until there are any -->
+  <section class="banners hs" id="banners" data-key="slider" hidden aria-roledescription="carousel" tabindex="-1">
     <div class="bn-wrap">
       <ol class="bn-track" id="bnTrack"></ol>
       <button class="bn-arrow prev" id="bnPrev" type="button" hidden>‹</button>
       <button class="bn-arrow next" id="bnNext" type="button" hidden>›</button>
+      <div class="bn-dots" id="bnDots" hidden></div>
     </div>
-    <div class="bn-dots" id="bnDots" hidden></div>
   </section>
 
-  <!-- ===== Bouquet gallery: the shop owner's picks from the "Homepage Showcase" dashboard (showcase-home.js) ===== -->
-  <section class="showcase" id="showcase" hidden aria-labelledby="scTitle">
+  <!-- Featured bouquets: products the owner picked; same card as the categories pages -->
+  <section class="hs hs-products" id="featured" data-key="featured" hidden>
+    <span class="petal-field" aria-hidden="true"></span>
     <div class="wrap">
-      <div class="sc-head">
+      <div class="hs-head" data-reveal><p class="mp-eyebrow" data-t="eyebrow"></p><h2 class="d-m" data-t="title"></h2><p class="hs-sub" data-t="sub"></p></div>
+      <div class="hs-grid" data-list></div>
+    </div>
+  </section>
+
+  <!-- Shop by occasion: occasion tiles lead to existing categories; the category circles stay below -->
+  <section class="teaser hs" id="menu" data-key="occasions">
+    <div class="wrap">
+      <div class="hs-head" data-reveal><h2 class="d-m" data-t="title" data-i18n="menu_h">تسوّق حسب المناسبة</h2>
+      <p class="muted hs-sub" data-t="sub" data-i18n="menu_teaser"></p></div>
+      <div class="oc-grid" id="occasions"></div>
+      <div class="tz-cats" id="teaserCats" data-reveal></div>
+      <a class="btn primary" href="menu.html" data-i18n="full_menu">تصفّح كل الأصناف</a>
+    </div>
+  </section>
+
+  <!-- Best sellers: products the owner picked (the platform has no sales data yet) -->
+  <section class="hs hs-products alt" id="bestsellers" data-key="bestsellers" hidden>
+    <div class="wrap">
+      <div class="hs-head" data-reveal><p class="mp-eyebrow" data-t="eyebrow"></p><h2 class="d-m" data-t="title"></h2><p class="hs-sub" data-t="sub"></p></div>
+      <div class="hs-row" data-list></div>
+    </div>
+  </section>
+
+  <!-- ===== Bouquet gallery: the shop owner's picks from the "Bouquet gallery" dashboard (showcase-home.js) ===== -->
+  <section class="showcase hs" id="showcase" data-key="showcase" hidden aria-labelledby="scTitle">
+    <div class="wrap">
+      <div class="sc-head" data-reveal>
         <p class="mp-eyebrow" id="scEyebrow"></p>
         <h2 class="d-m" id="scTitle"></h2>
         <p class="sc-sub" id="scSub"></p>
@@ -74,15 +106,32 @@
     </div>
   </section>
 
-  <!-- ===== Occasions teaser: the menu is its own page (menu.html, Baianati Platform's UX) ===== -->
-  <section class="teaser" id="menu">
+  <!-- Moving photo strip: the gallery's photos (shop photos until the owner adds some) -->
+  <section class="hs gal-strip" id="galleryStrip" data-key="gallery" hidden aria-labelledby="galTitle">
+    <div class="hs-head wrap" data-reveal><h2 class="d-m" id="galTitle" data-t="title"></h2></div>
+    <div class="gs-viewport"><div class="gs-track" data-list></div></div>
+  </section>
+
+  <!-- Customer reviews: only reviews the owner approved; guests can send one for approval -->
+  <section class="hs reviews" id="reviews" data-key="reviews" hidden>
+    <span class="petal-field" aria-hidden="true"></span>
     <div class="wrap">
-      <h2 class="d-m" data-i18n="menu_h">تسوّق حسب المناسبة</h2>
-      <p class="muted" data-i18n="menu_teaser"></p>
-      <div class="tz-cats" id="teaserCats"></div>
-      <a class="btn primary" href="menu.html" data-i18n="full_menu">شوف المنيو كامل</a>
+      <div class="hs-head" data-reveal><h2 class="d-m" data-t="title"></h2><p class="hs-sub" data-t="sub"></p></div>
+      <div class="rv-list" data-list></div>
+      <button class="btn outline sm rv-add" type="button" id="rvAdd"></button>
     </div>
   </section>
+
+  <!-- Why choose us -->
+  <section class="hs why" id="why" data-key="why" hidden>
+    <div class="wrap">
+      <div class="hs-head" data-reveal><h2 class="d-m" data-t="title"></h2></div>
+      <ul class="why-list" data-list></ul>
+    </div>
+  </section>
+
+  </div>
+  <div class="preview-bar" id="previewBar" hidden></div>
 </main>
 
 <footer class="foot">
@@ -111,9 +160,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script src="data.js?v=8"></script>
+<script src="data.js?v=10"></script>
 <!-- The owner's product changes (catalog.js) are applied to data.js before the page scripts run -->
-<script src="catalog.js?v=8"></script>
-<script>FLCatalog.boot(["shop.js?v=9", "home-media.js?v=9", "app.js?v=9", "home-banners.js?v=9", "showcase.js?v=9", "showcase-home.js?v=9"]);</script>
+<script src="catalog.js?v=10"></script>
+<script>FLCatalog.boot(["shop.js?v=10", "home-media.js?v=10", "home-config.js?v=10", "app.js?v=10", "home-banners.js?v=10", "showcase.js?v=10", "showcase-home.js?v=10", "home-sections.js?v=10"]);</script>
 </body>
 </html>

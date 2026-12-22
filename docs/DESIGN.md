@@ -153,3 +153,13 @@ Item sheet: a product with several photos shows them in a sideways swipe row wit
 - **Main image**: replaces the first scene's photo, same full-bleed crop and slow push as before; the shop name, texts and buttons stay on top. Optional title / promo text sits in a small cream glass card (rgba(251,247,242,.86), blur 10 px, radius 18) at the bottom-start corner on desktop and across the bottom above the buttons' safe area on phones; title in `rose-deep` display font, text in `stone`.
 - **Featured banners**: cream band after the story, before the bouquet gallery. Wide slides (21:9, radius 28, soft shadow) up to 1180 px on desktop with round white arrows; on phones and tablets 4:5 slides at 86 % width so the next one peeks, swipe only. Text slides get a dark bottom gradient with the title (display font), the promo line and a primary «تصفّح المنيو» button. Dots below (active = long `rose-deep` pill). Auto-advance every 6 s, paused on hover, touch, focus, hidden tab and reduced motion.
 - **Dashboard page** `homepage-admin.html`: current main image card (with «الرجوع إلى الصورة الأصلية»), add / edit form (16:10 drop zone, optional titles and promo texts AR/EN, published and main-image switches), list with order arrows, «اجعلها الرئيسية», hide / publish, edit, delete. The dashboard nav now has three tabs: «المنتجات» · «إدارة الصفحة الرئيسية» · «معرض الباقات».
+
+
+### Categories levels, booking and homepage sections (Step 4h)
+- **Category tiles** reuse the round petal-ringed category picture of the menu; subcategory tiles use the same tile. Breadcrumb «أصناف › …» above the products.
+- **Booking page**: the product card (unified card) beside numbered steps (1 day, 2 time, 3 your details); days are a horizontal row of rounded cards, time slots are pills (free, full, blocked, past). Status badges share colours with the dashboards.
+- **Slider**: large rounded frame (80vh desktop, 78vh phone), slides cross-fade over 1.3 s with a slow zoom (1.1 → 1 over 8 s), caption fades up; dots are thin bars that fill over the 6 s.
+- **Occasion tiles**: arch shape (round top, 26 px bottom corners), photo with a dark gradient, title in the display font; lift and slow zoom on hover.
+- **Photo strip**: alternating heights, edges fade out, moves slowly (80 s per loop, direction follows the language) and pauses on hover.
+- **Reviews**: white cards with rose stars and the quote in the display font. **Why Florista**: four white cards with line icons in a blush circle.
+- **Motion**: fade-up on enter (0.9 s, staggered 70–90 ms), seven petals per section falling only while it is on screen; all of it, the zoom and autoplay are off with reduced motion.

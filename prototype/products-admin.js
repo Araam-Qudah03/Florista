@@ -39,7 +39,7 @@
   function render() {
     const list = filtered(), page = list.slice(0, shown);
     const hidden = products.filter(p => p.hidden).length;
-    $("#count").textContent = `${nProducts(products.length)} · الظاهر في المنيو: ${products.length - hidden}${list.length !== products.length ? ` · المعروض: ${list.length}` : ""}`;
+    $("#count").textContent = `${nProducts(products.length)} · الظاهر في الأصناف: ${products.length - hidden}${list.length !== products.length ? ` · المعروض: ${list.length}` : ""}`;
     $("#empty").hidden = list.length > 0;
     $("#more").hidden = list.length <= shown;
     $("#list").innerHTML = page.map(p => `
@@ -71,7 +71,7 @@
   /* ---------- save helpers: a record holds every field, so the menu needs nothing else ---------- */
   function recordOf(p, patch) {
     return { id: p.id, isNew: !!p.isNew || undefined, name_ar: p.name_ar, name_en: p.name_en, desc_ar: p.desc_ar || "", desc_en: p.desc_en || "",
-      price: p.price, regular: p.regular || null, cat: p.cat, available: p.available, hidden: !!p.hidden, ...patch };
+      price: p.price, regular: p.regular || null, cat: p.cat, sub_ar: p.sub_ar || "", sub_en: p.sub_en || "", available: p.available, hidden: !!p.hidden, ...patch };
   }
   async function keepImages(p) { return (await C.get(p.id))?.images; }
 
@@ -83,10 +83,10 @@
     if (b.dataset.toggle) {
       const k = b.dataset.toggle, v = k === "hidden" ? !p.hidden : !p.available;
       await C.put(recordOf(p, { [k]: v, images: await keepImages(p) }));
-      return toast(k === "hidden" ? (v ? "تم إخفاء المنتج من المنيو" : "تم إظهار المنتج في المنيو") : (v ? "المنتج متوفر للطلب" : "المنتج غير متوفر الآن"));
+      return toast(k === "hidden" ? (v ? "تم إخفاء المنتج من الأصناف" : "تم إظهار المنتج في الأصناف") : (v ? "المنتج متوفر للطلب" : "المنتج غير متوفر الآن"));
     }
     if ("del" in b.dataset) {
-      if (!confirm(`حذف «${p.name_ar}»؟ سيختفي من المنيو ولا يمكن التراجع عن الحذف.`)) return;
+      if (!confirm(`حذف «${p.name_ar}»؟ سيختفي من الأصناف ولا يمكن التراجع عن الحذف.`)) return;
       if (p.isNew) await C.drop(p.id); else await C.put({ id: p.id, deleted: true });
       toast("تم حذف المنتج");
     }
@@ -129,17 +129,24 @@
       $("#pNameAr").value = p.name_ar; $("#pNameEn").value = p.name_en || "";
       $("#pPrice").value = p.price; $("#pRegular").value = p.regular || "";
       $("#pCat").value = p.cat; $("#pDescAr").value = p.desc_ar || ""; $("#pDescEn").value = p.desc_en || "";
+      $("#pSubAr").value = p.sub_ar || ""; $("#pSubEn").value = p.sub_en || "";
       $("#pShown").checked = !p.hidden; $("#pAvail").checked = !!p.available;
     } else {
-      $("#pCat").value = $("#catFilter").value || "";
+      $("#pCat").value = $("#catFilter").value || ""; $("#pSubAr").value = ""; $("#pSubEn").value = "";
       $("#pShown").checked = true; $("#pAvail").checked = true;
     }
-    renderImgs();
+    renderImgs(); subOptions();
     dlg.showModal();
   }
   $("#addBtn").addEventListener("click", () => openForm(null));
+  // Subcategory suggestions: the names already used in the chosen category
+  function subOptions() {
+    const cat = +$("#pCat").value, names = [...new Set(products.filter(p => p.cat === cat && p.sub_ar).map(p => p.sub_ar))];
+    $("#subList").innerHTML = names.map(n => `<option value="${n.replace(/"/g, "&quot;")}">`).join("");
+  }
+  $("#pCat").addEventListener("change", subOptions);
   $("#restoreBtn").addEventListener("click", async () => {
-    if (!editing || !confirm(`استرجاع «${editing.name_ar}» كما كان في المنيو الأصلي؟ ستُلغى كل تعديلاته.`)) return;
+    if (!editing || !confirm(`استرجاع «${editing.name_ar}» كما كان في الأصناف الأصلية؟ ستُلغى كل تعديلاته.`)) return;
     await C.drop(editing.id); dlg.close(); toast("تم استرجاع المنتج الأصلي");
   });
 
@@ -164,6 +171,7 @@
         id, isNew: editing ? (editing.isNew || undefined) : true,
         name_ar, name_en: $("#pNameEn").value.trim(), desc_ar: $("#pDescAr").value.trim(), desc_en: $("#pDescEn").value.trim(),
         price: Math.round(price * 100) / 100, regular: regular != null ? Math.round(regular * 100) / 100 : null, cat,
+        sub_ar: $("#pSubAr").value.trim(), sub_en: $("#pSubEn").value.trim(),
         available: $("#pAvail").checked, hidden: !$("#pShown").checked, images: sameImgs ? undefined : [...imgs]
       });
       dlg.close();

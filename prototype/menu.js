@@ -9,12 +9,14 @@
 
   FL.strings({
     ar: {
-      mp_title: "قائمة المنتجات", mp_sub: "تصفّح تنسيقاتنا واختر اللي بيعبّر عنك", search_ph: "ابحث عن منتجك…", search_btn: "بحث",
-      all: "الكل", no_found: "لم يتم العثور على منتجات.", page_title: "المنيو"
+      mp_title: "أصناف", mp_sub: "تصفّح تنسيقاتنا واختر ما يعبّر عنك", search_ph: "ابحث عن منتجك…", search_btn: "بحث",
+      all: "كل الأصناف", no_found: "لم يتم العثور على منتجات.", page_title: "أصناف",
+      cats_h: "اختر الصنف", subs_h: "اختر القسم", other_sub: "منتجات أخرى", crumb_root: "أصناف"
     },
     en: {
-      mp_title: "Product list", mp_sub: "Browse our arrangements and pick the one that speaks for you", search_ph: "Search for a product…", search_btn: "Search",
-      all: "All", no_found: "No products found.", page_title: "Menu"
+      mp_title: "Categories", mp_sub: "Browse our arrangements and pick the one that speaks for you", search_ph: "Search for a product…", search_btn: "Search",
+      all: "All categories", no_found: "No products found.", page_title: "Categories",
+      cats_h: "Choose a category", subs_h: "Choose a section", other_sub: "Other products", crumb_root: "Categories"
     }
   });
 
@@ -36,6 +38,56 @@
   const collapsed = new Set();     // sections the guest closed
   const naOpen = new Set();        // unavailable groups the guest opened
   let query = "";
+
+  /* ---------- levels (Step 4h): categories -> subcategories -> products ----------
+     menu.html            first screen: the main categories only
+     menu.html#cat-137    a category: its subcategories when it has any, otherwise its products
+     menu.html#cat-137/sub-<name>  the products of one subcategory ("sub-" alone = products without a subcategory)
+     Subcategories come from the owner's Products dashboard (product field sub_ar); the platform has none. */
+  const subKey = p => p && p.sub_ar ? encodeURIComponent(p.sub_ar) : "";
+  const subName = p => (FL.lang === "en" && p.sub_en) || p.sub_ar || "";
+  function subsOf(c) {
+    const m = new Map();
+    itemsOf(c).forEach(p => { const k = subKey(p); if (!m.has(k)) m.set(k, { key: k, name: k ? subName(p) : t("other_sub"), items: [] }); m.get(k).items.push(p); });
+    const list = [...m.values()];
+    return list.some(x => x.key) ? list.sort((a, b) => (a.key ? 0 : 1) - (b.key ? 0 : 1)) : [];
+  }
+  let route = { cat: null, sub: null };
+  function parseRoute() {
+    const m = location.hash.match(/^#cat-(\d+)(?:\/sub-(.*))?$/);
+    route = m && catOf[+m[1]] ? { cat: +m[1], sub: m[2] === undefined ? null : m[2] } : { cat: null, sub: null };
+  }
+  const tileImg = items => (items.find(p => p.available) || items[0] || {}).img || "";
+  function renderLevels() {
+    const searching = !!query, c = route.cat ? catOf[route.cat] : null, subs = c ? subsOf(c) : [];
+    const showCats = !searching && !c, showSubs = !!(!searching && c && subs.length && route.sub === null);
+    $("#catGrid").hidden = !showCats; $("#catBar").hidden = showCats; $("#crumb").hidden = searching || !c;
+    $("#subGrid").hidden = !showSubs; $("#sections").hidden = showCats || showSubs;
+    if (showCats) {
+      $("#catGrid").innerHTML = `<h2 class="lv-h">${t("cats_h")}</h2><div class="lv-grid">` + cats.map(k => {
+        const its = itemsOf(k), n = its.filter(p => p.available).length;
+        return `<a class="lv-tile" href="#cat-${k.id}"><span class="lv-img"><img src="${k.img || tileImg(its)}" alt="" loading="lazy" decoding="async" width="260" height="260"></span><b>${esc(nm(k))}</b><small>${countText(n)}</small></a>`;
+      }).join("") + `</div>`;
+    }
+    if (c) {
+      const sub = route.sub !== null ? subs.find(x => x.key === route.sub) : null;
+      $("#crumb").innerHTML = `<a href="#">${t("crumb_root")}</a><span aria-hidden="true">›</span>` +
+        (sub ? `<a href="#cat-${c.id}">${esc(nm(c))}</a><span aria-hidden="true">›</span><b>${esc(sub.name)}</b>` : `<b>${esc(nm(c))}</b>`);
+    }
+    if (showSubs) {
+      $("#subGrid").innerHTML = `<h2 class="lv-h">${esc(nm(c))}<small>${t("subs_h")}</small></h2><div class="lv-grid">` + subs.map(x =>
+        `<a class="lv-tile" href="#cat-${c.id}/sub-${x.key}"><span class="lv-img"><img src="${tileImg(x.items)}" alt="" loading="lazy" decoding="async" width="260" height="260"></span><b>${esc(x.name)}</b><small>${countText(x.items.filter(p => p.available).length)}</small></a>`).join("") + `</div>`;
+    }
+    applySearch();
+  }
+  function go(hash) { if (location.hash !== hash && !(hash === "#" && !location.hash)) location.hash = hash; else onRoute(); }
+  function onRoute() {
+    parseRoute(); renderLevels();
+    // A category opens with its tab bar under the header; going back to the categories returns to the top
+    const y = route.cat ? $("#catBar").getBoundingClientRect().top + scrollY - navBottom() : 0;
+    if (route.cat || scrollY > y) scrollTo({ top: Math.max(0, y), behavior: "auto" });
+  }
+  addEventListener("hashchange", onRoute);
 
   /* ---------- render ---------- */
   function actHTML(p) {
@@ -89,20 +141,26 @@
   /* ---------- search (filters rows inside the sections; tabs stay) ---------- */
   function applySearch() {
     let shown = 0;
+    const one = !query && route.cat;   // one category (or one subcategory) on screen
     $$(".msec").forEach(sec => {
       let n = 0;
-      $$(".row", sec).forEach(r => { const ok = !query || r.dataset.search.includes(query); r.hidden = !ok; if (ok) n++; });
+      if (one && +sec.dataset.sec !== route.cat) { sec.hidden = true; return; }
+      $$(".row", sec).forEach(r => {
+        const ok = query ? r.dataset.search.includes(query) : route.sub === null || subKey(P[+r.dataset.id]) === route.sub;
+        r.hidden = !ok; if (ok) n++;
+      });
+      if (one) { const cnt = $(".msec-count", sec); if (cnt) cnt.textContent = countText($$(".msec-in > .row:not([hidden])", sec).length); }
       const g = $(".na-group", sec);
       if (g) { g.hidden = !$$(".na-list .row", g).some(r => !r.hidden); if (query && !g.hidden) g.classList.add("open"); }
       sec.hidden = !n; shown += n;
     });
-    $("#empty").hidden = shown > 0;
+    $("#empty").hidden = shown > 0 || (!query && !route.cat) || !$("#subGrid").hidden;
     $("#empty").textContent = t("no_found");
     spy();
   }
   let searchTimer = 0;
-  $("#search").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { query = e.target.value.trim().toLowerCase(); applySearch(); }, 200); });
-  $("#searchForm").addEventListener("submit", e => { e.preventDefault(); query = $("#search").value.trim().toLowerCase(); applySearch(); scrollToKey("all"); });
+  $("#search").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { query = e.target.value.trim().toLowerCase(); renderLevels(); }, 200); });
+  $("#searchForm").addEventListener("submit", e => { e.preventDefault(); query = $("#search").value.trim().toLowerCase(); renderLevels(); if (query) scrollToKey("all"); });
 
   /* ---------- scroll-spy (platform: bindMenuScrollCategorySync / syncActiveCategoryFromScroll / activateCategoryTab) ---------- */
   // getMenuStickyOffset = header (+ QR bar) + tab bar + 12 px. A section is active once its header passes
@@ -124,6 +182,7 @@
   }
   function sync() {
     raf = 0;
+    if (!query) { const k = route.cat ? String(route.cat) : "all"; if (k !== active) markTab(k); return; }   // levels: the tab is the open category
     if (lock) { if (active !== lock) markTab(lock); return; }   // click lock pins the tapped tab
     const line = stickyOffset() + 16;
     let key = "all";
@@ -164,7 +223,7 @@
   /* ---------- clicks ---------- */
   document.addEventListener("click", e => {
     const tab = e.target.closest("[data-tab]");
-    if (tab) { scrollToKey(tab.dataset.tab); return; }
+    if (tab) { if (query) { query = ""; $("#search").value = ""; } go(tab.dataset.tab === "all" ? "#" : `#cat-${tab.dataset.tab}`); return; }
     const add = e.target.closest("[data-add]");
     if (add) { FL.addDirect(+add.dataset.add); return; }
     const dec = e.target.closest("[data-dec]");
@@ -190,13 +249,13 @@
   $("#catNext").addEventListener("click", () => $("#catTabs").scrollBy({ left: (FL.lang === "ar" ? -1 : 1) * 260, behavior: "smooth" }));
 
   FL.onCart(renderActs);
-  FL.onLang(() => { document.title = `${FL.lang === "ar" ? D.shop.name_ar : D.shop.name_en} — ${t("page_title")}`; renderTabs(); renderSections(); });
+  FL.onLang(() => { document.title = `${FL.lang === "ar" ? D.shop.name_ar : D.shop.name_en} — ${t("page_title")}`; renderTabs(); renderSections(); renderLevels(); });
+  parseRoute();
   FL.applyLang();
   FL.maybeQrPop();
 
   // Deep links from the home page: menu.html#cat-140 opens at that section; menu.html?item=3101 opens the item sheet
-  const hash = location.hash.match(/^#cat-(\d+)$/);
-  if (hash) { scrolled = true; requestAnimationFrame(() => scrollToKey(hash[1], true)); }
+  if (route.cat) requestAnimationFrame(onRoute);
   const item = +qs.get("item");
   if (item && P[item]) FL.openItem(item);
 })();

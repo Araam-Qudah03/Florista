@@ -42,7 +42,7 @@
       },
       "buttons": [
         { "label": { "ar": "اطلب الآن", "en": "Order now" }, "style": "primary", "action": "channels" },
-        { "label": { "ar": "شوف المنيو", "en": "See the menu" }, "style": "outline", "action": "menu" }
+        { "label": { "ar": "تصفّح الأصناف", "en": "See categories" }, "style": "outline", "action": "menu" }
       ]
     },
     {

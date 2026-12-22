@@ -51,7 +51,7 @@
   /* ---------- merge: base menu + owner's records ---------- */
   const urlCache = new WeakMap();
   const src = x => { if (typeof x === "string") return x; if (!urlCache.has(x)) urlCache.set(x, URL.createObjectURL(x)); return urlCache.get(x); };
-  const FIELDS = ["name_ar", "name_en", "desc_ar", "desc_en", "price", "regular", "cat", "available", "hidden"];
+  const FIELDS = ["name_ar", "name_en", "desc_ar", "desc_en", "price", "regular", "cat", "sub_ar", "sub_en", "available", "hidden"];
   // Returns the catalogue as products. withHidden: also hidden products (dashboard). Deleted ones are never returned.
   function merge(recs, withHidden) {
     const by = new Map(recs.map(r => [r.id, r]));

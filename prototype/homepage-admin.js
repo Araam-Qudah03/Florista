@@ -90,6 +90,7 @@
         <div class="adm-actions">
           <button class="ghost" data-move="-1" ${i === 0 ? "disabled" : ""} aria-label="نقل للأعلى" title="نقل للأعلى">↑</button>
           <button class="ghost" data-move="1" ${i === list.length - 1 ? "disabled" : ""} aria-label="نقل للأسفل" title="نقل للأسفل">↓</button>
+          ${x.hero || i === 0 ? "" : `<button class="btn soft xs" data-first>اجعلها الأولى</button>`}
           ${x.hero ? "" : `<button class="btn soft xs" data-hero>اجعلها الرئيسية</button>`}
           ${x.hero ? "" : `<button class="btn soft xs" data-toggle>${x.published ? "إخفاء" : "نشر"}</button>`}
           <button class="btn outline xs" data-edit>تعديل</button>
@@ -101,6 +102,7 @@
     const li = e.target.closest(".adm-item"), b = e.target.closest("button"); if (!li || !b) return;
     const r = await H.get(li.dataset.id); if (!r) return;
     if (b.dataset.move) return H.move(r.id, +b.dataset.move);
+    if ("first" in b.dataset) { const n = (await H.all()).findIndex(x => x.id === r.id); for (let k = 0; k < n; k++) await H.move(r.id, -1); return toast("أصبحت الصورة الأولى في السلايدر"); }
     if ("hero" in b.dataset) { await H.setHero(r.id); return toast("تم تعيين الصورة الرئيسية"); }
     if ("toggle" in b.dataset) { await H.save({ ...r, published: !r.published }); return toast(r.published ? "تم إخفاء الصورة" : "تم نشر الصورة"); }
     if ("edit" in b.dataset) return startEdit(r);

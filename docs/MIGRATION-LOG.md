@@ -750,3 +750,313 @@ Started on the same prompt ("start the next task immediately"); JO LION's matchi
 - On Windows, check for an https-scanning antivirus first (look at the certificate chain of any https site from PowerShell); give PHP a CA file built from the Windows trusted roots.
 - If the project folder is inside OneDrive, put `vendor/` and `node_modules/` outside it from the start (junctions), before the first `composer` or `npm` command.
 - Keep MySQL data outside OneDrive too.
+
+
+## Step 4h — Categories levels, advance bookings, homepage sections (prototype)
+
+Backup first: git tag `backup-before-step-4h` on the clean tree after `739fdaa` (restore with `git checkout backup-before-step-4h -- prototype data`).
+
+### The prompt
+> New Website Development Phase – Flower Shop
+>
+> I want to implement a new development phase for my existing flower shop website.
+>
+> Before starting, please understand that the current website is already designed and approved.
+>
+> CRITICAL: DO NOT CHANGE THE EXISTING WEBSITE
+>
+> This is the most important requirement.
+>
+> * Do not redesign the website.
+> * Do not rebuild existing pages.
+> * Do not change the current colors, fonts, branding, or layouts.
+> * Do not delete or modify existing products, images, names, or prices.
+> * Do not remove existing functionality.
+> * Do not overwrite completed work.
+> * Do not change anything unrelated to the requested updates.
+>
+> I only want to ADD the following features and make the specific changes described below.
+>
+> Save a backup of the current working version before implementation.
+>
+> ⸻
+>
+> 1. Rename the Menu to “أصناف”
+>
+> Change the menu name to “أصناف” throughout the website.
+>
+> When visitors navigate from the homepage to “أصناف”, they should see ONLY the main categories.
+>
+> Important navigation structure:
+>
+> * First screen: Main categories only.
+> * When clicking a main category: Display its subcategories.
+> * When clicking a subcategory: Display the products inside it.
+>
+> Do not display all products and subcategories on the main categories screen.
+>
+> Preserve all existing category names, subcategory names, products, images, and prices.
+>
+> Make sure all navigation links open the correct new menu.
+>
+> ⸻
+>
+> 2. Advance Booking System
+>
+> I want to enable advance appointment bookings for these two categories:
+>
+> * زينة السيارات
+> * الستاندات
+>
+> The booking system must allow customers to reserve a product for a specific date and time.
+>
+> Customer Booking Experience
+>
+> Customers should be able to:
+>
+> * Select the desired product.
+> * Choose a specific date.
+> * Select an available time slot.
+> * Enter their name and phone number.
+> * Add additional notes or special requests.
+> * Submit their booking.
+>
+> Shop Owner Dashboard
+>
+> The owner must be able to:
+>
+> * View all incoming bookings.
+> * Confirm or reject bookings.
+> * Change booking dates and times.
+> * Manage available dates and working hours.
+> * Block unavailable time slots.
+> * View customer information and booking details.
+> * Track booking statuses.
+>
+> Prevent double bookings for the same unavailable time slot.
+>
+> Make this a fully functional booking system connected to the actual database.
+>
+> Do not enable appointment booking for other categories unless specifically requested.
+>
+> ⸻
+>
+> 3. Homepage Enhancements
+>
+> I want to add elegant and luxurious visual sections to the existing homepage, inspired by the presentation and shopping experience of Zajel.me.
+>
+> Use Zajel only as inspiration. Do not copy its branding, logo, images, or exact design.
+>
+> IMPORTANT: Add these elements without replacing or redesigning the existing homepage.
+>
+> A. Main Hero Image Slider
+>
+> Add a beautiful, large featured image slider to showcase flower bouquets.
+>
+> Requirements:
+>
+> * Display large, high-quality bouquet images.
+> * Automatically transition between images.
+> * Use smooth and elegant transitions.
+> * Include manual navigation arrows or indicators.
+> * Allow the shop owner to upload and replace images.
+> * Allow the owner to add promotional titles and short descriptions.
+> * Allow the owner to choose which image appears first.
+>
+> B. Featured Bouquets
+>
+> Add a section displaying selected bouquets chosen by the shop owner.
+>
+> * Display elegant product images.
+> * Center the product name underneath each image.
+> * Display the price underneath the name.
+> * Use the existing subtle price background badge.
+> * Keep the product card design consistent with the rest of the website.
+>
+> C. Shop by Occasion
+>
+> Add an elegant visual section for different occasions, such as:
+>
+> * Graduation.
+> * Weddings.
+> * Newborn celebrations.
+> * Openings.
+> * Birthdays.
+> * Anniversaries.
+>
+> Each occasion should lead to its relevant existing category or products.
+>
+> Do not create duplicate categories.
+>
+> D. Best Sellers
+>
+> Add a section showcasing popular or owner-selected products.
+>
+> Allow the shop owner to manage which products appear in this section.
+>
+> E. Floral Gallery
+>
+> Add a beautiful visual gallery showcasing the shop’s actual flower arrangements.
+>
+> Allow the owner to upload, replace, remove, and rearrange the displayed images.
+>
+> F. Customer Reviews
+>
+> Add an elegant customer reviews section with ratings and testimonials.
+>
+> Allow the owner to manage which reviews appear.
+>
+> G. Why Choose Us
+>
+> Add a refined section highlighting the shop’s services and advantages.
+>
+> Keep it minimal, elegant, and consistent with the existing brand.
+>
+> ⸻
+>
+> 4. Elegant Animated Visual Elements
+>
+> I want the homepage to feel more alive and luxurious through subtle animations.
+>
+> Implement the following:
+>
+> 1. Smooth automatic image transitions in the main hero slider.
+> 2. Subtle floating flower petals in selected areas of the homepage.
+> 3. An elegant horizontal scrolling flower gallery.
+> 4. Smooth fade-in effects when images and sections enter the screen.
+> 5. Gentle hover effects on bouquet images and featured cards.
+> 6. Smooth transitions between homepage sections.
+>
+> Animation requirements:
+>
+> * Keep all animations subtle and elegant.
+> * Avoid excessive movement.
+> * Do not make the website feel busy or distracting.
+> * Optimize performance for mobile and desktop.
+> * Respect reduced-motion accessibility preferences.
+>
+> ⸻
+>
+> 5. Homepage Management Dashboard
+>
+> Create a dedicated section in the existing admin dashboard called:
+>
+> “Homepage Management”
+>
+> Give the shop owner the ability to manage the homepage independently.
+>
+> The owner should be able to:
+>
+> * Upload new bouquet images.
+> * Replace the main hero images.
+> * Add promotional banners.
+> * Edit homepage titles and descriptions.
+> * Select featured bouquets.
+> * Manage the floral gallery.
+> * Choose which products appear in Best Sellers.
+> * Show or hide homepage sections.
+> * Change the order of displayed sections.
+> * Publish and unpublish content.
+> * Preview changes before publishing.
+>
+> All uploaded images must be saved in permanent storage.
+>
+> Once the owner publishes changes, they must appear on the actual customer-facing homepage.
+>
+> Do not make this dashboard a visual mockup. All controls must work.
+>
+> ⸻
+>
+> 6. Design and User Experience
+>
+> Maintain the existing flower shop identity.
+>
+> The additional elements should have:
+>
+> * A luxurious floral boutique aesthetic.
+> * Elegant typography.
+> * Beautiful real flower photography.
+> * Refined spacing.
+> * Smooth animations.
+> * Premium image presentation.
+> * Consistent product cards.
+> * Responsive layouts for mobile and desktop.
+>
+> The new elements should complement the current website rather than make it look like a completely different website.
+>
+> ⸻
+>
+> 7. Technical Requirements and Final Testing
+>
+> Before completing the task:
+>
+> * Save and preserve the existing project.
+> * Connect all new features to the actual backend and database.
+> * Make sure image uploads work.
+> * Make sure homepage changes are saved permanently.
+> * Test the booking process from the customer’s side.
+> * Test booking management from the owner’s dashboard.
+> * Test all menu navigation levels.
+> * Test all homepage animations on mobile and desktop.
+> * Ensure existing features continue working.
+> * Ensure no existing data or functionality is lost.
+>
+> FINAL AND MOST IMPORTANT INSTRUCTION
+>
+> I am NOT asking you to redesign my website.
+>
+> I am asking you to develop the existing website by adding the features listed above and making only the explicitly requested changes.
+>
+> Preserve everything that is already completed and working.
+>
+> Do not replace existing components unnecessarily.
+>
+> Do not make changes outside the scope of this request.
+>
+> Implement everything carefully, test it, and make sure the final result is fully functional.
+>
+> The existing website must remain intact while gaining these new capabilities.
+
+### Baianati's answers (2 questions)
+| Question | Answer |
+|---|---|
+| Build in the prototype or straight in Laravel? | Prototype first (browser storage); moved to Laravel in Step 5 |
+| Subcategories: the platform has none | A category opens its products directly; the owner can add subcategories in the Products dashboard, and then the subcategory screen appears |
+
+### Defaults used (no question asked)
+- Booking hours every day 10:00–22:00, 1-hour slots, 1 booking per slot shop-wide, bookable up to 60 days ahead, at least 3 hours' notice. All editable by the owner.
+- Featured bouquets until the owner picks: the first available product of each category in the home order (8). Best sellers: hidden until the owner picks (no sales data to rank honestly).
+- Occasions → existing categories: graduation 138, weddings 140, newborns 145, openings 146, birthdays 139, anniversaries 144. No new categories.
+- Reviews: the platform has 0 reviews, so none are invented. Customers send reviews from the home page; they arrive hidden; the owner shows them or adds reviews received on WhatsApp/Instagram.
+- Section texts and the four "why Florista" points come from the shop's own story texts (scenes.json).
+- Slider until the owner uploads images: four real shop photos with the story's texts.
+
+### What was produced
+- **«أصناف»** replaces «المنيو» in every visible text (nav, titles, buttons, dashboards, scenes.json); English "Categories". The categories page heading now reads «أصناف», and its subtitle is in standard Arabic.
+- **Three levels** on `menu.html`: category tiles → (subcategory tiles when a category has any) → products. Hash routes `#cat-ID` and `#cat-ID/sub-…`, breadcrumb, back button works, search still covers everything. Products dashboard: subcategory fields (AR/EN) with suggestions.
+- **Advance bookings** for زينة سيارات (142) and ستاند افتتاح (146): «احجز موعداً مسبقاً» in their item sheet → `booking.html` (day, free time slot, name, phone, notes → reference number, status «بانتظار التأكيد»). `bookings.js` keeps bookings, blocked slots and settings; the slot is re-counted inside the write transaction, so two customers can never take the same slot.
+- **Bookings dashboard** (`bookings-admin.html`): list with search, status and period filters; confirm, reject, done, cancel, reopen; change date/time (taken slots disabled); customer phone and WhatsApp; history per booking; working hours per day, slot length, capacity, horizon, notice; block a whole day or one slot with a reason.
+- **Homepage sections** after the story: large cross-fade slider (auto 6 s with progress dots, arrows, swipe, keyboard, pause on hover/focus/hidden tab), featured bouquets and best sellers with the unified card (adds to cart), shop by occasion (arch tiles), moving photo strip (bouquet gallery photos, else shop photos), customer reviews with stars and a «شاركنا رأيك» form, "why Florista". Motion: fade-in on enter, a few petals in two sections only while on screen, gentle hover; all off with reduced motion.
+- **Homepage Management** now has tabs: sections (order, show/hide, titles AR/EN, why points), main image & slider («اجعلها الأولى»), featured, best sellers (search, add, order, remove), reviews (show/hide, add, delete, order). Sections and picks are a **draft** until «نشر»; «معاينة» opens `index.html?preview=1`; «تجاهل التغييرات». Images and reviews apply at once (stated on the page).
+
+### Checks
+- Menu levels: 10 tiles → category 142 (12 products, breadcrumb, tab) → back; search «تخرج» 18 results across categories.
+- Booking: validation messages; booking saved and confirmed; double booking refused (two simultaneous attempts: one saved, one refused); reschedule onto a taken slot refused; reject frees the slot; Friday closed and 90-minute slots shown in the calendar; blocked slot shown as blocked.
+- Homepage: draft not visible to customers, visible in preview, visible after publish; order/hide/title changes applied; best sellers appear only when picked; customer review hidden until shown; card adds to cart; owner image replaces the default slides; autoplay, arrows; reduced motion: no autoplay, petals, strip motion or fade-in.
+- Phone 375 px: no sideways scrolling on any page; desktop 1366 px. No script errors on any of the 9 pages.
+- All test bookings, settings, blocks, reviews, images and homepage settings were removed afterwards; products, prices and photos untouched.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| The booking page scrolled sideways on phones | The days row widened its grid column; columns are now `minmax(0,1fr)` with `min-width:0` |
+| The booking page jumped to the selected day | Scroll the days row horizontally only (no `scrollIntoView`) |
+| The booking page wrote into a removed element after a booking was sent | Stop drawing when the form is gone |
+| "Change appointment" offered the current slot | Disabled and labelled «الحالي» |
+| Section visibility fought with scripts that toggle `hidden` themselves | The owner's choice uses a class (`hs-off`) |
+
+### For the next shop's migration
+- Ask early which categories need appointments; build the slot check inside the database transaction (Step 5: a unique index on date + time per active booking, or a locked count when capacity > 1).
+- Give every homepage section a `data-key` from the start, so order, visibility and preview come for free.
+- Never seed reviews; start with a "share your opinion" form and owner approval.
+- Test every new page at 375 px for sideways scrolling: grid and flex children with scrolling rows need `min-width:0`.

@@ -9,24 +9,24 @@
 
   FL.strings({
     ar: {
-      skip: "تخطَّ القصة إلى المنيو", see_menu: "شوف المنيو",
+      skip: "تخطَّ القصة إلى الأصناف", see_menu: "تصفّح الأصناف",
       total: "المجموع", add_to_bag: "أضف للسلة", options_needed: "اختر الخيارات المطلوبة أولاً", required: "مطلوب",
       make_meal: "خليها وجبة", plain: "بدون إضافات", meal: "وجبة", qty: "الكمية",
       ch_delivery: "توصيل للبيت", ch_delivery_l: "الرسوم حسب المسافة: من {f} د.أ",
       ch_pickup: "استلام من المحل", ch_pickup_l: "بدون رسوم توصيل · إربد، دوار اليوسفي",
       ch_table: "على طاولتك", ch_table_on: "طاولتك جاهزة",
-      ch_title: "كيف تحب أن تطلب؟", ch_pick_then_menu: "اختر طريقة الطلب، ثم اختر تنسيقك من المنيو.",
-      menu_h: "تسوّق حسب المناسبة", menu_teaser: "كل التنسيقات في صفحة واحدة — اختر مناسبة أو تصفّح القائمة كاملة.", full_menu: "شوف المنيو كامل"
+      ch_title: "كيف تحب أن تطلب؟", ch_pick_then_menu: "اختر طريقة الطلب، ثم اختر تنسيقك من الأصناف.",
+      menu_h: "تسوّق حسب المناسبة", menu_teaser: "اختر مناسبتك، أو تصفّح كل الأصناف.", full_menu: "تصفّح كل الأصناف"
     },
     en: {
-      skip: "Skip the story to the menu", see_menu: "See the menu",
+      skip: "Skip the story to the categories", see_menu: "See categories",
       total: "Total", add_to_bag: "Add to cart", options_needed: "Pick the required options first", required: "Required",
       make_meal: "Make it a meal", plain: "No extras", meal: "Meal", qty: "Quantity",
       ch_delivery: "Home delivery", ch_delivery_l: "Fee by distance: from {f} JOD",
       ch_pickup: "Pickup from the shop", ch_pickup_l: "No delivery fee · Irbid, Al-Yousefi roundabout",
       ch_table: "At your table", ch_table_on: "Your table is set",
-      ch_title: "How would you like to order?", ch_pick_then_menu: "Pick one, then choose your arrangement from the menu.",
-      menu_h: "Shop by occasion", menu_teaser: "Every arrangement on one page — pick an occasion or see the whole menu.", full_menu: "See the whole menu"
+      ch_title: "How would you like to order?", ch_pick_then_menu: "Pick one, then choose your arrangement from the categories.",
+      menu_h: "Shop by occasion", menu_teaser: "Pick your occasion, or browse every category.", full_menu: "Browse all categories"
     }
   });
   const lang = () => FL.lang;

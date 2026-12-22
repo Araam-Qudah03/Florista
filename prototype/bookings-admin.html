@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة المحل — الحجوزات</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF7F2">
+<link rel="icon" href="img/brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=10">
+</head>
+<body class="adm">
+<!-- Shop owner's dashboard: advance bookings (prototype of the Filament resource planned for Step 5) -->
+<header class="adm-hdr">
+  <img src="img/brand/wordmark-pink.png" alt="Flò.Rista" width="122" height="31">
+  <nav class="adm-nav" aria-label="لوحة المحل">
+    <a href="products-admin.html">المنتجات</a>
+    <a href="bookings-admin.html" aria-current="page">الحجوزات</a>
+    <a href="homepage-admin.html">إدارة الصفحة الرئيسية</a>
+    <a href="showcase-admin.html">معرض الباقات</a>
+  </nav>
+  <a class="btn outline xs" href="menu.html#cat-142" target="_blank" rel="noopener">صفحة الحجز ↗</a>
+</header>
+
+<main class="adm-main">
+  <div class="adm-head">
+    <h1>الحجوزات <small>Bookings</small></h1>
+    <p class="muted">حجوزات زينة السيارات وستاندات الافتتاح. أكّد الحجز أو ارفضه، وغيّر موعده، وحدّد ساعات العمل والأوقات المغلقة. لا يمكن حجز الوقت نفسه مرتين.</p>
+    <p class="adm-note">نموذج تجريبي: الحجوزات محفوظة في هذا المتصفح فقط، وفي الموقع الحقيقي تُحفظ على الخادم.</p>
+  </div>
+
+  <div class="bka-stats" id="stats"></div>
+
+  <div class="bka-tabs" role="tablist">
+    <button role="tab" class="on" data-tab="list" aria-selected="true">الحجوزات</button>
+    <button role="tab" data-tab="hours" aria-selected="false">ساعات العمل</button>
+    <button role="tab" data-tab="blocks" aria-selected="false">إغلاق مواعيد</button>
+  </div>
+
+  <!-- Bookings -->
+  <section class="adm-card" id="tab-list" role="tabpanel">
+    <div class="adm-tools">
+      <input class="adm-search" id="q" type="search" placeholder="ابحث بالاسم أو الهاتف أو رقم الحجز…">
+      <select id="fStatus" aria-label="الحالة">
+        <option value="">كل الحالات</option>
+        <option value="pending">بانتظار التأكيد</option>
+        <option value="confirmed">مؤكد</option>
+        <option value="completed">تم التنفيذ</option>
+        <option value="rejected">مرفوض</option>
+        <option value="cancelled">ملغى</option>
+      </select>
+      <select id="fWhen" aria-label="الفترة">
+        <option value="upcoming">القادمة</option>
+        <option value="today">اليوم</option>
+        <option value="past">السابقة</option>
+        <option value="all">الكل</option>
+      </select>
+    </div>
+    <p class="adm-count muted" id="count"></p>
+    <ol class="bka-list" id="list"></ol>
+    <p class="muted adm-empty" id="empty" hidden>لا توجد حجوزات بهذا البحث.</p>
+  </section>
+
+  <!-- Working hours -->
+  <section class="adm-card" id="tab-hours" role="tabpanel" hidden>
+    <h2>ساعات العمل ومدة الموعد</h2>
+    <form id="hoursForm">
+      <table class="bka-hours"><thead><tr><th>اليوم</th><th>مفتوح</th><th>من</th><th>إلى</th></tr></thead><tbody id="hoursRows"></tbody></table>
+      <div class="bka-set">
+        <label class="field"><span>مدة الموعد</span><select id="sSlot"><option value="30">30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">ساعة</option><option value="90">ساعة ونصف</option><option value="120">ساعتان</option></select></label>
+        <label class="field"><span>عدد الحجوزات في الوقت نفسه</span><input id="sCap" type="number" min="1" max="10" step="1"></label>
+        <label class="field"><span>أقصى مدة للحجز مسبقاً (أيام)</span><input id="sHorizon" type="number" min="1" max="365" step="1"></label>
+        <label class="field"><span>أقل مدة قبل الموعد (ساعات)</span><input id="sNotice" type="number" min="0" max="168" step="1"></label>
+      </div>
+      <p class="muted small">«عدد الحجوزات في الوقت نفسه» = كم سيارة أو ستاند يستطيع المحل تجهيزه في الوقت نفسه. عند امتلاء الوقت لا يظهر للزبائن.</p>
+      <p class="adm-err" id="hoursErr" hidden></p>
+      <button class="btn primary sm" type="submit">حفظ ساعات العمل</button>
+    </form>
+  </section>
+
+  <!-- Blocked dates and slots -->
+  <section class="adm-card" id="tab-blocks" role="tabpanel" hidden>
+    <h2>إغلاق يوم أو وقت</h2>
+    <form id="blockForm" class="bka-block">
+      <label class="field"><span>التاريخ</span><input id="bDate" type="date" required></label>
+      <label class="field"><span>الوقت</span><select id="bTime"><option value="">اليوم كاملاً</option></select></label>
+      <label class="field"><span>السبب (اختياري)</span><input id="bReason" maxlength="60" placeholder="مثال: عطلة، حجز خارجي"></label>
+      <button class="btn primary sm" type="submit">إغلاق</button>
+    </form>
+    <p class="adm-err" id="blockErr" hidden></p>
+    <ol class="adm-list" id="blocks"></ol>
+    <p class="muted adm-empty" id="blocksEmpty" hidden>لا توجد أوقات مغلقة.</p>
+  </section>
+</main>
+
+<!-- Change a booking's date and time -->
+<dialog class="adm-dlg" id="moveDlg" aria-labelledby="moveTitle">
+  <form method="dialog" class="adm-dlg-in" id="moveForm">
+    <div class="adm-dlg-h"><h2 id="moveTitle">تغيير الموعد</h2><button class="ghost" value="cancel" aria-label="إغلاق">✕</button></div>
+    <p class="muted" id="moveWho"></p>
+    <label class="field"><span>التاريخ الجديد</span><input id="mDate" type="date" required></label>
+    <div class="bk-slots" id="mSlots"></div>
+    <p class="adm-err" id="moveErr" hidden></p>
+    <div class="btn-row"><button class="btn primary sm" id="moveSave" value="default">حفظ الموعد الجديد</button><button class="btn outline sm" value="cancel">إلغاء</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=10"></script>
+<script src="catalog.js?v=10"></script>
+<script>FLCatalog.boot(["bookings.js?v=10", "bookings-admin.js?v=10"], { withHidden: true });</script>
+</body>
+</html>

@@ -15,7 +15,8 @@
   const T = {
     ar: {
       proto: "نموذج تجريبي — لا يتم إرسال أي طلب",
-      nav_home: "الرئيسية", nav_menu: "المنيو", nav_order_ways: "طرق الطلب", order_now: "اطلب الآن",
+      book_btn: "احجز موعداً مسبقاً", book_hint: "اختر التاريخ والوقت المناسبين لك، ويؤكّد المحل حجزك.",
+      nav_home: "الرئيسية", nav_menu: "أصناف", nav_order_ways: "طرق الطلب", order_now: "اطلب الآن",
       jod: "د.أ", min: "د", close: "إغلاق", call: "اتصل بنا", call_pick: "اختر رقماً للاتصال",
       call_waiter: "استدعاء الجرسون", waiter_sent: "نموذج: بالموقع الحقيقي بيوصل طلب الجرسون للفريق.",
       table: "طاولة", street_unit: "طلبات السيارة",
@@ -31,7 +32,8 @@
     },
     en: {
       proto: "Prototype — no order is ever sent",
-      nav_home: "Home", nav_menu: "Menu", nav_order_ways: "How to order", order_now: "Order now",
+      book_btn: "Book an appointment", book_hint: "Pick the date and time that suit you; the shop confirms your booking.",
+      nav_home: "Home", nav_menu: "Categories", nav_order_ways: "How to order", order_now: "Order now",
       jod: "JOD", min: "min", close: "Close", call: "Call us", call_pick: "Choose a number to call",
       call_waiter: "Call the waiter", waiter_sent: "Prototype: on the real site the waiter call reaches the team.",
       table: "Table", street_unit: "Car orders",
@@ -139,6 +141,8 @@
 
   /* ---------- item sheet (platform: openMenuProductSheet / updateMenuSheetTotal / addActiveMenuProductToCart) ---------- */
   let cur = null;   // { p, qty, note }
+  // Step 4h: advance booking (date + time slot) for these categories only: Car Decoration, Opening Stands
+  const BOOK_CATS = [142, 146];
   function openItem(id) {
     const p = P[id];
     if (!p || !p.available) return;
@@ -162,6 +166,7 @@
         <h2 class="is-title" id="itemName">${esc(nm(p))}</h2>
         ${ds(p) ? `<p class="is-desc">${esc(ds(p))}</p>` : ""}
         <div class="is-price" id="isPrice"></div>
+        ${BOOK_CATS.includes(p.cat) ? `<a class="is-book" href="booking.html?item=${p.id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>${t("book_btn")}</b><small>${t("book_hint")}</small></span><i aria-hidden="true">‹</i></a>` : ""}
         ${groups ? `<h3 class="is-opts-h">${t("options_h")}</h3><form id="itemForm">${groups}</form>` : ""}
         <div class="note-row"><span class="note-q"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>${t("note_q")}</b><small id="noteSum"></small></span></span>
           <button type="button" class="btn soft xs" id="noteOpen">${t("note_add")}</button></div>
