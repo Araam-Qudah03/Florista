@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة المحل — معرض الباقات</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF7F2">
+<link rel="icon" href="img/brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body class="adm">
+<!-- Shop owner's dashboard: Homepage Showcase (prototype of the Filament resource planned for Step 5) -->
+<header class="adm-hdr">
+  <img src="img/brand/wordmark-pink.png" alt="Flò.Rista" width="122" height="31">
+  <nav class="adm-nav" aria-label="لوحة المحل">
+    <a href="products-admin.html">المنتجات</a>
+    <a href="homepage-admin.html">إدارة الصفحة الرئيسية</a>
+    <a href="showcase-admin.html" aria-current="page">معرض الباقات</a>
+  </nav>
+  <a class="btn outline xs" href="index.html#showcase" target="_blank" rel="noopener">عرض الصفحة الرئيسية ↗</a>
+</header>
+
+<main class="adm-main">
+  <div class="adm-head">
+    <h1>معرض الباقات <small>Bouquet gallery</small></h1>
+    <p class="muted">ارفع صور الباقات، واكتب اسم كل باقة ووصفها، واختر ما يظهر في الصفحة الرئيسية وبأي ترتيب. يظهر أي تغيير في الموقع فوراً.</p>
+    <p class="adm-note">نموذج تجريبي: البيانات والصور محفوظة في هذا المتصفح فقط، وفي الموقع الحقيقي تُحفظ على الخادم.</p>
+  </div>
+
+  <section class="adm-card" aria-labelledby="formTitle">
+    <h2 id="formTitle">إضافة باقة جديدة</h2>
+    <form id="bqForm" novalidate>
+      <div class="adm-form">
+        <div class="adm-photo">
+          <label class="adm-drop" id="drop" for="bqFile">
+            <img id="preview" alt="" hidden>
+            <span id="dropTxt">اضغط لاختيار صورة<br><small>أو اسحب الصورة إلى هنا · JPG / PNG / WebP</small></span>
+          </label>
+          <input type="file" id="bqFile" accept="image/*" class="sr-only">
+          <p class="adm-err" id="fileErr" hidden></p>
+        </div>
+        <div class="adm-fields">
+          <label class="field"><span>اسم الباقة (عربي) *</span><input id="nameAr" maxlength="80" required></label>
+          <label class="field"><span>اسم الباقة (English)</span><input id="nameEn" maxlength="80" dir="ltr"></label>
+          <label class="field"><span>الوصف (عربي)</span><textarea id="descAr" maxlength="300" rows="3"></textarea></label>
+          <label class="field"><span>الوصف (English)</span><textarea id="descEn" maxlength="300" rows="3" dir="ltr"></textarea></label>
+          <label class="adm-switch"><input type="checkbox" id="published" checked><span>يظهر في الصفحة الرئيسية</span></label>
+          <p class="adm-err" id="formErr" hidden></p>
+          <div class="btn-row">
+            <button class="btn primary sm" type="submit" id="saveBtn">إضافة الباقة</button>
+            <button class="btn outline sm" type="button" id="cancelBtn" hidden>إلغاء التعديل</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="adm-card" aria-labelledby="listTitle">
+    <div class="adm-list-h">
+      <h2 id="listTitle">الباقات</h2>
+      <span class="muted" id="listCount"></span>
+    </div>
+    <ol class="adm-list" id="list"></ol>
+    <p class="muted adm-empty" id="empty" hidden>لا توجد باقات بعد. أضف أول باقة من الأعلى.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="showcase.js?v=8"></script>
+<script src="showcase-admin.js?v=8"></script>
+</body>
+</html>

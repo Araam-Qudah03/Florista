@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة المحل — المنتجات</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF7F2">
+<link rel="icon" href="img/brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body class="adm">
+<!-- Shop owner's dashboard: Products (prototype of the Filament product resource planned for Step 5) -->
+<header class="adm-hdr">
+  <img src="img/brand/wordmark-pink.png" alt="Flò.Rista" width="122" height="31">
+  <nav class="adm-nav" aria-label="لوحة المحل">
+    <a href="products-admin.html" aria-current="page">المنتجات</a>
+    <a href="homepage-admin.html">إدارة الصفحة الرئيسية</a>
+    <a href="showcase-admin.html">معرض الباقات</a>
+  </nav>
+  <a class="btn outline xs" href="menu.html" target="_blank" rel="noopener">عرض المنيو ↗</a>
+</header>
+
+<main class="adm-main">
+  <div class="adm-head">
+    <h1>المنتجات <small>Products</small></h1>
+    <p class="muted">أضف منتجات جديدة، وعدّل الأسماء والأسعار والصور والأوصاف، وانقل المنتجات بين الأقسام، وأخفِها أو احذفها. يظهر كل منتج منشور في قسمه في المنيو بنفس تصميم باقي المنتجات.</p>
+    <p class="adm-note">نموذج تجريبي: التغييرات والصور محفوظة في هذا المتصفح فقط، وفي الموقع الحقيقي تُحفظ على الخادم.</p>
+  </div>
+
+  <section class="adm-card">
+    <div class="adm-tools">
+      <button class="btn primary sm" id="addBtn" type="button">+ إضافة منتج جديد</button>
+      <label class="adm-search"><span class="sr-only">بحث</span><input id="q" type="search" placeholder="ابحث باسم المنتج…" autocomplete="off"></label>
+      <label><span class="sr-only">القسم</span><select id="catFilter"></select></label>
+      <label><span class="sr-only">الحالة</span><select id="stFilter">
+        <option value="">كل الحالات</option><option value="shown">ظاهر</option><option value="hidden">مخفي</option>
+        <option value="na">غير متوفر</option><option value="new">جديد</option><option value="changed">معدّل</option>
+      </select></label>
+    </div>
+    <p class="muted adm-count" id="count"></p>
+    <ol class="adm-list" id="list"></ol>
+    <button class="btn outline sm adm-more" id="more" type="button" hidden>عرض المزيد</button>
+    <p class="muted adm-empty" id="empty" hidden>لا توجد منتجات بهذا البحث.</p>
+  </section>
+</main>
+
+<!-- Add / edit product -->
+<dialog class="sheet adm-dlg" id="dlg" aria-labelledby="dlgTitle">
+  <form id="pForm" novalidate>
+    <div class="sh-in">
+      <div class="sh-top"><h2 class="sh-h" id="dlgTitle">إضافة منتج جديد</h2><button class="ghost" type="button" data-close aria-label="إغلاق">✕</button></div>
+      <div class="field"><span>صور المنتج * <small>(الأولى هي صورة البطاقة)</small></span>
+        <div class="adm-imgs" id="imgs"></div>
+        <label class="btn soft sm adm-addimg">+ إضافة صور<input type="file" id="pFiles" accept="image/*" multiple class="sr-only"></label>
+        <p class="adm-err" id="imgErr" hidden></p>
+      </div>
+      <label class="field"><span>اسم المنتج (عربي) *</span><input id="pNameAr" maxlength="90" required></label>
+      <label class="field"><span>اسم المنتج (English)</span><input id="pNameEn" maxlength="90" dir="ltr"></label>
+      <div class="adm-2">
+        <label class="field"><span>السعر (د.أ) *</span><input id="pPrice" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+        <label class="field"><span>السعر قبل الخصم (اختياري)</span><input id="pRegular" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      </div>
+      <label class="field"><span>القسم *</span><select id="pCat" required></select></label>
+      <label class="field"><span>وصف قصير (عربي، اختياري)</span><textarea id="pDescAr" maxlength="300" rows="2"></textarea></label>
+      <label class="field"><span>وصف قصير (English، اختياري)</span><textarea id="pDescEn" maxlength="300" rows="2" dir="ltr"></textarea></label>
+      <label class="adm-switch"><input type="checkbox" id="pShown" checked><span>ظاهر في المنيو (منشور)</span></label>
+      <label class="adm-switch"><input type="checkbox" id="pAvail" checked><span>متوفر للطلب</span></label>
+      <p class="adm-err" id="formErr" hidden></p>
+    </div>
+    <div class="sh-foot">
+      <button class="btn primary" type="submit" id="saveBtn">حفظ ونشر</button>
+      <button class="btn outline sm" type="button" id="restoreBtn" hidden>استرجاع الأصل</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=8"></script>
+<script src="catalog.js?v=8"></script>
+<script>FLCatalog.boot(["products-admin.js?v=8"], { withHidden: true });</script>
+</body>
+</html>

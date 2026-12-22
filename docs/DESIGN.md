@@ -80,19 +80,16 @@ The menu, item sheet, cart bar and checkout keep the platform's layout and behav
 #### Header
 64 px, `cream` at 90 % with blur and a hairline. Wordmark logo (30 px tall) on the start side · nav (Home, Menu, How to order) on desktop · AR/EN · call (opens the platform's two-number chooser «اختر رقماً للاتصال») · cart with count bubble (`rose-deep`) · on the home page "Order now". On the story the header turns transparent with white logo and icons over dark scenes, and gets a 2 px `rose` progress bar.
 
-#### Menu hero (menu page)
-Layout from the 2026-12-22 menu reference. Start side: a short `rose-deep` eyebrow with a hairline («المنيو / Menu»), the page title in display type (`d-l`: «قائمة المنتجات / Product list»), the existing subtitle in the `kicker` style (`rose-deep`), then the search field (white, 16 px radius, soft shadow). End side: a large bouquet photo (`img/scene/menu-hero.webp`, from the bouquet scene poster) that fades into the cream page through a radial mask. Phones: title block and photo side by side (photo 42 % wide), search full width underneath. Desktop: photo up to 440 px.
-
-#### Category tab bar (menu page)
-Sticky under the header (and the table bar in a QR session). Rounded pills 44 px tall: a 34 px round category photo + name; «الكل / All» first with a letter disc. Inactive: white, `line` border (`petal` on hover). Active: `ink` fill, `cream` text, soft shadow, 2 px `rose` ring round the photo. Scroll-spy and tab taps exactly as the platform (see BRIEF §8.5). Arrows 40 px on desktop only.
-
-#### Menu section
-Title (display type, 24–30 px) · count of orderable items in `stone` («33 منتجاً» / "33 items") · chevron to collapse. Unavailable items in a closed group at the end («منتج واحد غير متوفر حالياً»), shown in the same grid. None are unavailable today.
-
-#### Menu card (item card)
-Grid of cards: 2 columns on phones, 3 from 700 px, 4 from 1040 px. Photo 4:5 with an arched top (full round top, 22 px bottom corners), `cover`, soft shadow; on hover it lifts 3 px and the photo zooms 4 %. On the photo: the item's place in its section as a small `cream` pill («01», Playfair) on the start corner, and the round **+** (40 px, `rose-deep`, white, soft shadow) on the end corner. After the first add the + becomes the inline stepper (`ink` pill: − n +) in the same place. Under the photo: name (15–17 px, 700), up to two lines of description in `stone` (most items have none), price (Tajawal 700, `rose-deep`) with the regular price struck through in `stone` when there is a sale price. Tapping the card opens the item sheet; the card counts only the plain line of the item (no note), as the platform does.
+#### Menu page look (redesign 2, 2026-12-22)
+The whole menu screen was redrawn after the menu reference, in a soft "atelier" look. Brand tokens only; one added accent font: **Aref Ruqaa** (Arabic calligraphy) for the subtitle line (Playfair italic in English).
+- **Page:** blush-to-cream background with faint `petal` and `mist` glows; the header glass turns blush on this page.
+- **Hero:** eyebrow «المنيو» between two `rose` hairlines; the title «قائمة المنتجات» very large in display type (46–88 px); the existing subtitle in Aref Ruqaa, `rose-deep`; a round glassy search field. End side: a large bouquet (`img/scene/menu-hero.webp`) feathered into a white glow. Phones: title and photo side by side, subtitle and search full width.
+- **Category bar:** text-only pills (no photos), `stone` text; active pill `ink` with `cream` text and a soft shadow. Blurred blush glass, sticky.
+- **Section heading:** centred: brand flower emblem, the category name in display type (28–40 px), the item count between two hairlines; a round white collapse button on the end side.
+- **Card (product card, every product):** no box. Photo on top: a feathered oval on a white glow, with the item's place in its section («01», small white pill) on the start corner and the **+** (white disc, ink) on the end corner; after the first add the `ink` stepper − n + sits there. Under the photo, centred: the name in display type (17–22 px), then right under it the price in a soft badge (`blush` pill, `rose-deep` Tajawal 700, no border, no shadow; a sale shows the regular price struck through inside the same badge); then up to two lines of description when the product has one. Photo zooms 5 % on hover. Grid 2 / 3 / 4 columns (phone / ≥700 px / ≥1040 px). Every card comes from one template (`menu.js` rowHTML), so new products get it too. The item sheet shows its price in the same badge.
 
 #### Item sheet
+Redesign 2: blush-to-white background, the photo as a feathered oval on a white glow, title, description and price centred; options, note and footer as before.
 White. Bottom sheet on phones, centred 560 px dialog on desktop. Photo on `blush` (contain, so the whole arrangement shows) with a round close button; name (display-m); description (line breaks kept: the named items list their flowers line by line); price with strike-through regular price; prep time only when above 0 (all are 0 today, so it never shows); «أي طلبات خاصة؟ — إضافة ملاحظة» opens the note box (250 characters, counter, Save). Footer: quantity stepper + full-width **«إضافة الصنف • total»**. No option groups today; the sheet still renders them if the admin adds options later.
 
 #### Cart bar
@@ -141,3 +138,18 @@ Library: **GSAP + ScrollTrigger** for the scroll story only (storefront also use
 - Targets ≥ 44 × 44 px (the 36 px stepper buttons sit in a 40 px pill with spacing); visible focus rings; dialogs are native `<dialog>` (focus trap, Esc closes).
 - "Skip the story" link to the menu; `lang` and `dir` follow the language switch.
 - Decorative photos have empty `alt` in lists (the name is next to them); the item sheet photo has the item name.
+
+### Home page bouquet gallery ("Homepage Showcase", 2026-12-22)
+Between the scroll story and the occasions teaser; hidden while the owner has published nothing. Blush-to-cream band; centred eyebrow «معرض المحل» between hairlines, title «من تنسيقاتنا» in display type, calligraphic subtitle (Aref Ruqaa, `rose-deep`). Cards: tall 4:5 photos with an arched top and a soft rose shadow, the place number («01», Playfair), name in display type, two lines of description. Desktop 3 columns with the middle column set lower; tablet 2 columns, staggered; phones a swipeable row (74 % wide cards, snap). Tap → a sheet with the large photo, name, full description and «تصفّح المنيو».
+
+### Shop owner's dashboard pages (prototype only)
+`showcase-admin.html`: white header with the wordmark and «عرض الصفحة الرئيسية»; one card with the form (photo drop zone 4:5, Arabic and English name and description, "shown on the home page" switch) and one card with the list (number, thumbnail, names, shown / hidden badge, ↑ ↓, publish / hide, edit, delete). Standard Arabic. The real dashboard is Filament (Step 5).
+Both pages share a header nav: «المنتجات» · «معرض الصفحة الرئيسية» (active pill in `blush`).
+
+`products-admin.html` (Products): toolbar with «+ إضافة منتج جديد» (primary), search, category filter and status filter (shown / hidden / not available / new / edited); a list of 40 rows at a time (thumbnail, name, price with the struck regular price, category, badges: shown / hidden, not available, new / edited; actions: edit, hide / show, available / not available, delete). Add / edit opens a sheet: photos row (first marked «صورة البطاقة», a star button makes another the card photo, an x button removes one, «+ إضافة صور» picks one or several files, camera on phones), Arabic and English name, price and price before discount side by side, category, Arabic and English short description, published and available switches; «حفظ ونشر» / «حفظ التعديلات», and «استرجاع الأصل» for an edited original product.
+Item sheet: a product with several photos shows them in a sideways swipe row with a small count hint.
+
+### Homepage Management (owner's main image and featured banners)
+- **Main image**: replaces the first scene's photo, same full-bleed crop and slow push as before; the shop name, texts and buttons stay on top. Optional title / promo text sits in a small cream glass card (rgba(251,247,242,.86), blur 10 px, radius 18) at the bottom-start corner on desktop and across the bottom above the buttons' safe area on phones; title in `rose-deep` display font, text in `stone`.
+- **Featured banners**: cream band after the story, before the bouquet gallery. Wide slides (21:9, radius 28, soft shadow) up to 1180 px on desktop with round white arrows; on phones and tablets 4:5 slides at 86 % width so the next one peeks, swipe only. Text slides get a dark bottom gradient with the title (display font), the promo line and a primary «تصفّح المنيو» button. Dots below (active = long `rose-deep` pill). Auto-advance every 6 s, paused on hover, touch, focus, hidden tab and reduced motion.
+- **Dashboard page** `homepage-admin.html`: current main image card (with «الرجوع إلى الصورة الأصلية»), add / edit form (16:10 drop zone, optional titles and promo texts AR/EN, published and main-image switches), list with order arrows, «اجعلها الرئيسية», hide / publish, edit, delete. The dashboard nav now has three tabs: «المنتجات» · «إدارة الصفحة الرئيسية» · «معرض الباقات».

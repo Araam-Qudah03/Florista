@@ -8,10 +8,10 @@
 <link rel="icon" href="img/brand/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
-<body class="page">
+<body class="page menu-page">
 <!-- Menu page: Baianati Platform's /menu UX (baianati-reference/platform-ux.md, source/platform-pages/menu.*.html), in Florista's look -->
 <div class="proto-flag" data-i18n="proto">نموذج تجريبي — لا يتم إرسال أي طلب</div>
 
@@ -43,7 +43,7 @@
     <div class="mp-hero-txt">
     <p class="mp-eyebrow"><span data-i18n="nav_menu">المنيو</span></p>
     <h1 class="d-l" data-i18n="mp_title">قائمة المنتجات</h1>
-    <p class="kicker mp-sub" data-i18n="mp_sub"></p>
+    <p class="mp-sub" data-i18n="mp_sub"></p>
     <form class="search" id="searchForm" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="search" type="search" data-i18n-ph="search_ph" placeholder="ابحث عن منتجك…" autocomplete="off">
@@ -52,7 +52,7 @@
     </div>
   </div>
 
-  <!-- Sticky category tab bar: "All" first, then one pill per category (round image + name) -->
+  <!-- Sticky category tab bar: "All" first, then one text pill per category -->
   <div class="cat-bar" id="catBar">
     <button class="cat-arrow prev" id="catPrev" aria-label="‹">‹</button>
     <nav class="cat-tabs" id="catTabs" aria-label="Categories"></nav>
@@ -86,8 +86,9 @@
 <a class="cart-bar" id="cartBar" href="checkout.html" aria-hidden="true" tabindex="-1"></a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=1"></script>
-<script src="shop.js?v=1"></script>
-<script src="menu.js?v=2"></script>
+<script src="data.js?v=8"></script>
+<!-- The owner's product changes (catalog.js) are applied to data.js before the page scripts run -->
+<script src="catalog.js?v=8"></script>
+<script>FLCatalog.boot(["shop.js?v=8", "menu.js?v=8"]);</script>
 </body>
 </html>

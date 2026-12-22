@@ -298,3 +298,401 @@ Behaviour is the platform's as before (platform-ux parity): sticky tabs with "Al
 - Check the real hierarchy before believing a prompt's description: this shop has no subcategories, so "keep the subcategories" meant keeping the flat structure.
 - Serve every prototype image as WebP; JPEGs from `python -m http.server` were reset in the browser pane on this machine.
 - For a 2-column phone grid, put the + / stepper on the photo, not next to the price.
+
+## Step 4c — Menu redesign 2: a completely new menu look (prototype)
+
+### Prompt (in full)
+> Redesign the entire menu interface from scratch based on the reference image provided.
+>
+> IMPORTANT: The current menu design has NOT changed, and this is not acceptable.
+>
+> I want a completely new visual design for:
+>
+> * The main menu screen.
+> * All main menu categories.
+> * The subcategory screens.
+> * The menu cards, icons, layout, spacing, typography, and visual elements.
+>
+> Do NOT keep the existing menu layout or simply make minor adjustments.
+>
+> Strict requirements:
+>
+> 1. Preserve all existing category names exactly as they are.
+> 2. Preserve every existing branch and its subcategories.
+> 3. Do not delete, rename, add, or rearrange any menu content.
+> 4. Change the visual design only, not the content or functionality.
+> 5. Follow the reference image’s overall design direction, with a more luxurious, elegant, and professional appearance.
+> 6. Make sure the new design is actually implemented across every menu screen, not just the homepage.
+>
+> I expect to see a visibly different and fully redesigned menu, not the same old design.
+
+### What was produced
+- A new look for every menu screen: the menu page (hero, category bar, every category section, cards, unavailable group) and the item sheet. Details in `docs/DESIGN.md` → "Menu page look (redesign 2)".
+- `prototype/menu.html`: `menu-page` body class, Aref Ruqaa font, hero markup. `prototype/menu.js`: text-only tabs, centred section heading with the brand emblem, new card markup. `prototype/styles.css`: the menu and item-sheet blocks rewritten.
+- Content unchanged and checked: 11 tabs ("All" + 10 categories in the same order), 10 sections, 336 products, same names, descriptions and prices. There are still no subcategories (the platform has none), so "subcategory screens" are the category sections.
+
+| From (4b) | To (4c) | Why |
+|---|---|---|
+| Cream page | Blush-to-cream page with soft glows | Reference's soft pink atelier mood |
+| Pills with round category photos | Text-only pills, ink when active | As in the reference; calmer and more elegant |
+| Left-aligned section title | Centred title under the brand emblem, count between hairlines, round collapse button | More luxurious, clearly new |
+| Arched photo with shadow, + on the photo | Feathered oval photo on a white glow; number + emblem line; outline + next to the price | As in the reference |
+| Tajawal item names | Display type (Amiri / Playfair) names | Editorial, premium feel |
+| Kicker subtitle | Aref Ruqaa calligraphy subtitle | The reference's calligraphic accent line |
+| White item sheet, photo on blush block | Blush sheet, oval feathered photo, centred text | The item sheet matches the new menu |
+
+### Checks (visible browser pane)
+- 375 × 812, 768 × 1024, 1366 × 860: hero, pills, centred headings, 2 / 3 / 4-column grid.
+- + becomes − 1 + and the cart bar appears; tapping a card opens the new item sheet; tapping «ستاند افتتاح» lands its heading under the bar and marks that tab. No new console errors.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| The user saw no change after 4b | The live Baianati store is never changed; the new design exists only in the prototype (`http://127.0.0.1:8766/prototype/menu.html`). 4b was also too close to the old look; 4c redraws every menu element |
+| A line-drawn flower on the cards read as a second "+" | Replaced with the brand's pink emblem |
+| Calligraphic subtitle cramped beside the photo on phones | Subtitle spans the full width under title and photo |
+
+### For the next shop's migration
+- When a shop asks for a redesign "like this picture", change every visible element on the first pass (background, tabs, headings, cards, buttons, sheet), not only the layout; small layout changes read as "nothing changed".
+- Tell the user where to see the prototype (local address), and that the live platform store does not change.
+
+## Step 4d — Home page → new menu, and the Homepage Showcase (prototype)
+
+### Prompt (in full)
+> I need you to implement the following updates to my flower shop website. Please follow all instructions carefully.
+>
+> 1. Connect the New Menu to the Homepage
+>
+> The new menu design and its items have already been implemented, but there is still a problem with the homepage navigation.
+>
+> Currently, when visitors navigate from the homepage to the menu, the OLD menu opens instead of the NEW redesigned menu.
+>
+> I need you to:
+>
+> * Connect the homepage directly to the new menu.
+> * Replace all old menu links, buttons, and navigation routes with the new menu.
+> * Ensure that clicking on the menu from anywhere on the homepage opens the new menu immediately.
+> * Remove all remaining references and connections to the old menu.
+> * Make sure the new menu works correctly on desktop and mobile.
+>
+> 2. Add a Homepage Flower Showcase Management Feature
+>
+> I want the shop owner to have full control over the flower bouquets and products displayed on the website’s homepage.
+>
+> Add a new section inside the shop owner’s dashboard called “Homepage Showcase”.
+>
+> The shop owner must be able to:
+>
+> * Upload photos of new flower bouquets.
+> * Add a name and description for each bouquet.
+> * Display selected bouquets directly on the website’s homepage.
+> * Edit bouquet names and descriptions.
+> * Replace or update bouquet photos.
+> * Delete bouquets.
+> * Choose which bouquets are visible on the homepage.
+> * Hide or publish bouquets whenever needed.
+> * Rearrange the display order of bouquets.
+>
+> 3. Homepage Display
+>
+> Create an elegant, luxurious, and visually attractive flower gallery on the homepage.
+>
+> * Display the bouquets selected by the shop owner.
+> * Use high-quality images with an elegant layout.
+> * Make the gallery responsive on mobile and desktop.
+> * Ensure that any changes made by the shop owner appear on the actual customer-facing website.
+> * Allow the shop owner to update the showcased bouquets at any time without needing technical assistance.
+>
+> 4. Important Implementation Requirements
+>
+> * Do not redesign the entire website.
+> * Do not change the existing menu categories, names, items, branches, or their content.
+> * Do not delete any existing functionality.
+> * Do not make unnecessary changes to unrelated sections.
+> * Preserve the current website identity, branding, and overall design direction.
+> * Make sure all new features are connected to the actual backend and database.
+> * Image uploads must be functional, saved, and displayed correctly.
+> * All buttons and dashboard controls must work, not just look functional.
+>
+> FINAL REQUIREMENT:
+>
+> I want both updates fully implemented and working:
+>
+> 1. The homepage must open the NEW menu instead of the old one.
+> 2. The shop owner must be able to upload, manage, and showcase flower bouquet photos directly on the homepage through the dashboard.
+>
+> Please implement and test both features without breaking anything that already works.
+
+Question asked (no source answers it; there is no backend before Step 5): build the showcase in the real stack now, in the prototype only, or record it for Step 5? Baianati's answer: **in the prototype only**. The real version (MySQL + Filament) is specified in BRIEF §8.6 for Step 5.
+
+### 1. Home page → new menu
+- Finding: there is only one menu page. All 23 menu links on the home page (header, skip link, story buttons, occasion tiles, teaser, "see the whole menu") already pointed to `menu.html`. The "old menu" was the browser's **stale cached copy**: `python -m http.server` sends no cache headers, so the browser reused an old `menu.html`, which loaded the old `styles.css?v=2` and `menu.js?v=1`. The home page and checkout also still asked for `styles.css?v=2`. A server from 2026-12-21 was still listening on port 8765 (left running; not started in this session).
+- Fix: `prototype/tools/serve.py`, a threaded server that sends `Cache-Control: no-cache, must-revalidate` on every file; `.claude/launch.json` now runs it on **port 8770** (a fresh address with no stale copies in any browser). Every page loads the same versions (`?v=6`) of `styles.css`, `data.js`, `shop.js` and its page script.
+- Checked: home → skip link → `menu.html` with the new design (375 × 812); home → «مسكة عروس» occasion tile → `menu.html#cat-140`, landed under the tab bar with that tab active (1366 × 860).
+
+### 2. Homepage Showcase (prototype)
+- `prototype/showcase-admin.html` + `showcase-admin.js`: the owner's dashboard page «معرض الصفحة الرئيسية / Homepage Showcase»: upload by click or drag-and-drop (photo resized in the browser to ≤ 1600 px WebP), Arabic name (required) and English name, Arabic and English description, a "shown on the home page" switch, a list with ↑ ↓ reorder, publish / hide, edit (with photo replacement) and delete with a confirmation.
+- `prototype/showcase.js`: the store, IndexedDB (`florista_proto` / `showcase`) with photos as Blobs; changes are broadcast so an open home page updates at once.
+- `prototype/showcase-home.js` + a section in `index.html`: the gallery «من تنسيقاتنا» between the story and the occasions teaser; large view in a sheet with «تصفّح المنيو». Hidden while nothing is published.
+- `styles.css`: gallery and dashboard blocks appended. `docs/DESIGN.md` and `docs/BRIEF.md` §8.6 updated.
+- Checked (browser pane, two tabs): empty submit → «اختر صورة للباقة.»; 3 uploads saved (WebP 20–63 KB) and shown on the home page in order; hide #2, move #3 up, edit #1 (name, description, new photo) → the open home page updated without a reload; data kept after reloading the dashboard; large view opens; 3 columns at 1366 px, swipe row at 375 px; dashboard usable at 375 px; delete asks «حذف «…»؟ لا يمكن التراجع عن الحذف.» and the home page section hides when nothing is left. The 3 test bouquets were deleted after the test, so the showcase starts empty.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| "Old menu" from the home page | Stale browser cache, not an old page: no-cache server on a fresh port, one asset version on every page |
+| No backend exists before Step 5 | Asked Baianati; prototype uses IndexedDB, Step 5 spec in BRIEF §8.6 |
+| `fetch()` of some `.jpg` files is reset in the browser pane, also with the new server (intermittent; WebP always fine) | Tests use WebP files. Owner uploads are read from the file picker in the browser, not over the network, so they are not affected. The home page's own JPEG scene posters can still fail now and then in this pane: existing since Step 4 |
+| Count text «3 باقة» | Arabic number agreement as on the menu: «باقة واحدة / باقتان / 3 باقات / 11 باقة» |
+| Dashboard texts first written in colloquial Arabic | Rewritten in standard Arabic (Step 4 rule) |
+
+### For the next shop's migration
+- Start the prototype with a no-cache server from day one (`prototype/tools/serve.py`) and keep one asset version across all pages; otherwise a redesign "does not show" when visitors arrive from another page.
+- A request that needs a database during the prototype step: ask once whether to start the real stack early; if not, prototype it in IndexedDB and write the real table and Filament resource into the BRIEF right away.
+- Convert scene posters to WebP too; JPEGs were the only files that failed in the browser pane on Windows.
+
+## Step 4e — Product cards: name and price centred, price badge (prototype)
+
+### Prompt (in full)
+> I want to update the design of ALL product cards across the entire website.
+>
+> Product Card Layout
+>
+> For every bouquet and flower product, I want the following layout:
+>
+> 1. Display the product image at the top.
+> 2. Place the product name directly underneath the image, perfectly centered.
+> 3. Place the product price directly below the name, also perfectly centered.
+> 4. Give the price a subtle, elegant background badge to make it stand out.
+> 5. Keep the price badge simple, minimal, and luxurious, without heavy borders, shadows, or unnecessary decorations.
+>
+> Example Layout:
+>
+> [ Product Image ]
+>
+>     شنطة ورد 1
+>     [ 15 JD ]
+>
+> Apply to ALL Products
+>
+> This is extremely important:
+>
+> * Apply this design to EVERY product, not just the first product.
+> * Apply it across ALL menu categories and subcategories.
+> * Apply it to all bouquets, flower arrangements, and other products.
+> * Apply it to existing products and any new products added in the future.
+> * Ensure every product card follows exactly the same alignment and styling.
+> * Make sure the design works correctly on both desktop and mobile screens.
+>
+> Design Requirements
+>
+> * Product names must always be centered.
+> * Prices must always be centered directly below product names.
+> * The price background should be soft, elegant, and visually consistent with the website’s branding.
+> * Maintain equal spacing and consistent alignment across all product cards.
+> * Keep the overall appearance clean, premium, modern, and luxurious.
+>
+> IMPORTANT — DO NOT:
+>
+> * Change any product names.
+> * Change any prices.
+> * Change or replace product images.
+> * Delete or rearrange menu categories.
+> * Modify the menu structure.
+> * Change unrelated website sections or functionality.
+>
+> Final instruction: Implement this as a GLOBAL design update for every product card throughout the entire website. Do not apply it to only one product, one category, or one page. Test all categories and subcategories to ensure the change is applied everywhere.
+
+### What was produced
+- Where product cards exist: only on the menu page; all 336 are built from one template (`menu.js` rowHTML), so the change covers every category and every product added later. The home page has no product grid (story scenes and the owner's bouquet gallery are not product cards; the gallery already centres its names and has no prices). The item sheet got the same price badge for consistency.
+- `prototype/menu.js`: card order is now photo → name → price → description. The number and the + / stepper moved onto the photo so the price sits directly under the name.
+- `prototype/styles.css`: card centred; price badge = `blush` pill, `rose-deep` text, no border or shadow; + is a white disc on the photo; item-sheet price in the same badge. Asset version `?v=7` on every page.
+- `docs/DESIGN.md`: card spec updated.
+
+| From | To | Why |
+|---|---|---|
+| Name start-aligned, number + emblem line between photo and name | Name centred directly under the photo; number on the photo | Requested layout |
+| Price at the start of a footer, + at the end | Price centred right under the name in a soft blush badge; + on the photo | Requested; keeps add-to-cart working |
+| Description between name and price | Description under the price | Price must sit directly below the name |
+| Emblem mark on every card | Removed from the card (still above each section title) | Keeps the card minimal |
+
+### Checks (visible browser pane)
+- Script over all 336 cards (375 × 812): in all 10 categories (33, 15, 61, 27, 73, 12, 45, 39, 24, 7 cards) the name is centred under the photo and the price is centred directly under the name (±1.5 px); badge background #FBEDEE, no border, no shadow. 0 failures.
+- 1366 × 860: 4 columns, same alignment; a sale item (فازة ورد رقم 1) shows the struck regular price inside the badge; + → − 1 + still works; the item sheet shows the badge. Test cart cleared afterwards.
+
+### For the next shop's migration
+- Keep every product card on one template from the start; a "change every card" request is then one edit plus a script check over all cards, not a page-by-page job.
+
+## Step 4f — Product & image management in the owner's dashboard (prototype)
+
+### Prompt (in full)
+> I want to add a fully functional Product & Image Management feature to the shop owner’s dashboard.
+>
+> 1. Add New Products
+>
+> The shop owner must be able to add new flower bouquets and products directly from the dashboard without needing a developer.
+>
+> Provide an “Add New Product” button that allows the owner to:
+>
+> * Upload one or multiple product images.
+> * Enter the product name.
+> * Enter the product price.
+> * Add a short product description (optional).
+> * Select the appropriate existing menu category and subcategory.
+> * Save and publish the product.
+>
+> 2. Manage Existing Products
+>
+> The shop owner must also be able to:
+>
+> * Edit product names and prices.
+> * Replace or upload additional images.
+> * Change product descriptions.
+> * Move products between existing categories.
+> * Delete products.
+> * Hide or show products whenever needed.
+> * Update product availability.
+>
+> 3. Automatic Website Integration
+>
+> This is very important:
+>
+> * Once the owner adds a product and publishes it, it must automatically appear in the selected category and subcategory on the customer-facing website.
+> * Uploaded images must be saved permanently in the database or image storage system.
+> * The new product must follow the existing product card design across the entire website.
+> * The product image must appear at the top.
+> * The product name must be centered underneath the image.
+> * The price must be centered below the name with the same subtle, elegant background badge.
+> * Newly added products must follow exactly the same design as all existing products.
+>
+> 4. Important Requirements
+>
+> * Make the feature fully functional, not just a visual interface.
+> * Connect all upload, edit, delete, and publish actions to the actual backend and database.
+> * Make image uploads work on mobile and desktop.
+> * Allow the owner to manage products easily without technical knowledge.
+> * Do not change existing product names, prices, images, categories, or menu structure.
+> * Do not modify unrelated website sections.
+>
+> FINAL GOAL: The shop owner must have complete control over adding and managing flower products, and every published product must appear automatically in the correct place on the website with the existing unified design.
+
+Default used (no question asked): **prototype only**, the same choice Baianati made for the Homepage Showcase in Step 4d; there is no backend before Step 5. The real version is specified in BRIEF §8.7.
+
+### What was produced
+- `prototype/catalog.js`: the owner's changes in IndexedDB (`florista_catalog` / `products`), one record per new or changed product (photos as Blobs or existing paths). `FLCatalog.boot()` applies them on top of `data.js`, then loads the page scripts, so menu, item sheet, cart, checkout and story all use the same catalogue. `data.js` / `data/menu.json` are untouched; deleting a record restores the original.
+- `prototype/products-admin.html` + `products-admin.js`: the Products page (add / edit sheet with several photos, card-photo choice, name AR/EN, price, price before discount, category, description AR/EN, published, available; list with search, category and status filters; hide / show, available / not available, delete, restore original). Standard Arabic, Arabic number agreement.
+- `menu.html`, `index.html`, `checkout.html`: scripts now load through `FLCatalog.boot()`; all assets `?v=8`.
+- `shop.js`: the item sheet shows a swipe row when a product has several photos.
+- `showcase-admin.html`: shared dashboard nav (Products · Homepage Showcase).
+- `styles.css`: dashboard nav, Products page, photo row, item-sheet gallery.
+- `prototype/tools/serve.py`: `protocol_version = "HTTP/1.1"` (see problems).
+- `docs/BRIEF.md` §8.7, `docs/DESIGN.md` dashboard section.
+
+### Checks (visible browser pane)
+- No owner changes: menu 336 cards / 11 tabs, home 6 scenes and 10 teaser categories, checkout loads.
+- Add: empty save → «أضف صورة واحدة على الأقل للمنتج.»; price before discount 10 < price 15 → refused; 2 photos (a WebP and a JPEG, both stored as WebP) + name + price 15 + description + «شنطة ورد» → saved; menu shows it as card 34 of «شنطة ورد» (count 34), same card classes, name and price centred, price under the name, blush badge; item sheet shows 2 swipeable photos; added to the cart; checkout line «TEST شنطة ورد جديدة 15.00 د.أ».
+- Manage: edit an original product (name, price 50 → 55, extra photo, moved to «بوكسات ورد») → shown there with the new name and price; hide another → gone from the menu; mark a third unavailable → in «منتج واحد غير متوفر حالياً»; «شنطة ورد» count 31 (33 + 1 new − moved − hidden − unavailable).
+- Delete a new product and an original one (both asked to confirm) → gone; «استرجاع الأصل» brought the edited product back exactly (name, price 50, category, 1 photo).
+- All test changes removed afterwards: the catalogue is the original 336 products; test cart cleared. Desktop 1366 × 860 and phone 375 × 812.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| After the switch to `catalog.js`, every page came up empty: `data.js` (88 KB) never finished loading | The real cause of the "JPEG resets" since Step 4: with HTTP/1.0 the Python server closed the socket after each file, and in the browser pane larger files were cut off (`ERR_CONNECTION_RESET`). Earlier `data.js` came from cache, so only JPEGs showed it. `serve.py` now speaks HTTP/1.1 (keep-alive): 24 of 24 downloads of `data.js` and all 5 scene JPEGs succeeded |
+| Deleted or hidden products could break a saved cart | `shop.js` already drops cart lines whose product is missing; hidden products are left out of the customer catalogue the same way |
+| Count text «336 منتجاً ظاهرة» | «336 منتجاً · الظاهر في المنيو: 336» |
+| A heredoc with symbols (★, ⟷) failed in Python on Windows (no encoding declared) | Wrote the script to a file with `# -*- coding: utf-8 -*-` |
+
+### For the next shop's migration
+- Serve the prototype over HTTP/1.1 from the start (`prototype/tools/serve.py`); `python -m http.server` (HTTP/1.0) cuts off larger files in the desktop browser pane on Windows.
+- Keep the imported menu read-only and put owner edits in a separate layer merged at load time; it keeps parity data safe and makes "restore original" free.
+- In the real build, reuse the import's tables for the owner's product resource instead of a second product store.
+
+## Step 4g — Homepage Management: main image and featured banners (prototype)
+
+### Prompt (in full)
+> Homepage Customization & Hero Image Management
+>
+> I want to give the shop owner full control over the website’s main homepage directly from the admin dashboard.
+>
+> This feature is completely separate from the menu and product management.
+>
+> The shop owner must be able to customize the actual homepage without needing a developer.
+>
+> 1. Main Homepage Image Management
+>
+> Create a dashboard section called “Homepage Management”.
+>
+> Allow the shop owner to:
+>
+> * Upload new bouquet photos to the homepage.
+> * Choose a bouquet image to display as the main featured image (Hero Section).
+> * Replace the current homepage main image with a new one.
+> * Add multiple featured bouquet images.
+> * Display selected images as promotional banners or featured collections.
+> * Remove or hide images.
+> * Change the order of displayed images.
+> * Add a title or short promotional text to each featured image (optional).
+>
+> 2. Homepage Display
+>
+> When the shop owner uploads and publishes an image:
+>
+> * It should appear directly on the actual website homepage.
+> * The main featured image should be displayed prominently and beautifully.
+> * Multiple images should appear in an elegant image gallery or carousel.
+> * The design must match the website’s existing branding and visual identity.
+> * Images must look beautiful on both mobile and desktop.
+>
+> 3. Full Owner Control
+>
+> The shop owner should be able to change the homepage whenever they want.
+>
+> For example:
+>
+> * Today, they can display a new flower bouquet.
+> * Tomorrow, they can replace it with another bouquet.
+> * They can add a special seasonal collection.
+> * They can remove old promotional images and upload new ones.
+>
+> All changes should be manageable directly through the dashboard.
+>
+> IMPORTANT
+>
+> * This is for the MAIN HOMEPAGE, not the menu.
+> * Do not add these images only as regular products.
+> * Do not place them only inside menu categories.
+> * Do not redesign the entire website.
+> * Preserve the existing homepage structure and branding.
+> * Connect the feature to the actual backend and image storage.
+> * Make sure uploaded and published images appear on the live customer-facing homepage.
+>
+> The goal is to give the shop owner the ability to independently control, update, and customize the main homepage images and featured content at any time.
+
+Default used (no question asked): **prototype only**, as Baianati chose for the Homepage Showcase (Step 4d) and used for products (Step 4f); the real backend is specified in BRIEF §8.8 for Step 5.
+
+### What was produced
+- `prototype/home-media.js`: store for the owner's home images (IndexedDB `florista_home` / `media`; resize to ≤ 2000 px WebP; one main image at most; order; publish; live broadcast).
+- `prototype/homepage-admin.html` + `homepage-admin.js`: «إدارة الصفحة الرئيسية» page (current main image, add / edit with optional titles and promo texts AR/EN, published and main-image switches, list with reorder, make main, hide / publish, edit, replace photo, delete, back to the original photo). Standard Arabic.
+- `prototype/app.js`: when a main image is set, the first scene shows it instead of the scenes.json poster (video off for that scene) with an optional caption; updates live and on language switch. scenes.json is unchanged.
+- `prototype/home-banners.js` + a `#banners` section in `index.html` after the story: carousel of the published banners (swipe, arrows, dots, auto-advance, RTL-aware), hidden when there are none.
+- Dashboard nav on all three pages: Products · Homepage Management · Bouquet gallery. `styles.css` blocks for the caption, the carousel and the page; assets `?v=9`.
+- `docs/BRIEF.md` §8.8, `docs/DESIGN.md` section.
+
+### Checks (visible browser pane)
+- Empty form → «اختر صورة أولاً.»; uploaded 3 JPEGs (stored as WebP, 126–248 KB): one as main image with title and text, one banner with title and text, one banner without text. Count «3 صور · البانرات المنشورة: 2».
+- Home page, desktop 1366 × 860: the first scene shows the owner's photo (blob, loaded) with the caption; carousel with 2 slides, arrows and 2 dots; the text slide shows title, promo line and «تصفّح المنيو».
+- Live, without reloading the home page: make another image main → photo and caption swap and the old main image becomes a banner; reorder → slide order follows; hide → slide gone; back to the original photo → story poster back, caption gone; delete all → carousel hidden.
+- Phone 375 × 812: main image and caption fit above the buttons; slides 288 × 360 with the next one peeking; no horizontal overflow on the home page or the dashboard. No console errors.
+- All test images removed afterwards; the home page is as before.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| The first scene can carry a video in a future UI package, which would cover the owner's photo | When a main image is set, that scene's `video` / `video_mobile` are turned off for this page load |
+| The gallery dashboard was titled «معرض الصفحة الرئيسية», easy to confuse with «إدارة الصفحة الرئيسية» | Renamed to «معرض الباقات» (page title, heading and nav) |
+| Arrow keys in an RTL carousel | Left / Right follow the reading direction (`document.dir`) |
+
+### For the next shop's migration
+- Keep owner-editable home images in their own table and overlay them on the story at render time; never write them into scenes.json, so a new UI package can replace the story without losing the owner's images.
+- Plan the three owner tools (products, home page images, gallery) as one dashboard nav from the start.

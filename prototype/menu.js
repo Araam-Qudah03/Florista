@@ -46,8 +46,10 @@
   }
   // Search text as on the platform (data-search-text): name, description and category, both languages
   const searchText = p => [p.name_ar, p.name_en, p.desc_ar, p.desc_en, catOf[p.cat]?.name_ar, catOf[p.cat]?.name_en].join(" ").toLowerCase();
-  // Grid card (layout from the 2026-12-22 menu reference): arched photo with its place in the section ("01") and the
-  // + / stepper on the photo, then name, description and price. Same data, actions and item sheet as the list row.
+  // Menu card (2026-12-22): photo on top, then the name and, right under it, the price in a soft badge, both centred.
+  // The item's place in its section ("01") and the + / stepper sit on the photo so name and price stay together.
+  // One template for every product, so every category (and any product added later) gets the same card.
+  // Same data, actions and item sheet as the platform's list row.
   const rowHTML = (p, i) => `
     <article class="row${p.available ? "" : " na"}" data-id="${p.id}" data-search="${esc(searchText(p))}">
       <button class="row-open" data-open="${p.id}" ${p.available ? "" : "disabled"} aria-label="${esc(nm(p))}"></button>
@@ -56,13 +58,13 @@
         <span class="row-act" data-act-for="${p.id}">${actHTML(p)}</span></div>
       <div class="row-body">
         <h3>${esc(nm(p))}</h3>
+        <span class="row-price">${priceHTML(p)}</span>
         ${ds(p) ? `<p>${esc(ds(p))}</p>` : ""}
-        <div class="row-foot"><span class="row-price">${priceHTML(p)}</span></div>
       </div>
     </article>`;
   function renderTabs() {
-    $("#catTabs").innerHTML = `<button class="cat-tab" data-tab="all"><span class="cat-dot">${t("all").slice(0, 1)}</span><span>${t("all")}</span></button>` +
-      cats.map(c => `<button class="cat-tab" data-tab="${c.id}"><span class="cat-dot"><img src="${c.img}" alt="" width="34" height="34"></span><span>${esc(nm(c))}</span></button>`).join("");
+    $("#catTabs").innerHTML = `<button class="cat-tab" data-tab="all"><span>${t("all")}</span></button>` +
+      cats.map(c => `<button class="cat-tab" data-tab="${c.id}"><span>${esc(nm(c))}</span></button>`).join("");
     markTab(active, false);
   }
   function renderSections() {
@@ -71,7 +73,7 @@
       const open = !collapsed.has(c.id);
       return `<section class="msec${open ? "" : " closed"}" id="cat-${c.id}" data-sec="${c.id}">
         <button class="msec-h" data-collapse="${c.id}" aria-expanded="${open}" aria-controls="secList-${c.id}">
-          <span class="msec-t"><span class="msec-title">${esc(nm(c))}</span><span class="msec-count">${countText(on.length)}</span></span>
+          <span class="msec-t"><img class="msec-mark" src="img/brand/emblem-pink.png" alt="" width="30" height="28"><span class="msec-title">${esc(nm(c))}</span><span class="msec-count">${countText(on.length)}</span></span>
           <span class="chev" aria-hidden="true"></span></button>
         <div class="msec-body" id="secList-${c.id}"><div class="msec-in">
           ${on.map(rowHTML).join("")}

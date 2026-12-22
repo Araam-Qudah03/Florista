@@ -4,9 +4,9 @@
     {
       "name": "prototype",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-I", "-m", "http.server", "8765", "--bind", "127.0.0.1"],
-      "port": 8765,
-      "url": "http://127.0.0.1:8765"
+      "runtimeArgs": ["-I", "prototype/tools/serve.py", "8770"],
+      "port": 8770,
+      "url": "http://127.0.0.1:8770"
     }
   ]
 }

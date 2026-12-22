@@ -302,6 +302,15 @@
     $("#progress").style.width = clamp(b / story.total) * 100 + "%";
   }
 
+  function heroCaption(h) {
+    const el = story.scenes[0].el;
+    let cap = $(".hero-cap", el);
+    const title = h && ((FL.lang === "en" && h.title_en) || h.title_ar), text = h && ((FL.lang === "en" && h.text_en) || h.text_ar);
+    if (!title && !text) { cap && cap.remove(); return; }
+    if (!cap) { cap = document.createElement("p"); cap.className = "hero-cap"; el.appendChild(cap); }
+    cap.innerHTML = `${title ? `<b>${esc(title)}</b>` : ""}${text ? `<span>${esc(text)}</span>` : ""}`;
+  }
+
   async function initStory() {
     let cfg;
     try {
@@ -314,7 +323,19 @@
       $("#story").hidden = true;
       return;
     }
+    // Owner's main image (Homepage Management, home-media.js): shown as the first scene's photo instead of the
+    // scenes.json poster, with its optional title / promo text as a caption. scenes.json itself is not changed.
+    const first = cfg.scenes[0], storyPoster = first.media?.poster || null;
+    const own = window.FLHome ? await FLHome.hero().catch(() => null) : null;
+    if (own) first.media = { ...(first.media || {}), poster: FLHome.src(own.image), video: null, video_mobile: null };
     buildStage(cfg);
+    heroCaption(own);
+    if (window.FLHome) FLHome.onChange(async () => {
+      const h = await FLHome.hero().catch(() => null), img = story.scenes[0].img;
+      if (img) img.src = h ? FLHome.src(h.image) : storyPoster;
+      heroCaption(h);
+    });
+    if (window.FLHome) FL.onLang(async () => heroCaption(await FLHome.hero().catch(() => null)));
     const bdef = cfg.scenes.find(s => s.layout === "build");
     BUILD = bdef ? setupBuild(bdef) : null;
     renderStory();

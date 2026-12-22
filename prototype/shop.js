@@ -155,7 +155,9 @@
     }).join("");
     const d = openSheet("#itemSheet", `
       <button class="sheet-x" data-close aria-label="${t("close")}">✕</button>
-      <div class="is-img"><img src="${p.img}" alt="${esc(nm(p))}"></div>
+      ${(p.imgs || []).length > 1
+        ? `<div class="is-img is-gal" tabindex="0" aria-label="${esc(nm(p))}">${p.imgs.map((u, i) => `<img src="${u}" alt="${esc(nm(p))} ${i + 1}">`).join("")}</div><p class="is-gal-n" aria-hidden="true">${p.imgs.length} ⟷</p>`
+        : `<div class="is-img"><img src="${p.img}" alt="${esc(nm(p))}"></div>`}
       <div class="is-body">
         <h2 class="is-title" id="itemName">${esc(nm(p))}</h2>
         ${ds(p) ? `<p class="is-desc">${esc(ds(p))}</p>` : ""}
