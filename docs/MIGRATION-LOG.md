@@ -3230,3 +3230,111 @@ Read first: CLAUDE.md, this log (Steps 1–5) and the Step 4a entry of baianati-
 - Run `composer audit` before planning; a new advisory on a Filament dependency can block the install on the day.
 - JO LION's admin tests hard-code its product ids and settings; write the shop's tests against its own seed from the start.
 - Review `lang/ar/admin.php` for colloquial wording right after copying.
+
+## Step 8 — The shop's dashboard app (Android APK)
+
+### Prompt
+> Step 8: the shop's dashboard app (Android APK) in Flutter. Read CLAUDE.md, docs/MIGRATION-LOG.md, docs/API.md and the Step 5 entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first.
+>
+> 1. Firebase first. Open console.firebase.google.com in a visible browser window and let me sign in myself with the Baianati Google account. Then guide me in simple Arabic, one screen at a time: a project named "<short name>-dashboard", Google Analytics off, an Android app with package id com.baianati.<short name>.dashboard, download google-services.json, then Project settings > Service accounts > Generate new private key. When both files are downloaded, take them from my Downloads folder: google-services.json into the app, the service-account key into the folder baianati-secrets\<short name> in my user folder, point .env at it, and delete both from Downloads. Never show their contents and never commit them.
+> 2. Install what is missing: the Flutter SDK, Android Studio with the Android SDK and an emulator, and Java. Record the Flutter version in the log.
+> 3. Copy baianati-reference/jolion/app into app/ as the starting point, and change only what belongs to the shop: package id, app name, logo, launcher icon, splash, colours from docs/DESIGN.md and the API address. The API and push code stay as they are.
+> 4. The site sends a push to every staff device on a new order and on a waiter call, with a loud custom sound on its own Android notification channel, also when the phone is locked and the app is closed.
+> 5. The API address is set per build: local for testing now, the real domain later.
+> 6. Build a debug APK and test it on the emulator against the local site: with the app closed, an order placed on the site arrives with sound, and tapping the push opens the order; accept, cancel, status changes and the switch work. Check the launcher icon and splash on a cold start.
+> 7. Commit, and add the Step 8 entry to docs/MIGRATION-LOG.md.
+>
+> Do not publish anything, and never send anything to the live site.
+
+### Setup on this Windows PC
+- **Already installed:** Flutter (3.47.9) in `C:\src\flutter`, Java (Eclipse Temurin 21), Android Studio, and the Android SDK (platforms 34–37, build-tools 35–36, NDK 27.0.12077973), with the emulator `Medium_Phone_API_37.0` (Android 37, Google Play, x86_64, WHPX acceleration).
+- **Upgraded:** `flutter upgrade` to **Flutter 3.50.4 (Dart 3.14.4)**. JO LION's app needs Dart ^3.14 and the `material_ui` package from Flutter 3.50.
+- **Build folders outside OneDrive:** `app/build`, `app/.dart_tool`, `app/android/.gradle` and `app/android/.kotlin` are junctions into `%USERPROFILE%\baianati-data\florista-app-build`, the same way `vendor/` and `node_modules/` are.
+
+### Firebase
+- **Sign-in:** the in-app browser pane and Claude in Chrome were tried first. The extension never connected, so Baianati created the project in their own Chrome with step-by-step guidance in chat.
+- **Project:** `florista-dashboard`, Google Analytics off, with the Android app `com.baianati.florista.dashboard`.
+  - The first registration was typed in reverse (`baianati.florista.dashboard.com`). The downloaded file was checked by package name only, rejected and removed.
+  - The app was registered again with the right id. The wrong app was deleted in the console.
+- **Where the files live:**
+  - `app/android/app/google-services.json`.
+  - The service-account key in `%USERPROFILE%\baianati-secrets\florista\firebase-service-account.json`, readable only by the user account.
+  - `FIREBASE_CREDENTIALS` in `site/.env` holds that path, written with forward slashes.
+  - Both downloads were deleted from Downloads. Their contents were never shown, and `git check-ignore` confirms both are ignored.
+- **On the production server:** upload the key by hand outside the web root and set `FIREBASE_CREDENTIALS` in that server's `.env`.
+
+### Produced
+- **App `app/`** — JO LION's app with only the shop's parts changed:
+  - **Identity:** package `com.baianati.florista.dashboard`, launcher name «أزهار فلوريستا», Dart package `florista_dashboard`.
+  - **Notification setup:** channel `florista_orders`, sound `res/raw/florista_alarm`, status icon `ic_stat_florista`, and the device name "Florista app (Android)".
+  - **Colours** (light theme from DESIGN.md):
+    - Cream page, white cards and blush fields.
+    - Rose-deep buttons with white text, and ink and stone text.
+    - Amber for notes and "in preparation", sage-deep for "ready" and receiving on, blue for confirmed and on the way, red for cancel.
+    - Every `Brand.*` colour name was renamed to match.
+  - **Logo:** the site's pink wordmark inside the app (login height 72).
+  - **Launcher icon:** the logo's emblem, extracted from `assets/brand/logo.jpg` as a clean mask, in white on rose-deep. It ships as an adaptive icon (Android 8+) plus legacy PNGs.
+  - **Splash:** the pink emblem on cream, both before Flutter draws and on the Android 12+ system splash.
+  - **Sounds:** a new two-tone bell alarm synthesised for this shop: 7.2 s for the push channel and a 1.8 s loop in the app. JO LION's sound was not reused.
+  - **Texts:** the Arabic is now standard Arabic, and the waiter tab reads «الجرسون», as on the storefront.
+  - The API and push code are unchanged, except for the cancel-title fix below.
+- **API address per build:** `--dart-define=API_BASE=…`. The default is `http://10.0.2.2:8000`, the emulator's name for this PC. Release builds take `https://<shop domain>`. The commands are in `app/README.md`.
+- **Site:**
+  - `App\Shop\Push\FcmClient` and `StaffPush` were copied from JO LION. They send FCM HTTP v1 messages after the response, on every new order (`PlaceOrder`) and waiter call (`WaiterCallController`), to every team device in its user's language.
+  - The config is `services.fcm`, with channel and sound `florista_orders` / `florista_alarm`.
+  - The Arabic waiter title is «استدعاء الجرسون».
+  - `.env.example` has `FIREBASE_CREDENTIALS`.
+  - `docs/API.md` now has the Pushes section.
+  - `StaffPushTest`: 6 tests. The site has 163 tests, all passing.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| JO LION's dark theme | The shop's light theme (cream, white, rose-deep) | DESIGN.md: the shop front is cream with rose-deep action |
+| JO LION's alarm sound | A new synthesised bell, same lengths and stream | Never copy JO LION's assets; still loud on the alarm stream |
+| Colloquial Arabic in the app | Standard Arabic; «الجرسون» for the waiter | The project's Arabic is فصحى; same word as the storefront |
+| Prep time always shown | Hidden when 0 | The shop's items carry no prep time (same as the Step 6 success page) |
+| Switch colours from the dark theme | Explicit switch theme: on = white thumb on sage, off = stone on white | On the light page the off state looked like on |
+| NDK 28.2 (Flutter's default) | NDK 27.0.12077973, already installed | The SDK manager could not fetch 28.2 ("Package ndk not found"); the plugins have no native code, so Gradle only warns |
+| Gradle heap 8 GB | 3 GB | This PC has 8 GB of RAM in all |
+| Legacy launcher PNG only | Adaptive icon + legacy PNGs | Android 8+ masks a legacy icon inside a white circle |
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Gradle downloads failed with "PKIX path building failed" | Avast scans HTTPS and signs with its own root, which Java does not trust. Builds run with `JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` (Windows' own store, which has Avast's root); no security setting changed |
+| `kotlin { }` failed in `app/build.gradle.kts` on Flutter 3.50.4 | Applied `org.jetbrains.kotlin.android` in the app's plugins (`android.builtInKotlin=false`); Flutter suggests migrating to built-in Kotlin later |
+| A Gradle file saved by PowerShell got a BOM and broke the script | Rewrote it without BOM (use Bash or `-Encoding utf8NoBOM`-style writes for Gradle files) |
+| Push tests: `openssl_pkey_new` failed on Windows PHP | The test passes PHP's bundled `extras/ssl/openssl.cnf`; signing a real key needs none |
+| `FcmClient` treated `C:\…` as a relative path, so pushes stayed off | Absolute paths now include Windows drive and UNC paths |
+| App sign-in crashed ("String is not a subtype of int") | Caddy served only the host `127.0.0.1`; the emulator asks for `10.0.2.2` and got an empty 200. The Caddyfile now serves `http://:8000` bound to `127.0.0.1` |
+| The FCM token never registered on the emulator ("Firebase Installations Service is unavailable") | The same Avast HTTPS scanning: Android does not trust Avast's root. Baianati turned HTTPS scanning off for the push test (to be turned back on), then Play services and the app were restarted |
+| The cancel title showed "1003#" | Flutter does not honour U+2066/2069 isolates in this title; it now uses a left-to-right mark (U+200E). The server's isolates are kept: Android's notification shade shows "طلب جديد #1002" correctly |
+| The emulator closed itself when started from a background shell | Started it from its own terminal tab |
+| Typing coordinates: one tap hit «قبول» instead of the card | Took a screenshot before each tap; order #1003 was then cancelled from "confirmed" |
+
+### Emulator check against the local site (Android 37 emulator, debug APK)
+| Check | Result |
+|---|---|
+| Cold start: launcher icon, splash, login in the shop's look | Pass |
+| Sign-in with a local test team account (`app-test@florista.test`, created with `shop:staff`; Baianati typed the password) | Pass |
+| Push token saved with `POST /devices` | Pass (after Avast's HTTPS scanning was off) |
+| App process closed, screen off; order #1002 placed on the local storefront | Pass: notification «طلب جديد #1002», body place · customer · 7.00 د.أ, channel `florista_orders`, sound `florista_alarm`, the system played it; Android started the app for the message |
+| Tapping the push | Pass: opened order #1002 with «قبول»; the in-app alarm played on the alarm stream |
+| Accept | Pass: status confirmed; the alarm stopped at the next poll (0 active tracks) |
+| Status buttons | Pass: processing → ready → on the way → completed |
+| Cancel | Pass: an empty reason is refused («اكتب سبباً من 3 أحرف على الأقل»); order #1003 cancelled with "Out of red roses today", saved in its history with the app's account |
+| Receiving switch | Pass: off asks first, banner red, the local menu shows the closed notice; on again reopens it |
+| Waiter call from table 4 (QR session) with the app in the background | Pass: push «استدعاء الجرسون», «طاولة 4 — Gift wrapping please»; the card and badge showed; «تم» marked it handled by the app's account and stopped the app's alarm |
+| Today tab | Pass: 1 order, 7.00 د.أ, 2 cancelled, all orders listed |
+| Not covered | A real phone with a PIN lock, battery savers and OEM app killers; check on the shop's phone at handover |
+- Afterwards: the local test table was deleted (`SalesUnit::count()` = 0). Local orders #1002 and #1003 and the test account stay in the local database only.
+- `flutter analyze` clean, app tests pass, site `phpunit` 163 passed.
+- Nothing was published, and nothing was sent to florista.baianati.com.
+
+### For the next shop's migration
+- If the PC runs Avast (or another antivirus with HTTPS scanning), expect it at once: Java builds need `-Djavax.net.ssl.trustStoreType=Windows-ROOT`, and the Android emulator cannot reach Google until HTTPS scanning is paused for the push test.
+- Serve the local site on every host name (`http://:8000` bound to 127.0.0.1), or the emulator's `10.0.2.2` gets an empty page.
+- Paste the package id into Firebase rather than typing it, and check `google-services.json` by package name before using it.
+- Use LRM, not isolates, for "#number" inside Flutter text; isolates are fine for Android notifications.
+- Write Gradle files without a BOM.

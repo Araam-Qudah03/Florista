@@ -7,7 +7,10 @@
 	auto_https off
 }
 
-http://127.0.0.1:8000 {
+# Any host name on port 8000, listening on this computer only: the browser asks for 127.0.0.1 and the Android
+# emulator for 10.0.2.2 (its name for this computer), which reaches the same loopback port.
+http://:8000 {
+	bind 127.0.0.1
 	root * {$FLORISTA_PUBLIC}
 	encode gzip
 	php_fastcgi 127.0.0.1:9123

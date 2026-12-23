@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\SalesUnit;
+use App\Shop\Push\StaffPush;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -111,6 +112,7 @@ class PlaceOrder
         });
 
         $this->cart->clear();
+        StaffPush::newOrder($order);
 
         return $order;
     }

@@ -69,7 +69,7 @@ Revokes this device's token only. `204`. Call `DELETE /devices` first, so the ph
 ### GET /live
 
 Everything the live screen shows, in one call. Ask again every `poll_seconds` (5) while the screen is open.
-From the app step (Step 8), a push for a new order triggers an early refresh.
+A push for a new order triggers an early refresh.
 
 ```json
 {
@@ -243,7 +243,7 @@ Call after sign-in, and whenever Firebase gives the app a new token.
 
 `platform` is `android` or `ios`. One row is kept per token: if another account signs in on the same phone, the
 token moves to that account. `201` when new, `200` when updated: `{ "id": 4, "platform": "android" }`.
-Pushes are sent from the app step (Step 8).
+Pushes are described below.
 
 ### DELETE /devices
 
@@ -254,6 +254,22 @@ Pushes are sent from the app step (Step 8).
 Removes the token from this account. `204`.
 
 ---
+
+## Pushes
+
+The site sends a Firebase Cloud Messaging push to every device saved with `POST /devices` whose account is on
+the team, after the customer's response:
+
+| `data.type` | When | Other `data` keys | Notification |
+|---|---|---|---|
+| `new_order` | An order is placed (any channel) | `order` (reference), `number` | "طلب جديد #1009", then the place · customer · total |
+| `waiter_call` | A table asks for the waiter | `call` (id) | "استدعاء الجرسون", then the table and note |
+
+Texts follow the account's language. On Android each push is high priority on the channel `florista_orders`
+with the sound `florista_alarm` (`res/raw/florista_alarm`), so it rings with the app closed and the phone locked.
+The app creates that channel on first start. A token that Firebase reports as unregistered is deleted.
+The server reads the service-account file from `FIREBASE_CREDENTIALS` in `.env` (an absolute path, kept outside
+the project folder); when it is empty, no pushes are sent and everything else works.
 
 ## Typical app flow
 

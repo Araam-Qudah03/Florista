@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    /*
+    | Firebase Cloud Messaging (HTTP v1) for the dashboard app's pushes. FIREBASE_CREDENTIALS is the path of the
+    | service-account JSON from the Firebase console (kept out of the project folder and out of git). Empty: pushes are off.
+    */
+    'fcm' => [
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+        'android_channel' => 'florista_orders',
+        'sound' => 'florista_alarm',
+    ],
+
 ];
