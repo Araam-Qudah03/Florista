@@ -1,0 +1,15 @@
+# Florista site (Baianati): local web server for Windows, started by serve-windows.ps1.
+# Windows' stand-in for JO LION's Laravel Herd (nginx + PHP-FPM on macOS). `php artisan serve` on Windows answers one
+# connection at a time and resets the rest, so the browser lost the CSS or the end of the long menu page whenever many
+# images loaded at once. Caddy serves public/ itself (many files at once) and passes PHP requests to php-cgi.
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:8000 {
+	root * {$FLORISTA_PUBLIC}
+	encode gzip
+	php_fastcgi 127.0.0.1:9123
+	file_server
+}

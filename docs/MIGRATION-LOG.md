@@ -3032,3 +3032,78 @@ Step 4ab's canvas was 16:9, but its sides were transparent, so on the page the e
 
 ### For the next shop's migration
 - "Make the existing image wide, no regeneration" means showing the real photo. With a portrait photo, a blurred extension of the same photo is the honest way to fill 16:9. For a sharp edge-to-edge wide hero, the shop needs a landscape shot.
+
+
+## Step 5 — The real storefront in Laravel
+
+Read first: CLAUDE.md, this log (Steps 1–4ad, Step 5 part 1) and the Step 3 entry of baianati-reference/jolion/docs/MIGRATION-LOG.md, including "For the next shop's migration". The environment from Step 5 (part 1) was kept.
+
+### The prompt
+> Step 5: build the real storefront in Laravel. Read CLAUDE.md, docs/MIGRATION-LOG.md and the Step 3 entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first. Baianati approved the prototype.
+> 1. Install what this Windows computer is missing: PHP 8.3+, Composer and MySQL. Run a project-only MySQL on a free port (Docker if it works here, otherwise the simplest local option) and record the port in .env and the log.
+> 2. Create the Laravel project in site/ with the same structure as baianati-reference/jolion/site: config/shop.php for the shop's facts, the shop:sync-data command as the one way from data/ and assets/ into the site, Tailwind, Alpine.js, Livewire and GSAP. JO LION's shop:sync-data makes the web images with macOS sips; here make them with PHP (GD or Intervention Image). Install Laravel Boost. Keep committing to the git repository at the project root.
+> 3. Catalogue: migrations, models and a seeder from data/menu.json (products in several categories, option groups and values with prices, availability, prep time, Arabic and English); copy the images from assets/.
+> 4. Pages from the approved prototype, built like baianati-reference/jolion/site: home with the scroll story from data/scenes.json, menu (platform UX), item sheet, cart kept in the session, about, contact, terms, privacy with the shop's real texts. Arabic RTL by default with an English switch. Keep the platform's paths (/home, /menu, /checkout, /about, /contact, /product/…) so old links and QR codes keep working.
+> 5. Checkout as "check, then review": its screens and every channel rule the shop uses (delivery bands, pickup, table and street units from /?table=…&source=qr), stopping before an order is saved.
+> 6. Load each page once in a browser before writing tests. Feature tests for the menu, cart totals and delivery fees; check every page on phone and desktop sizes.
+> 7. Commit, and add the Step 5 entry to docs/MIGRATION-LOG.md.
+> Do not deploy anything, and never send anything to the live site
+
+### What was produced
+- **Environment** (part 1, above): PHP 8.5, Composer, MySQL 8.4 on **127.0.0.1:3307** (`DB_PORT=3307` in `.env`; `.env.example` documents it without a password). Docker is not installed on this PC, so MySQL runs as a user process.
+- **Local web server (new):** `site/scripts/serve-windows.ps1` + `site/scripts/Caddyfile` — Caddy 2.11 (winget `CaddyServer.Caddy`) serves `public/` with gzip and passes PHP to `php-cgi` on 127.0.0.1:9123. `.claude/launch.json` entry `site` now runs this script on 127.0.0.1:8000.
+- **config/shop.php:** the shop's facts — names, contact (two phones, WhatsApp, email, Instagram, Facebook, Irbid address), delivery origin and bands (0–6 km 2 JOD, 6–10 km 3 JOD, 10–150 km 5 JOD), pickup, QR sales units (30-minute session, call waiter), payments (cash on; CliQ on with alias «MZY87 / AHLI BANK»; Visa on delivery off; card on but no gateway), coupons off, note length 250, home sections, booking categories (142, 146), story and data paths.
+- **`php artisan shop:sync-data`** (GD instead of sips): copies `data/menu.json` and `data/scenes.json` into the site and makes WebP images from `assets/` — products 480 px wide, category tiles 420×560, tabs 160×160, banners 1600 px, favicon 64 px. 397 images, 15 MB; outputs newer than their source are skipped unless `--force`.
+- **Catalogue:** migrations, models, factories and `CatalogSeeder` for categories, products (several categories through `category_product`), option groups and values with prices, availability, prep time, Arabic and English, plus `legacy_slug` (the platform's `rose-N`). Seeded: 10 categories, 364 products, 336 listed on the menu. Also `customers`, `sales_units`, `contact_messages` and `reviews`.
+- **Pages** (Blade, server-rendered; JS adds behaviour only):
+  - `/home`: the approved prototype's homepage (entrance with bouquet 23, occasions, categories, featured, reviews, order ways) with its texts from `scenes.json`; glide from the entrance, petals and parallax with GSAP ScrollTrigger.
+  - `/menu`: platform UX (sticky tabs with "All", sections with counts, scroll-spy, collapsible sections, unavailable items grouped, + turning into − n +, search), categories level first, `#cat-N` for one category.
+  - Item sheet, note box (250 characters), cart bar and toast; cart kept in the session through `/cart/*` JSON routes with every price checked on the server.
+  - `/about`, `/contact` (Livewire contact form, saved to `contact_messages`), `/terms`, `/privacy` with the shop's texts.
+  - Arabic RTL by default, English through `/locale/en` (and the platform's `/storefront/locale/toggle`).
+- **Platform paths kept:** `/` → `/home` (query kept), `/home`, `/menu`, `/checkout`, `/about`, `/contact`, `/product/{rose-N or slug}` and `/product/details/{id}` → the menu with the item sheet open, `/categories/{id}` → that category, `/categories` → `/menu`, `/manage-branches` → `/contact`, `/order/{delivery|pickup}`.
+- **Checkout** (Livewire, "check, then review"): cart → sign-in (name + phone) → «التأكيد والدفع» (delivery with address and band fee, or pickup; table and street channels from `/?table=table-N|street-N&source=qr`; car details for street; cash or CliQ with receipt; notes; coupons refused) → a **review screen** that lists everything checked. Nothing is saved or sent.
+- **Tests:** 63 feature tests, 1,361 assertions, on MySQL `florista_testing` (MenuTest, CartTest, DeliveryPricingTest, PagesTest, CheckoutTest).
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| JO LION: sips (macOS) for web images | PHP GD → WebP in `shop:sync-data` | Windows; GD ships with PHP, no extra package |
+| Design images living in `prototype/` (wordmarks, emblems, favicon, hero, menu hero) | Copied into `assets/site/` | `shop:sync-data` reads only from `data/` and `assets/` |
+| menu.json's "more items" pseudo-category (no id) and product #2855 (nameless test item, no category) | Not seeded | Unused placeholders on the platform (admin-audit.md) |
+| One platform link per product | `products.legacy_slug`, not unique; the listed, available product wins | Hidden duplicates share the `rose-N` of the item on the menu |
+| JO LION: the card stepper counts every line of the item | Counts and lowers only the plain line (no options, no note) | Platform `menuSimpleCartQty` and the approved prototype |
+| Tailwind preflight | Tailwind theme + utilities only; prototype `styles.css` kept unchanged as `shop.css`; Laravel-only rules in `site.css` | Keep the approved look exactly; preflight would reset it |
+| Prototype: pages rendered by JS | Header, menu, home and content pages rendered by Blade; JS for behaviour; language switch reloads | Search engines and old links get real HTML; one source of prices |
+| `scenes.json`'s 6-scene scroll story | The approved homepage (entrance + sections), with its texts taken from `scenes.json` (welcome → entrance, «طرق الطلب» → order ways) | Baianati approved this homepage in Steps 4r–4ad; no external UI package has arrived (CLAUDE.md) |
+| Booking page (prototype) | Not in Step 5: categories 142 and 146 show a hint to write the date in the note or on WhatsApp | Bookings need orders and the dashboard, which come later |
+| Reviews | `reviews` table + Livewire form: saved unapproved, 3 per hour per visitor; only approved ones show (none yet) | No fake reviews |
+| Best sellers | Hidden | No orders table yet, so no genuine data |
+| Call waiter | Toast only | The shop has no sales units on the platform; none are seeded |
+| Checkout step 3 | Review screen; no order saved | The prompt: stop before an order is saved |
+| `Js::from()` for the page config | Plain JSON (`JSON_UNESCAPED_UNICODE`, `JSON_HEX_TAG`) in `<head>`, page scripts in `<head>` too | Js::from escaped every Arabic letter (+70 KB); scripts in `<head>` are fetched before the long menu body |
+| `php artisan serve` | Caddy + php-cgi (`serve-windows.ps1`) | See problems; Windows' stand-in for JO LION's Herd (nginx) |
+| JO LION's migrations, named for its dates | Renamed to `2026_12_23_*` | One clean order for this project |
+| Tests on SQLite in memory (Laravel default) | MySQL `florista_testing` | Same as JO LION; the same database engine as production |
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| In the browser the menu page lost its CSS, the end of the page (menu script, Livewire) or images, with `ERR_CONNECTION_RESET`; curl always got the whole page | `php artisan serve` on Windows answers one connection at a time (`PHP_CLI_SERVER_WORKERS` is not supported there). Moved local serving to Caddy (static files in parallel, gzip) + php-cgi. The menu page is now 37 KB on the wire |
+| The checkout's quantity stepper showed as an empty white pill (also in the prototype) | Its colour variable `--m-ink` was set only inside the menu and home rows; defined it once on `:root` in `site.css`. Non-home pages also get the prototype's `page` body class |
+| Tests could not start: `Failed opening required ...florista-site-deps/bootstrap/app.php` | Laravel infers the app folder from `vendor/`, which is a junction outside OneDrive. `tests/TestCase.php` names the app folder (`APP_BASE_PATH`) |
+| Moving the config script into `<head>` with a script split it in two | A Blade comment contained the text `</script>`; rewrote the comment |
+| Python could not print Arabic (`UnicodeEncodeError`) | `sys.stdout.reconfigure(encoding='utf-8')` |
+
+### Checks
+- Every page loaded once in the browser before the tests (in Arabic; English checked in the browser on /terms and by the tests on every page): home, menu, menu `#cat-144`, item sheet, `/product/rose-104` → sheet of «شنطة ورد رقم 1», checkout (cart → sign-in with a local test customer → address at 8 km = 3.00 JOD fee, total 11.00 → coupon refused → review screen), about, contact, terms, privacy. No console errors from the site.
+- Phone (375×812) and desktop (1440×900): no sideways overflow on any page; drawer, tabs, cart bar and sheets work.
+- `php artisan test --compact`: 63 passed. Pint clean. `npm run build` clean.
+- Nothing was deployed, and nothing was sent to florista.baianati.com.
+
+### For the next shop's migration
+- On Windows, do not use `php artisan serve` for browser checks of pages with many images: start with Caddy + php-cgi (`serve-windows.ps1`) from day one.
+- With `vendor/` as a junction (OneDrive), add the `APP_BASE_PATH` line to `tests/TestCase.php` before the first test run.
+- Print page config with `json_encode(..., JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)`, not `Js::from()`, when it carries a whole Arabic catalogue.
+- When the prototype's CSS is reused as is, check every variable it uses is defined on every page (the checkout stepper bug came from a variable scoped to the menu).
+- Keep the menu's sections server-rendered (good for search and old links); 336 rows are about 390 KB of HTML but under 40 KB gzipped.

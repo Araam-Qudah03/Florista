@@ -1,0 +1,51 @@
+/* أزهار فلوريستا storefront — additions for the Laravel site (Baianati). The prototype styles (shop.css) stay as
+   approved; these rules cover what only the real site has: the content pages, form errors, the review screen. */
+
+/* content pages: about, contact, terms, privacy */
+.pg{padding-bottom:72px}
+.pg-hero{position:relative;padding:calc(var(--hdr) + 56px) 0 56px;background:var(--blush) center/cover no-repeat;isolation:isolate}
+.pg-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(251,247,242,.9),rgba(251,247,242,.96))}
+.pg-hero .d-l{margin:6px 0 10px}
+.pg-hero .lead{max-width:52ch;color:var(--stone)}
+.pg-body{padding-top:40px}
+.pg-split{display:grid;gap:28px}
+@media(min-width:900px){.pg-split{grid-template-columns:1.1fr .9fr;align-items:start}}
+.pg-values{display:grid;gap:14px}
+@media(min-width:600px){.pg-values{grid-template-columns:1fr 1fr}}
+.pg-card{display:block;background:var(--white);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);color:inherit;text-decoration:none}
+.pg-card p{margin:0;color:var(--stone)}
+.pg-card-h{font:700 1.15rem/1.4 var(--f-display);color:var(--rose-ink);margin:0 0 6px}
+.pg-photo{margin:0;position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow-l)}
+.pg-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.pg-photo figcaption{position:absolute;inset-inline:16px;bottom:16px;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.92);border-radius:18px;padding:12px 16px}
+.pg-photo figcaption b{font:700 2rem/1 var(--f-display);color:var(--rose-deep)}
+.pg-photo figcaption span{color:var(--stone);font-size:.95rem}
+.pg-cta{margin-top:40px;text-align:center}
+.pg-list{display:grid;gap:12px}
+.pg-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pg-line span,.pg-k{color:var(--stone);font-weight:700}
+.pg-break{word-break:break-all}
+.pg-social{display:flex;gap:18px;margin-top:8px!important;font-weight:700}
+.pg-social a{color:var(--rose-deep)}
+.pg-two{display:grid;gap:0 12px}
+@media(min-width:600px){.pg-two{grid-template-columns:1fr 1fr}}
+.legal{max-width:760px;padding-top:calc(var(--hdr) + 40px);line-height:1.9}
+.legal ul{padding-inline-start:22px}
+.legal li{margin-bottom:8px}
+
+/* forms: error and success messages */
+.field-err{display:block;color:var(--rose-ink);font-size:.85rem;margin-top:4px}
+p.field-err{margin:6px 0}
+.ok-box{background:#EEF4EC;color:var(--sage-deep);border:1px solid var(--mist);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.dev-note{font-size:.85rem;color:var(--stone);background:var(--blush);border-radius:12px;padding:8px 12px}
+
+/* checkout review screen (Step 5: checked, not saved) */
+.co-review .co-box p{margin:6px 0}
+.rv-lines{list-style:none;margin:0;padding:0}
+.rv-lines li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rv-lines li:last-child{border-bottom:0}
+.rv-lines small{display:block;color:var(--stone)}
+
+/* The prototype set the dark stepper colour only inside the menu and home rows, so the checkout's quantity
+   stepper showed as an empty pill. Define it once for every page. */
+:root{--m-ink:#2B2627}

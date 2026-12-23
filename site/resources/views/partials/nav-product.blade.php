@@ -1,0 +1,1 @@
+<a class="nv-prod" href="{{ route('menu', ['item' => $product->id]) }}#cat-{{ $product->category_id }}" data-item="{{ $product->id }}"><img src="{{ $product->imageUrl() }}" alt="" loading="lazy" decoding="async" width="56" height="56"><span><b>{{ $product->tr('name') }}</b><small>@include('partials.price', ['product' => $product])</small></span></a>
