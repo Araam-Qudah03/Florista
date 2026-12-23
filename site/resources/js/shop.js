@@ -185,8 +185,48 @@ function openNote() {
 /* ---------- call chooser, waiter, cart bar ---------- */
 document.addEventListener("click", e => {
   if (e.target.closest(".call-btn")) { e.preventDefault(); openSheet("#callSheet"); }
-  if (e.target.closest("#waiterBtn")) toast(t("waiter_later"));
 });
+
+/* ---------- call the waiter (table sessions; platform: optional note, 5 minutes between calls) ---------- */
+const waiterBtn = $("#waiterBtn"), waiterSheet = $("#waiterSheet"), waiterForm = $("#waiterForm");
+let waiterTimer = 0;
+function waiterCooldown(seconds) {
+  clearInterval(waiterTimer);
+  let left = Math.max(0, seconds | 0);
+  const label = waiterBtn.dataset.label || waiterBtn.textContent;
+  waiterBtn.dataset.label = label;
+  const paint = () => {
+    const mmss = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+    waiterBtn.disabled = left > 0;
+    waiterBtn.textContent = left > 0 ? `⏱ ${mmss}` : label;
+    const wait = $("#waiterWait");
+    wait.hidden = left <= 0;
+    wait.textContent = t("waiter_wait", { t: mmss });
+  };
+  paint();
+  if (left > 0) waiterTimer = setInterval(() => { left--; paint(); if (left <= 0) clearInterval(waiterTimer); }, 1000);
+}
+if (waiterBtn && waiterSheet) {
+  fetch(CFG.routes.waiterStatus, { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(r => r.json()).then(d => waiterCooldown(d.cooldown_remaining_seconds)).catch(() => {});
+  waiterBtn.addEventListener("click", () => { $("textarea", waiterForm).value = ""; openSheet("#waiterSheet"); });
+  waiterForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    let res, data = {};
+    try {
+      res = await fetch(CFG.routes.waiter, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-TOKEN": csrf(), "X-Requested-With": "XMLHttpRequest" },
+        body: JSON.stringify({ note: $("textarea", waiterForm).value })
+      });
+      data = await res.json().catch(() => ({}));
+    } catch { toast(t("error")); return; }
+    if (res.ok) { waiterSheet.close(); toast(data.message || t("waiter_sent")); }
+    else toast(data.message || t("error"));
+    if (data.cooldown_remaining_seconds) waiterCooldown(data.cooldown_remaining_seconds);
+  });
+}
 
 function renderCartUI() {
   const n = state.count;

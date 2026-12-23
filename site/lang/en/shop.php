@@ -28,7 +28,7 @@ return [
     'min' => 'min',
     'km' => 'km',
     'close' => 'Close',
-    'dev_flag' => 'Development build — no order is saved or sent to the shop',
+    'dev_flag' => 'Development build — orders are saved here only and never reach the shop',
     'error' => 'Something went wrong, please try again.',
 
     // header: category row and drawer
@@ -49,7 +49,13 @@ return [
     'street_unit' => 'Car orders',
     'kinds' => ['shop_table' => 'Shop tables', 'street' => 'Street units'],
     'call_waiter' => 'Call the waiter',
-    'waiter_later' => 'Calling the waiter reaches the team together with the orders screen in the next step.',
+    'waiter_title' => 'Call a staff member',
+    'waiter_note' => 'Note (optional)',
+    'waiter_ph' => 'Any extra details for the shop team...',
+    'waiter_send' => 'Send',
+    'waiter_sent' => 'The team got your call and someone is coming.',
+    'waiter_wait' => 'You can call again in :t',
+    'my_orders' => 'My orders',
     'start_order' => 'Start your order',
 
     // menu (platform wording)

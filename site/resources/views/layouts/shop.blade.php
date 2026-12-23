@@ -13,9 +13,10 @@
     $showQrPopup = $unit && $unit->isTable() && $unit->fromQr && $popupTitle && ! session('qr_popup_seen');
     if ($showQrPopup) { session(['qr_popup_seen' => true]); }
     $shopName = config('shop.name.'.app()->getLocale());
+    $receiving = \App\Shop\ShopSettings::receivingOrders();
 @endphp
 <!doctype html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['has-cats', 'has-table' => $unit, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
+<html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['has-cats', 'has-table' => $unit, 'is-closed' => ! $receiving, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -40,6 +41,8 @@
             'decrement' => url('/cart/products'),
             'menu' => route('menu'),
             'checkout' => route('checkout'),
+            'waiter' => route('waiter.store'),
+            'waiterStatus' => route('waiter.status'),
         ],
         'bookingCategories' => config('shop.booking_categories'),
         'noteMax' => (int) config('shop.note_max_length'),
@@ -61,6 +64,11 @@
 @endif
 
 @include('partials.header', ['page' => $page])
+
+@unless ($receiving)
+  {{-- The team switched «استقبال الطلبات» off on the live orders screen --}}
+  <p class="closed-bar" role="status">{{ __('orders.closed_bar') }}</p>
+@endunless
 
 @if ($unit)
   <div class="table-bar" id="tableBar">
@@ -98,6 +106,18 @@
     <button class="btn outline sm block" type="button" data-close>{{ __('shop.close') }}</button>
   </div>
 </dialog>
+
+@if ($unit?->showsWaiterButton())
+  {{-- Call the waiter (platform «النداء على موظف»: optional note, 5 minutes between calls) --}}
+  <dialog class="sheet small" id="waiterSheet" aria-labelledby="waiterTitle">
+    <form class="sh-in" id="waiterForm" novalidate>
+      <div class="sh-top"><h2 class="sh-h" id="waiterTitle">{{ __('shop.waiter_title') }}</h2><button class="ghost" type="button" data-close aria-label="{{ __('shop.close') }}">✕</button></div>
+      <label class="field"><span>{{ __('shop.waiter_note') }}</span><textarea name="note" maxlength="1000" placeholder="{{ __('shop.waiter_ph') }}"></textarea></label>
+      <p class="hint" id="waiterWait" hidden></p>
+      <div class="nm-actions"><button type="button" class="btn outline sm" data-close>{{ __('shop.close') }}</button><button type="submit" class="btn primary sm">{{ __('shop.waiter_send') }}</button></div>
+    </form>
+  </dialog>
+@endif
 
 @if ($showQrPopup)
   {{-- QR pop-up: once per scan, only when the shop has set a text (empty today, so it never shows) --}}

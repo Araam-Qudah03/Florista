@@ -2,11 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Enums\OrderChannel;
 use App\Enums\PaymentMethod;
 use App\Shop\Cart;
 use App\Shop\CustomerSession;
 use App\Shop\DeliveryPricing;
 use App\Shop\Money;
+use App\Shop\PlaceOrder;
+use App\Shop\ShopSettings;
 use App\Shop\TableSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -21,15 +24,15 @@ use Livewire\WithFileUploads;
  * delivery method (fast delivery by distance band / pickup, or the table or car of a QR sales unit), address, car
  * details for street units, notes, coupon and payment.
  *
- * "Check, then review" (Step 5): "Confirm and pay" runs every check the platform runs and then shows a review screen
- * (step 3). Nothing is saved and nothing is sent: saving the order comes with the orders step. Sign-in is name and
- * phone in local and test builds until the WhatsApp code arrives; online card payment waits for a gateway.
+ * "Confirm and pay" runs every check the platform runs, saves the order as Pending (App\Shop\PlaceOrder) and opens its
+ * success and tracking page. Sign-in is name and phone in local and test builds until the WhatsApp code arrives;
+ * online card payment waits for a gateway.
  */
 class Checkout extends Component
 {
     use WithFileUploads;
 
-    /** 1 = cart, 2 = confirm and pay, 3 = review (checked, not saved) */
+    /** 1 = cart, 2 = confirm and pay */
     public int $step = 1;
 
     public string $method = 'delivery';
@@ -145,14 +148,6 @@ class Checkout extends Component
         $this->step = 1;
     }
 
-    /**
-     * From the review screen back to step 2, with everything the customer entered.
-     */
-    public function backToEdit(): void
-    {
-        $this->step = 2;
-    }
-
     public function updatedMethod(string $value): void
     {
         $this->method = $this->pickMethod($value);
@@ -202,10 +197,9 @@ class Checkout extends Component
     /* ---------- confirm ---------- */
 
     /**
-     * "Confirm and pay": checks the order as the platform does, then shows the review screen. Nothing is saved or
-     * sent in Step 5 ("check, then review"); saving the order as Pending comes with the orders step.
+     * "Confirm and pay": checks the order as the platform does, saves it and opens its success page.
      */
-    public function placeOrder(): void
+    public function placeOrder(PlaceOrder $placeOrder): void
     {
         $customer = CustomerSession::current();
 
@@ -214,6 +208,10 @@ class Checkout extends Component
             $this->step = 1;
 
             return;
+        }
+
+        if (! ShopSettings::receivingOrders()) {
+            throw ValidationException::withMessages(['closed' => __('orders.closed')]);
         }
 
         $channel = $this->channel();
@@ -250,19 +248,25 @@ class Checkout extends Component
             'receipt' => __('checkout.cliq_file'),
         ]);
 
-        $this->step = 3;
-    }
+        $session = TableSession::current();
+        $payment = PaymentMethod::from($this->payment);
 
-    /**
-     * What the review screen lists for the pickup method.
-     */
-    public function channelSummary(): string
-    {
-        return match ($this->channel()) {
-            'delivery' => __('checkout.fast').' — '.collect([$this->savedAddress['building'] ?? '', $this->savedAddress['street'] ?? ''])->filter()->implode('، '),
-            'pickup' => __('checkout.pickup'),
-            default => (string) TableSession::current()?->label(),
-        };
+        $order = $placeOrder->handle(
+            customer: $customer,
+            channel: OrderChannel::from($channel),
+            payment: $payment,
+            address: $channel === 'delivery' ? $this->savedAddress : null,
+            unit: $session?->unit,
+            tableCode: $session?->scannedCode,
+            carType: trim($this->carType),
+            carColor: trim($this->carColor),
+            notes: trim($this->notes),
+            receipt: $payment === PaymentMethod::Cliq ? $this->receipt : null,
+        );
+
+        session(['order_placed' => $order->reference]);
+        $this->dispatch('cart-updated', state: $this->cart()->state());
+        $this->redirectRoute('orders.show', ['order' => $order->reference]);
     }
 
     /* ---------- figures ---------- */
@@ -363,6 +367,7 @@ class Checkout extends Component
             'methods' => $this->methods(),
             'unit' => TableSession::current(),
             'pricing' => app(DeliveryPricing::class),
+            'receiving' => ShopSettings::receivingOrders(),
         ])->extends('layouts.shop', ['title' => __('checkout.title'), 'page' => 'checkout'])->section('content');
     }
 

@@ -95,13 +95,4 @@ return [
     'method_off' => 'طريقة الاستلام هذه غير متاحة الآن. اختر طريقة أخرى.',
     'card_off' => 'الدفع عبر الإنترنت غير متوفر حالياً.',
 
-    // Step 5 stops before an order is saved ("check, then review")
-    'review_title' => 'راجع طلبك',
-    'review_l' => 'تم فحص كل البيانات. حفظ الطلب وإرساله للمحل يأتي في الخطوة التالية، لذلك لم يُحفظ أو يُرسل أي شيء.',
-    'review_items' => 'المنتجات',
-    'review_where' => 'طريقة الاستلام',
-    'review_pay' => 'الدفع',
-    'review_notes' => 'الملاحظات',
-    'review_car' => 'السيارة',
-    'back_edit' => 'رجوع للتعديل',
 ];

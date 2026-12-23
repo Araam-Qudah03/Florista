@@ -92,12 +92,4 @@ return [
     'method_off' => 'This pickup method is not available right now. Choose another one.',
     'card_off' => 'Online payment is not available at the moment.',
 
-    'review_title' => 'Review your order',
-    'review_l' => 'Everything has been checked. Saving the order and sending it to the shop comes in the next step, so nothing was saved or sent.',
-    'review_items' => 'Products',
-    'review_where' => 'Pickup method',
-    'review_pay' => 'Payment',
-    'review_notes' => 'Notes',
-    'review_car' => 'Car',
-    'back_edit' => 'Back to edit',
 ];

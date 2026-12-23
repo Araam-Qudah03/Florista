@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\CaptureSalesUnit;
+use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\OpsArabic;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +20,12 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             CaptureSalesUnit::class,
         ]);
+        $middleware->alias([
+            'staff' => EnsureStaff::class,
+            'ops.arabic' => OpsArabic::class,
+        ]);
+        // Only the team signs in with an account (customers sign in by phone at checkout)
+        $middleware->redirectGuestsTo(fn (): string => route('ops.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->expectsJson());

@@ -3107,3 +3107,65 @@ Read first: CLAUDE.md, this log (Steps 1–4ad, Step 5 part 1) and the Step 3 en
 - Print page config with `json_encode(..., JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)`, not `Js::from()`, when it carries a whole Arabic catalogue.
 - When the prototype's CSS is reused as is, check every variable it uses is defined on every page (the checkout stepper bug came from a variable scoped to the menu).
 - Keep the menu's sections server-rendered (good for search and old links); 336 rows are about 390 KB of HTML but under 40 KB gzipped.
+
+## Step 6 — Orders and the live orders screen
+
+Read first: CLAUDE.md, this log (Steps 1–5) and the Step 4a entry of baianati-reference/jolion/docs/MIGRATION-LOG.md, including "For the next shop's migration". Built like baianati-reference/jolion/site (Step 4a), without its web admin, push and API (later steps).
+
+### The prompt
+> Step 6: orders and the live orders screen. Read CLAUDE.md, docs/MIGRATION-LOG.md and the Step 4a entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first. Build it like baianati-reference/jolion/site.
+>
+> 1. Save orders from checkout for every channel the shop uses, as the platform does: delivery (address, band fee), pickup, table (pickup + table + sales unit), street unit (car type and colour). Save each line as a snapshot with its options, notes and price. Totals, payment method, CliQ receipt in private storage. Statuses Pending → Confirmed → Processing → Ready → On the way (delivery only) → Completed, or Cancelled with a reason, with a history of who did what. Success page, "my orders" and a tracking page only the customer who ordered can open.
+> 2. Sales units and tables: seed them from source/admin-audit.md and the table codes in the platform's real orders (match codes without case, spaces or dashes), with printable QR cards in the platform's link format (/?table=…&source=qr). Ignore unknown table codes.
+> 3. Live orders screen /ops in Arabic, like the platform's operations screen: new orders arrive without a reload, a loud bell rings until someone handles the order (with a "turn sound on" tap at the start of a shift), Accept sets Confirmed, Cancel asks a reason, status buttons move an order on, and a "receiving orders" switch closes ordering on the site. "Call the waiter" from a table session shows here, with its cooldown kept across a sign-in.
+> 4. Keep a dev-only sign-in until the WhatsApp step. Feature tests for every channel and status. Place a test order from a second browser tab while /ops is open and check it arrives with the bell.
+> 5. Commit, and add the Step 6 entry to docs/MIGRATION-LOG.md.
+>
+> Do not deploy, and never send anything to the live site.
+
+### What was produced
+- **Database:** `orders` (number from #1001, random 10-character `reference` for links, customer snapshot, channel and the platform's delivery method, sales unit and scanned table code, address, distance, car, subtotal / fee / discount / total, payment method and status, private receipt path, notes, prep minutes, status, locale), `order_lines` (name AR/EN, unit price, qty, options `[group, value, price]`, note, total — snapshots), `order_status_changes` (from, to, who, reason, when), `waiter_calls`, `shop_settings`, and `role` + `locale` on `users`.
+- **Enums:** `OrderChannel` (delivery, pickup, table, street), `OrderStatus` (next step per channel; On the way for delivery only; Cancelled only while open), `PaymentStatus`, `UserRole`; `PaymentMethod::initialPaymentStatus()` (CliQ → awaiting review, cash → unpaid).
+- **Saving:** `App\Shop\PlaceOrder` (one transaction, number under a row lock, receipt to the private `local` disk under `receipts/`, first history entry Pending, cart emptied). Checkout's «التأكيد والدفع» now saves and opens `/orders/{reference}`; Step 5's review screen was removed. The server refuses orders while receiving is off.
+- **Customer pages:** success screen (number, code, prep time when set, «تتبع الطلبات»), `/orders` «طلباتي» (signed-in customer only; header icon and drawer link), `/orders/{reference}` tracking (status steps with times, cancel reason, items, totals; refreshes every 10 s). Another visitor gets 404.
+- **Sales units:** none seeded (see decisions). `php artisan shop:units table 1-6`, `street 1,2`, `--off`, or no arguments to list. `/ops/qr` prints A4 QR cards (`/?table=…&source=qr`, chillerlan/php-qrcode v6) and downloads `florista-qr-{code}.svg`; it shows an empty state while there are no units.
+- **Live orders screen `/ops`** (Arabic, Livewire polling every 5 s): new orders and in-work columns, Accept → Confirmed, status buttons (بدء التحضير، جاهز، خرج مع السائق، تم التسليم), Cancel with a reason (3–300 characters), details with address, distance, car, CliQ receipt link, history and a print page; today's completed count and sales; «استقبال الطلبات» switch; waiter calls with «تم». `resources/js/ops.js` rings a Web Audio bell every 4 s while anything waits, after a «شغّل الصوت» tap; the tab title shows the count.
+- **Waiter calls:** «استدعاء الجرسون» on table sessions opens a sheet (optional note up to 1000 characters); 5 minutes between calls, kept in the session so it survives the customer's sign-in; the button shows the countdown. Street units have no button.
+- **Team sign-in:** `/ops/login` (email + password, 5 tries a minute) for accounts made with `php artisan shop:staff {email}` (the password is typed at the prompt). Local builds also have «دخول تجريبي لفريق المحل» for the account `DevStaffSeeder` creates with a random password; the route answers 404 outside `local`. The customer's name + phone dev sign-in stays until the WhatsApp step.
+- **Tests:** 90 passed — CheckoutOrderTest (every channel saved, snapshots, numbering, closed ordering, table code matching, CliQ receipt on the private disk, refused methods), Ops/OrderStatusTest, Ops/BoardTest (sign-in, board, accept, advance, cancel, receiving switch, waiter calls, details and receipt, QR page empty and filled, dev sign-in absent in tests), CustomerOrderTrackingTest, TableWaiterCallTest (including the cooldown across a sign-in), plus Step 5's tests.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Seed sales units from admin-audit.md and real orders' table codes | No units seeded; `shop:units` creates them | admin-audit.md: the shop has no sales units and has never had an order, so there are no table codes to match |
+| JO LION: Filament admin, push to the app, API | Not in Step 6 | Later steps (admin, app); the board and tracking are complete without them |
+| JO LION: ops sign-in by email + password only | Plus a local-only one-tap dev sign-in | CLAUDE.md: never type a password; the prompt asks for a dev-only sign-in |
+| Checkout step 3 "review" (Step 5) | Saves the order and opens its success page | The platform's flow; the review strings and styles were removed |
+| JO LION's Jordanian wording in orders/ops texts | Standard Arabic; Florista channel names («توصيل سريع»، «استلام من المحل») | The site's Arabic is فصحى |
+| App time zone UTC | `Asia/Amman` (`APP_TIMEZONE`) | The shop is in Irbid; order times, "today" totals and tracking times are local; same as JO LION |
+| Prep time always on the success page | Shown only when above 0 | The shop's items carry no prep time, so it read "0 min" |
+| Sound hint hidden once on tap (JO LION) | Re-synced every second | The Livewire poll re-renders the hint; JO LION's hint came back after each poll |
+| Table bar height = `--bar` | Fixed 44 px; `--bar` covers the table bar + closed bar | With ordering closed in a table session the table bar grew over the closed notice |
+| chillerlan/php-qrcode ^5 (JO LION) | ^6 (latest) | The same `QROptions` fields work in v6; no code change |
+| Best sellers | Still hidden | Needs real completed orders; not part of this step |
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Four new or changed test files (`CheckoutTest.php`, `WaiterCallTest.php`, `WaiterCallsTest.php`, `OrderTrackingTest.php`) disappeared from `site/tests/Feature/Shop` during or right after test runs, and afterwards their names could not be created again ("Permission denied" / `EPERM`). No process held them (Restart Manager), OneDrive.exe was not running, and Defender logged nothing; the same files run alone or in pairs did not reproduce it. Most likely the OneDrive cloud-files filter on the Desktop folder | Kept every test file backed up outside OneDrive, compared `tests/` with the backup after each run, and recreated the lost files under new names (`CheckoutOrderTest`, `TableWaiterCallTest`, `CustomerOrderTrackingTest`). The last full runs lost nothing |
+| Order assertions compared enum casts and JSON key order | Compared with enums and `assertEquals` for JSON arrays |
+| QR page showed only a heading with no units | Empty-state text and no print button until units exist |
+
+### Checks
+- Browser, two tabs: `/ops` signed in with the dev sign-in and «شغّل الصوت» on; in the second tab a table session (`/?table=table-1&source=qr`, a local test unit) placed order #1001. It appeared on `/ops` within one poll without a reload (page navigation unchanged), `data-ring` turned 1, the tab title showed "(1)", and the bell's oscillators went from 12 to 48 and kept rising. A waiter call with a note showed on `/ops` and the customer's button counted down 04:59. Accept → Confirmed; the bell kept ringing for the waiting call, then stopped after «تم» (0 strikes in the next 6 s). «بدء التحضير» → the tracking page showed «قيد التحضير» within 10 s, without an On-the-way step. Cancel refused an empty reason, then cancelled; the tracking page showed the reason. The receiving switch closed the menu and checkout with the notice and reopened them.
+- Phone width (pane ~545 px) and desktop (1440×900, two columns) on `/ops`.
+- The local test unit and its call were deleted afterwards (`SalesUnit::count()` = 0); the local test order stays in the local database only.
+- `phpunit`: 90 passed. Pint clean. `npm run build` clean.
+- Nothing was deployed, and nothing was sent to florista.baianati.com.
+
+### For the next shop's migration
+- If the project sits in OneDrive, keep `tests/` backed up outside it while working, check for missing files after test runs, or ask Baianati to pause OneDrive sync for the project folder.
+- Set `APP_TIMEZONE` to the shop's city at Step 5, not when orders arrive.
+- Put anything ops.js changes inside the polled Livewire board under a per-second sync (or `wire:ignore`), or the poll undoes it.
+- When the table bar and the closed bar stack, give the table bar a fixed height and let `--bar` hold the sum.
+- Hide prep time when the shop's items have none.

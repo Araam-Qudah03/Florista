@@ -1,0 +1,57 @@
+<?php
+
+/*
+| Orders: statuses, channels, success page, "my orders" and tracking (English).
+*/
+
+return [
+    'status' => [
+        'pending' => 'Pending',
+        'confirmed' => 'Confirmed',
+        'processing' => 'Preparing',
+        'ready' => 'Ready',
+        'on_the_way' => 'On the way',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+    ],
+    'channel' => [
+        'delivery' => 'Fast delivery',
+        'pickup' => 'Pickup from the shop',
+        'table' => 'Table order',
+        'street' => 'Order to your car',
+    ],
+    'payment_status' => [
+        'unpaid' => 'Pay on delivery or pickup',
+        'awaiting_review' => 'CliQ receipt under review',
+        'paid' => 'Paid',
+        'rejected' => 'Payment rejected',
+    ],
+
+    'closed' => 'The shop is not taking orders right now. Please try again shortly or call us.',
+    'closed_bar' => 'The shop is not taking orders right now',
+
+    'placed_title' => 'We got your order!',
+    'placed_l' => 'Your order reached the shop. We start on it as soon as it is confirmed.',
+    'number' => 'Order number',
+    'reference' => 'Order code',
+    'prep' => 'Expected preparation time',
+    'track_all' => 'Track orders',
+
+    'mine' => 'My orders',
+    'mine_l' => 'Follow your orders here.',
+    'none' => 'You have no orders yet.',
+    'signin_first' => 'Sign in from the cart to see your orders.',
+    'order' => 'Order',
+    'placed_at' => 'Placed at',
+    'where' => 'Receiving method',
+    'payment' => 'Payment',
+    'items' => 'Items',
+    'notes' => 'Order notes',
+    'subtotal' => 'Subtotal',
+    'fee' => 'Delivery fee',
+    'discount' => 'Discount',
+    'total' => 'Total',
+    'cancelled_l' => 'This order was cancelled.',
+    'reason' => 'Reason',
+    'auto' => 'This page updates by itself.',
+];

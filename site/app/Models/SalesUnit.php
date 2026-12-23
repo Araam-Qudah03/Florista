@@ -6,6 +6,7 @@ use App\Enums\SalesUnitKind;
 use Database\Factories\SalesUnitFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A table or street spot with its own QR link (?table=<code>&source=qr). Created by Baianati, as on the platform.
@@ -89,5 +90,15 @@ class SalesUnit extends Model
     public function qrUrl(): string
     {
         return rtrim(url('/'), '/').'/?'.http_build_query(['table' => $this->code, 'source' => 'qr']);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function waiterCalls(): HasMany
+    {
+        return $this->hasMany(WaiterCall::class);
     }
 }

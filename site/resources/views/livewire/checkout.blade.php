@@ -1,5 +1,5 @@
 {{-- Checkout: Baianati Platform's /checkout UX (baianati-reference/platform-ux.md) in the approved prototype's look.
-     Step 5 is "check, then review": step 3 shows the checked order; nothing is saved or sent. --}}
+     "Confirm and pay" saves the order and opens its success page. --}}
 @php
     use App\Shop\Money;
     $totals = $this->totals;
@@ -8,8 +8,12 @@
 <main class="co wrap" id="co">
     <ol class="steps">
       <li class="{{ $step === 1 ? 'on' : 'done' }}"><span>1</span>{{ __('checkout.step_cart') }}</li>
-      <li class="{{ $step === 2 ? 'on' : ($step > 2 ? 'done' : '') }}"><span>2</span>{{ __('checkout.step_pay') }}</li>
+      <li class="{{ $step === 2 ? 'on' : '' }}"><span>2</span>{{ __('checkout.step_pay') }}</li>
     </ol>
+
+    @unless ($receiving)
+      <p class="closed-note" role="status">{{ __('orders.closed') }}</p>
+    @endunless
 
     @if ($cart->isEmpty())
       <div class="co-empty"><p>{{ __('checkout.cart_empty') }}</p><a class="btn primary" href="{{ route('menu') }}">{{ __('checkout.browse') }}</a></div>
@@ -29,28 +33,6 @@
                 </div>
               </div>
             @endforeach
-          @elseif ($step === 3)
-            {{-- Review: everything was checked; nothing was saved or sent --}}
-            <div class="co-review" role="status">
-              <h1 class="co-h">{{ __('checkout.review_title') }}</h1>
-              <p class="hint">{{ __('checkout.review_l') }}</p>
-              <div class="co-box">
-                <h3>{{ __('checkout.review_items') }}</h3>
-                <ul class="rv-lines">
-                  @foreach ($cart->lines() as $line)
-                    @php($extra = collect([$line->optionsText(), $line->note])->filter()->implode(' — '))
-                    <li><span>{{ $line->qty }} × {{ $line->product->tr('name') }}@if ($extra)<small>{{ $extra }}</small>@endif</span><b>{{ $money($line->total()) }}</b></li>
-                  @endforeach
-                </ul>
-              </div>
-              <div class="co-box">
-                @if ($customer)<p>{{ __('checkout.signed_as') }} <b>{{ $customer['name'] }}</b> · <span dir="ltr">{{ $customer['phone'] }}</span></p>@endif
-                <p>{{ __('checkout.review_where') }}: <b>{{ $this->channelSummary() }}</b></p>
-                @if ($channel === 'street')<p>{{ __('checkout.review_car') }}: <b>{{ $carType }} · {{ $carColor }}</b></p>@endif
-                <p>{{ __('checkout.review_pay') }}: <b>{{ __('checkout.pay_'.$payment) }}</b>@if ($payment === 'cliq' && $receipt) · {{ $receipt->getClientOriginalName() }}@endif</p>
-                @if (trim($notes) !== '')<p>{{ __('checkout.review_notes') }}: {{ $notes }}</p>@endif
-              </div>
-            </div>
           @else
             @if ($customer)
               <p class="signed">{{ __('checkout.signed_as') }} <b>{{ $customer['name'] }}</b> · <span dir="ltr">{{ $customer['phone'] }}</span></p>
@@ -131,10 +113,9 @@
           @if ($step === 1)
             <button type="button" class="btn primary block" wire:click="proceed">{{ __('checkout.continue') }}</button>
           @elseif ($step === 2)
-            <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'])>{{ __('checkout.confirm_pay') }}</button>
+            <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'] || ! $receiving)>{{ __('checkout.confirm_pay') }}</button>
+            @error('closed') <p class="field-err">{{ $message }}</p> @enderror
             <button type="button" class="btn outline block" wire:click="backToCart">{{ __('checkout.back_cart') }}</button>
-          @else
-            <button type="button" class="btn outline block" wire:click="backToEdit">{{ __('checkout.back_edit') }}</button>
           @endif
         </aside>
       </div>

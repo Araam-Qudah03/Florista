@@ -10,11 +10,12 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database: the أزهار فلوريستا catalogue from data/menu.json. No sales units are
-     * seeded: the shop has no table or street QR codes today (source/admin-audit.md).
+     * Seed the application's database: the أزهار فلوريستا catalogue from data/menu.json and, in local builds, the
+     * dev team account. No sales units are seeded: the shop's admin shows none and it has never had an order, so no
+     * table codes exist (source/admin-audit.md). They are added with `php artisan shop:units` when needed.
      */
     public function run(): void
     {
-        $this->call([CatalogSeeder::class]);
+        $this->call([CatalogSeeder::class, DevStaffSeeder::class]);
     }
 }

@@ -113,6 +113,17 @@ return [
     ],
     'booking_categories' => [142, 146],
 
+    /*
+    | Orders. The shop never had an order on the platform (admin-audit.md), so
+    | numbers start fresh at #1001. The live orders screen and the tracking page
+    | check for changes every few seconds (no websocket server on the hosting).
+    */
+    'orders' => [
+        'first_number' => 1001,
+        'board_poll_seconds' => 5,
+        'track_poll_seconds' => 10,
+    ],
+
     // Home-page story: synced from ../data/scenes.json by `php artisan shop:sync-data`
     'story' => [
         'path' => resource_path('data/scenes.json'),

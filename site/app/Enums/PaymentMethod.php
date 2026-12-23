@@ -25,6 +25,14 @@ enum PaymentMethod: string
         return $this === self::Visa ? 'visa_on_delivery' : $this->value;
     }
 
+    /**
+     * Cash and Visa are paid on delivery or pickup; a CliQ transfer waits for the team to check its receipt.
+     */
+    public function initialPaymentStatus(): PaymentStatus
+    {
+        return $this === self::Cliq ? PaymentStatus::AwaitingReview : PaymentStatus::Unpaid;
+    }
+
     public function isEnabled(): bool
     {
         return (bool) config('shop.payments.'.$this->configKey().'.enabled');

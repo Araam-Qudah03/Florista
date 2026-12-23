@@ -14,6 +14,7 @@
         'close' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     ];
     $q = request('q', '');
+    $signedIn = (bool) \App\Shop\CustomerSession::current();
 @endphp
 <header class="hdr" id="hdr">
   <button class="ghost nv-burger" type="button" aria-controls="navDrawer" aria-expanded="false" aria-label="{{ __('shop.nv_menu') }}">{!! $icon['burger'] !!}</button>
@@ -31,6 +32,12 @@
     <button class="ghost call-btn" type="button" aria-label="{{ __('shop.call') }}">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
     </button>
+    @if ($signedIn)
+      {{-- «طلباتي» (platform: the customer's orders), shown once the customer has signed in at checkout --}}
+      <a class="ghost orders-btn" href="{{ route('orders.index') }}" aria-label="{{ __('shop.my_orders') }}" @if (($page ?? '') === 'orders') aria-current="page" @endif>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"/></svg>
+      </a>
+    @endif
     <a class="ghost bag-btn" href="{{ route('checkout') }}" aria-label="{{ __('shop.cart') }}">
       <svg width="23" height="23" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16l1 15H3zM8 11V6a4 4 0 0 1 8 0v5"/></svg>
       <span class="bag-count" @if (! $cartCount) hidden @endif>{{ $cartCount }}</span>
@@ -89,6 +96,7 @@
         </li>
       @endforeach
     </ul>
+    <a class="nd-top" href="{{ route('orders.index') }}">{{ __('shop.my_orders') }}</a>
     <a class="nd-top" href="{{ route('about') }}">{{ __('shop.nav_about') }}</a>
     <a class="nd-top" href="{{ route('contact') }}">{{ __('shop.nav_contact') }}</a>
   </nav>

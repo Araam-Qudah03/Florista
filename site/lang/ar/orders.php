@@ -1,0 +1,59 @@
+<?php
+
+/*
+| Orders: statuses, channels, success page, "my orders" and tracking (Arabic). Status names as on Baianati Platform.
+*/
+
+return [
+    'status' => [
+        'pending' => 'قيد الانتظار',
+        'confirmed' => 'مؤكد',
+        'processing' => 'قيد التحضير',
+        'ready' => 'جاهز',
+        'on_the_way' => 'في الطريق',
+        'completed' => 'مكتمل',
+        'cancelled' => 'ملغي',
+    ],
+    'channel' => [
+        'delivery' => 'توصيل سريع',
+        'pickup' => 'استلام من المحل',
+        'table' => 'طلب على الطاولة',
+        'street' => 'طلب إلى السيارة',
+    ],
+    'payment_status' => [
+        'unpaid' => 'الدفع عند الاستلام',
+        'awaiting_review' => 'بانتظار مراجعة إيصال CliQ',
+        'paid' => 'مدفوع',
+        'rejected' => 'الدفعة مرفوضة',
+    ],
+
+    'closed' => 'المحل لا يستقبل طلبات الآن. حاول بعد قليل أو اتصل بنا.',
+    'closed_bar' => 'المحل لا يستقبل طلبات الآن',
+
+    // success screen (platform: reference code, expected prep time, "Track orders")
+    'placed_title' => 'تم استلام طلبك!',
+    'placed_l' => 'وصل طلبك إلى المحل، وسنبدأ تجهيزه فور تأكيده.',
+    'number' => 'رقم الطلب',
+    'reference' => 'رمز الطلب',
+    'prep' => 'وقت التحضير المتوقع',
+    'track_all' => 'تتبع الطلبات',
+
+    // my orders and tracking
+    'mine' => 'طلباتي',
+    'mine_l' => 'تابع حالة طلباتك من هنا.',
+    'none' => 'لا توجد لديك طلبات بعد.',
+    'signin_first' => 'سجّل دخولك من السلة لترى طلباتك.',
+    'order' => 'طلب',
+    'placed_at' => 'وقت الطلب',
+    'where' => 'طريقة الاستلام',
+    'payment' => 'الدفع',
+    'items' => 'المنتجات',
+    'notes' => 'ملاحظات الطلب',
+    'subtotal' => 'المجموع الفرعي',
+    'fee' => 'تكلفة التوصيل',
+    'discount' => 'الخصم',
+    'total' => 'المجموع',
+    'cancelled_l' => 'تم إلغاء الطلب.',
+    'reason' => 'السبب',
+    'auto' => 'تتحدث الصفحة تلقائياً.',
+];
