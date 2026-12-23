@@ -5,8 +5,8 @@
 | أزهار فلوريستا shop settings (Baianati)
 |--------------------------------------------------------------------------
 | Values from source/admin-audit.md (how the shop is set up today on Baianati
-| Platform) and the decisions in docs/BRIEF.md section 8. The web admin (a
-| later step) will lay the owner's saved values over these.
+| Platform) and the decisions in docs/BRIEF.md section 8. The web
+| admin (Step 7) lays the owner's saved values over these (App\Shop\ShopSettings).
 */
 
 return [
@@ -24,6 +24,8 @@ return [
         'email' => 'florista@gmail.com',
         'instagram' => 'https://www.instagram.com/flo_rista1',
         'facebook' => 'https://www.facebook.com/share/1YTXqjhrxE/',
+        // City for map links to customers' addresses (the address field holds only building and street)
+        'city' => ['ar' => 'إربد', 'en' => 'Irbid, Jordan'],
         'address' => [
             'ar' => 'إربد، دوار اليوسفي، بجانب مسجد المختار',
             'en' => 'Irbid, Al-Yousefi roundabout, next to Al-Mukhtar Mosque',

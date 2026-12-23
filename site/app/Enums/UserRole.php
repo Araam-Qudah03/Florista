@@ -12,6 +12,6 @@ enum UserRole: string
 
     public function label(?string $locale = null): string
     {
-        return __('ops.role.'.$this->value, [], $locale);
+        return __('admin.role.'.$this->value, [], $locale);
     }
 }

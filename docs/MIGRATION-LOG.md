@@ -3169,3 +3169,64 @@ Read first: CLAUDE.md, this log (Steps 1–5) and the Step 4a entry of baianati-
 - Put anything ops.js changes inside the polled Livewire board under a per-second sync (or `wire:ignore`), or the poll undoes it.
 - When the table bar and the closed bar stack, give the table bar a fixed height and let `--bar` hold the sum.
 - Hide prep time when the shop's items have none.
+
+## Step 7 — Web admin and the API for the dashboard app
+
+### Prompt
+> Step 7: web admin and the API for the dashboard app. Read CLAUDE.md, docs/MIGRATION-LOG.md and the Step 4b entry in baianati-reference/jolion/docs/MIGRATION-LOG.md first. Build it like baianati-reference/jolion/site.
+> 1. Check each package's version constraints against what is installed before you plan. Build the settings layer first, so every admin page saves values the storefront already reads.
+> 2. Filament admin at /admin in Arabic (English switch), covering what the shop uses in the platform admin (source/admin-audit.md):
+>    - orders list with filters, search and CSV export, order details with print (80 mm), CliQ receipts confirmed by transfer reference or rejected with a reason the customer sees;
+>    - catalogue: categories, products, options, prices, images, availability;
+>    - sales units and tables (including street units with their QR), delivery bands and the store location;
+>    - payment settings (cash, Visa on delivery, CliQ alias and holder name, card off until a gateway exists), storefront settings (call the waiter, QR pop-up texts, contact info), customers, contact messages, sales reports.
+>    Two roles: owner (everything) and staff (orders and the live screen only), enforced in policies and page access and tested on every URL.
+> 3. Sanctum API for the dashboard app, sharing one query with the live screen: staff login, live pending orders, order details, accept, cancel with reason, status changes (a second device moving the same order gets the fresh order back), the receiving-orders switch, waiter calls, saving the device's push token. Document it in docs/API.md. Test every endpoint, with Accept-Language set.
+> 4. Commit, and add the Step 7 entry to docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### Produced
+- **Packages** (checked against the installed Laravel 13.48 / Livewire 4.4 / PHP 8.5 first): `filament/filament` ^5.12 (5.12.7), `laravel/sanctum` ^4.5 (4.5.0). `chillerlan/php-qrcode` went from ^6 back to ^5.0 (5.0.5) because Filament 5.12 requires ^5; the QR code still renders the same. `php artisan filament:upgrade` runs after autoload, as in JO LION; the published Filament assets are gitignored.
+- **Settings layer** (`app/Shop/ShopSettings.php`): saved values in the `settings` table are laid over `config/shop.php` at boot (`ShopSettings::apply()` in `AppServiceProvider`), cached under `shop_settings`. Only the listed keys can be saved: payment methods and the CliQ alias / holder name, delivery on/off, bands and the store pin, pickup, call the waiter, the QR pop-up texts, both phone numbers, WhatsApp, email, Instagram, Facebook and the address. The storefront reads the same config keys it read before, so every admin page changes the site with no other code change. The CliQ holder name is stored in the database only.
+- **Web admin** at `/admin` (Filament, Arabic RTL by default, «English» / «العربية» in the user menu via `/admin-language`), in the shop's look (wordmark, `#B8345C`, Tajawal):
+  - Dashboard with open orders and today's numbers.
+  - Orders: tabs (open, CliQ to review, all), filters, search, CSV export (UTF-8 BOM, one row per order with the items); order page with status buttons, cancel with reason, 80 mm print, and CliQ review (confirm with the transfer reference, or reject with a reason the customer sees on the order page; the order stays open).
+  - Catalogue: categories (a category with products is hidden, not deleted), products with options, prices, sale and cost price, image upload to `public/images/uploads`, availability and menu listing.
+  - Tables and sales units (shop tables and street units) with each unit's QR, download and print-all.
+  - Settings: payments (cash, Visa on delivery, CliQ alias + holder; online card shown locked off until a gateway exists), delivery (bands, pickup, store location), storefront (call the waiter, QR pop-up texts, contact info).
+  - Customers, contact messages, sales reports (by day, channel, payment and top items, margin where a cost price exists), team accounts.
+- **Roles**: owner sees everything; staff see only the dashboard, orders and `/ops`. Enforced in policies (`app/Policies`) and each page's `canAccess`; every admin URL is tested for both roles and for an account without a role.
+- **API** `/api/v1` (Sanctum bearer tokens, one per device, team accounts only): login, logout, me, live (the same `LiveOrders` query as `/ops`), today's orders, order details, accept, cancel with reason, status change (a stale move returns `409` with the fresh order), CliQ receipt, receiving switch, waiter calls and handling, device push token save and delete. Labels follow `Accept-Language` (Arabic by default). JSON errors for every `api/*` request. Documented in `docs/API.md`.
+- **Tests**: 67 new (admin 45, API 22), 157 in all.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| JO LION's settings pages: one phone, `contact.city` | Two phone fields (`contact.phones`), `contact.address.ar/en`; an empty second number is dropped | The shop has two numbers and a full address (Step 5 config); the storefront already reads these keys |
+| QR pop-up Arabic texts required (JO LION) | Optional, with a hint | The shop uses no table pop-up today (empty in `config/shop.php`); requiring them would block saving the contact info |
+| No city for map links | `shop.contact.city` (إربد / Irbid, Jordan) | The API's map link for a delivery address needs the city, as in JO LION |
+| JO LION's Jordanian admin wording | Standard Arabic | The site's Arabic is فصحى |
+| openspout advisory PKSA-fzw3-cjhk-3239 blocks install | Ignored for that ID only in `composer.json`, guarded by `SpreadsheetImportGuardTest` | Filament 5 still needs openspout 4 and the fix is only in 5.16.1. The flaw is in the XLSX/ODS readers; the admin only writes CSV and never imports spreadsheets. The test fails if an import action or reader appears. Remove the exception when Filament allows openspout ≥ 5.16.1 |
+| Admin sign-in with a password in the browser check | Reused the `/ops` local dev sign-in (same web guard) | CLAUDE.md: never type a password |
+| Push sending | Not in this step | The prompt asks for saving the push token; sending pushes belongs to the app step (Step 8) |
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Composer refused openspout because of the new advisory | The ignore entry and guard test above |
+| `^` constraints were stripped when composer ran through the `.bat` | Installed with `>=x <y` ranges, then wrote `^` in `composer.json` and ran `composer update --lock` |
+| Copied tests used JO LION's data (product id 165, its kinds, prices, bands, payment values, file names) | Rewrote them against this shop's seeded catalogue and settings (a helper picks a listed, available product without required options) |
+| `site_images` disk missing → product edit page 500 | Added the disk to `config/filesystems.php` |
+| Role labels showed `ops.role.owner` in the API | `UserRole::label()` reads `admin.role.*` |
+| A new test file vanished after its first run (the same OneDrive issue as Step 6) | Restored from the backup as `SpreadsheetImportGuardTest.php`; later full runs lost nothing |
+
+### Checks
+- Browser (owner via the local dev sign-in): dashboard, orders list, order page, products, sales units and storefront settings at 1440×900 and 375×812; the English switch and back. No new console errors.
+- `phpunit`: 157 passed. Pint clean.
+- Nothing was deployed, and nothing was sent to florista.baianati.com.
+
+### For the next shop's migration
+- Before copying JO LION's settings pages, compare their keys with this shop's `config/shop.php` (phones, address, pop-up texts) and adapt the forms and tests together.
+- Run `composer audit` before planning; a new advisory on a Filament dependency can block the install on the day.
+- JO LION's admin tests hard-code its product ids and settings; write the shop's tests against its own seed from the start.
+- Review `lang/ar/admin.php` for colloquial wording right after copying.

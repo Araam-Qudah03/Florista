@@ -16,10 +16,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/**
- * An order as Baianati Platform saves it: the customer, the channel (delivery with its address and band fee, pickup,
- * table or street unit), totals, payment, and lines that are snapshots of the cart when it was placed.
- */
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -29,7 +25,7 @@ class Order extends Model
         'number', 'reference', 'customer_id', 'customer_name', 'customer_phone', 'channel', 'delivery_method',
         'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'car_type', 'car_color',
         'subtotal', 'delivery_fee', 'discount', 'total', 'payment_method', 'payment_status', 'receipt_path',
-        'notes', 'prep_minutes', 'status', 'locale',
+        'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'status', 'locale',
     ];
 
     protected function casts(): array
@@ -40,6 +36,7 @@ class Order extends Model
             'status' => OrderStatus::class,
             'payment_method' => PaymentMethod::class,
             'payment_status' => PaymentStatus::class,
+            'payment_reviewed_at' => 'datetime',
             'address' => 'array',
             'distance_km' => 'decimal:2',
             'subtotal' => 'decimal:2',
@@ -50,9 +47,6 @@ class Order extends Model
         ];
     }
 
-    /**
-     * Tracking links carry the random reference, never the order number.
-     */
     public function getRouteKeyName(): string
     {
         return 'reference';
@@ -68,7 +62,7 @@ class Order extends Model
     }
 
     /**
-     * Moves the order on and records who did it. Only the next step (or Cancelled, with a reason) is allowed.
+     * Moves the order on and records the change. Only the next step (or Cancelled, with a reason) is allowed.
      */
     public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null): void
     {
@@ -92,7 +86,49 @@ class Order extends Model
     }
 
     /**
-     * Where the order goes, as the team reads it: the address, the table, or the street unit and car.
+     * The team checked the CliQ receipt and the transfer arrived: record the bank's transfer reference.
+     */
+    public function confirmPayment(User $by, string $reference): void
+    {
+        $this->reviewPayment(PaymentStatus::Paid, $by, reference: trim($reference));
+    }
+
+    /**
+     * The CliQ transfer did not arrive or does not match: the reason is shown to the customer.
+     */
+    public function rejectPayment(User $by, string $reason): void
+    {
+        $this->reviewPayment(PaymentStatus::Rejected, $by, note: trim($reason));
+    }
+
+    public function awaitsPaymentReview(): bool
+    {
+        return $this->payment_method === PaymentMethod::Cliq && $this->payment_status === PaymentStatus::AwaitingReview;
+    }
+
+    private function reviewPayment(PaymentStatus $to, User $by, ?string $reference = null, ?string $note = null): void
+    {
+        if (! $this->awaitsPaymentReview()) {
+            throw new InvalidArgumentException("Order {$this->number} has no CliQ payment waiting for review.");
+        }
+        if ($to === PaymentStatus::Paid && blank($reference)) {
+            throw new InvalidArgumentException('A confirmed CliQ payment needs the transfer reference.');
+        }
+        if ($to === PaymentStatus::Rejected && blank($note)) {
+            throw new InvalidArgumentException('A rejected CliQ payment needs a reason.');
+        }
+
+        $this->update([
+            'payment_status' => $to,
+            'payment_reference' => $reference,
+            'payment_note' => $note,
+            'payment_reviewed_at' => now(),
+            'payment_reviewed_by' => $by->id,
+        ]);
+    }
+
+    /**
+     * Where the order goes, as the team reads it: the table and sales unit, the car, or the address.
      */
     public function placeLabel(?string $locale = null): string
     {
@@ -106,7 +142,12 @@ class Order extends Model
 
     public function cancelReason(): ?string
     {
-        return $this->statusChanges->firstWhere('to_status', OrderStatus::Cancelled)?->reason;
+        return $this->statusChanges->firstWhere('to_status', OrderStatus::Cancelled->value)?->reason;
+    }
+
+    public function paymentReviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'payment_reviewed_by');
     }
 
     public function customer(): BelongsTo

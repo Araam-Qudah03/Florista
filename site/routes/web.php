@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\LocaleController;
@@ -81,3 +82,6 @@ Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function ():
         Route::get('/orders/{order}/print', PrintOrderController::class)->name('print');
     });
 });
+
+// Web admin (Filament, /admin): Arabic / English switch from the user menu
+Route::get('/admin-language', LanguageController::class)->middleware(['auth', 'staff'])->name('admin.language');

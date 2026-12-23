@@ -1,0 +1,266 @@
+# أزهار فلوريستا — Dashboard app API (v1)
+
+Baianati. API for the shop team's dashboard app (Flutter, Android first). It covers what the web live orders
+screen (`/ops`) does, plus saving the phone's push token.
+
+- Base URL: `https://<shop domain>/api/v1`. Locally: `http://127.0.0.1:8000/api/v1`.
+- Format: JSON. Send `Accept: application/json` on every request.
+- Language: labels (`*_label`, item names, messages) are Arabic. Send `Accept-Language: en` for English.
+- Auth: Laravel Sanctum bearer tokens, one token per device: `Authorization: Bearer <token>`.
+  Only team accounts (role `owner` or `staff`) can sign in. Tokens do not expire; they end on logout, or when the
+  owner deletes the account in the web admin.
+- Rate limits: sign-in allows 10 requests a minute per IP, and 5 wrong passwords a minute per email + IP
+  (then `429`). Signed-in calls allow 120 a minute per token.
+- Times are ISO 8601 in Asia/Amman (`2026-12-23T18:42:05+03:00`). Money is a number in JOD with up to 2 decimals.
+
+## Errors
+
+| Status | When | Body |
+|---|---|---|
+| 401 | No token, or the token was revoked | `{"message": "Unauthenticated."}` |
+| 403 | The account is no longer on the team | `{"message": "..."}` |
+| 404 | Unknown order or waiter call | `{"message": "..."}` |
+| 409 | The order changed on another device (already accepted, already moved, or closed) | `{"message": "...", "order": {Order}}` |
+| 422 | Validation | `{"message": "...", "errors": {"field": ["..."]}}` |
+| 429 | Too many requests | `{"message": "..."}` |
+
+On `409`, show the message and replace the card with the `order` returned. This is the same rule as the web
+screen: two phones can never move one order twice.
+
+## Order statuses
+
+`pending` → `confirmed` → `processing` → `ready` → (`on_the_way`, delivery only) → `completed`.
+`cancelled` can be set from any open status, with a reason. The app never chooses freely: each order carries
+`next_status` (or `null`) and `can_cancel`. Show one main button with `next_label`.
+
+---
+
+## Auth
+
+### POST /auth/login
+
+```json
+{ "email": "team@example.com", "password": "…", "device_name": "Shop tablet" }
+```
+
+`201`:
+
+```json
+{
+  "token": "12|Qm9…",
+  "user": { "id": 3, "name": "Rami", "email": "team@example.com", "role": "staff", "role_label": "موظف", "locale": "ar" }
+}
+```
+
+A wrong password or a non-team account answers `422` with `errors.email`.
+
+### POST /auth/logout
+
+Revokes this device's token only. `204`. Call `DELETE /devices` first, so the phone stops getting pushes.
+
+### GET /me
+
+`200`: `{ "data": {User} }`. Use it at app start to check the saved token.
+
+---
+
+## Live screen
+
+### GET /live
+
+Everything the live screen shows, in one call. Ask again every `poll_seconds` (5) while the screen is open.
+From the app step (Step 8), a push for a new order triggers an early refresh.
+
+```json
+{
+  "receiving": true,
+  "counts": { "pending": 1, "working": 2, "waiter_calls": 1 },
+  "pending": [ {Order} ],
+  "working": [ {Order} ],
+  "waiter_calls": [ {WaiterCall} ],
+  "poll_seconds": 5,
+  "server_time": "2026-12-23T18:42:05+03:00"
+}
+```
+
+`pending` lists orders waiting to be accepted, oldest first: play the loud sound while it is not empty.
+`working` lists the other open orders (confirmed → on the way), oldest first.
+
+### Order
+
+```json
+{
+  "id": 41,
+  "number": 1007,
+  "reference": "k3j9x0aq2m",
+  "created_at": "2026-12-23T18:40:11+03:00",
+  "age_minutes": 2,
+  "status": "pending",
+  "status_label": "قيد الانتظار",
+  "next_status": "confirmed",
+  "next_label": "قبول",
+  "can_cancel": true,
+  "channel": "table",
+  "channel_label": "طلب على الطاولة",
+  "place": "طاولة 7",
+  "sales_unit": { "id": 5, "name": "table-7", "label": "طاولة 7", "table_code": "table-7" },
+  "customer": { "name": "Lina", "phone": "0790000000" },
+  "payment": {
+    "method": "cliq", "method_label": "CliQ",
+    "status": "awaiting_review", "status_label": "بانتظار مراجعة إيصال CliQ",
+    "reference": null, "note": null,
+    "receipt_url": "https://…/api/v1/orders/k3j9x0aq2m/receipt"
+  },
+  "lines": [
+    {
+      "qty": 2, "name": "باقة جوري أحمر", "name_ar": "باقة جوري أحمر", "name_en": "Red roses bouquet",
+      "options": [ { "group": "التغليف", "name": "ورق مخملي", "price": 0 } ],
+      "options_text": "ورق مخملي",
+      "note": "Happy birthday card",
+      "unit_price": 25, "total": 50
+    }
+  ],
+  "notes": "Deliver before noon",
+  "prep_minutes": 0,
+  "totals": { "subtotal": 50, "delivery_fee": 0, "discount": 0, "total": 50 }
+}
+```
+
+Fields that depend on the order:
+
+- `channel`: `delivery`, `pickup`, `table` or `street`. `place` is `null` for pickup. `sales_unit` is `null`
+  unless the order came from a table or street QR.
+- `address` appears for delivery only: `building`, `street`, `apartment`, `floor`, `directions`, `distance_km`.
+- `car` appears for street orders only: `type`, `color`.
+- `history` appears in `GET /orders/{reference}` and in the answers to the order buttons only. It lists
+  `status`, `status_label`, `at`, `by` (team member name or `null`) and `reason` (cancel reason).
+- `payment.status`: `unpaid`, `awaiting_review` (CliQ receipt uploaded), `paid` or `rejected`. CliQ receipts are
+  confirmed or rejected in the web admin (Orders → CliQ tab); the app only shows them.
+
+### WaiterCall
+
+```json
+{
+  "id": 9,
+  "sales_unit": { "id": 5, "name": "table-7", "label": "طاولة 7" },
+  "note": "Bill please",
+  "created_at": "2026-12-23T18:41:00+03:00",
+  "age_minutes": 1
+}
+```
+
+---
+
+## Orders
+
+`{order}` is the order's `reference`, not its number or id.
+
+### GET /orders/today
+
+Every order since midnight (shop time), newest first, all statuses, for the "Today" tab.
+
+```json
+{
+  "date": "2026-12-20",
+  "summary": { "orders": 14, "cancelled": 1, "open": 3, "sales": 96.25 },
+  "data": [ {Order} ]
+}
+```
+
+`orders` and `sales` leave out cancelled orders.
+
+### GET /orders/{order}
+
+`200`: `{ "data": {Order with history} }`.
+
+### POST /orders/{order}/accept
+
+No body. Moves `pending` → `confirmed` and records who did it. `200` `{ "data": {Order} }`, or `409`.
+
+### POST /orders/{order}/status
+
+```json
+{ "status": "processing" }
+```
+
+Allowed only when `status` equals the order's `next_status`. Otherwise the answer is `409` (for example a skipped
+step, or `on_the_way` for a pickup order). `pending` and `cancelled` are refused with `422`; use accept and
+cancel. `200` `{ "data": {Order} }`.
+
+### POST /orders/{order}/cancel
+
+```json
+{ "reason": "Out of buns" }
+```
+
+`reason` is required, 3–300 characters, and the customer sees it on the order page. `200` `{ "data": {Order} }`,
+or `409` when the order is already closed.
+
+### GET /orders/{order}/receipt
+
+The CliQ receipt file (JPEG, PNG, WebP or PDF), with the bearer token. `404` when there is none.
+
+---
+
+## Receiving orders switch
+
+### GET /settings/receiving
+
+`200`: `{ "receiving": true }`.
+
+### PUT /settings/receiving
+
+```json
+{ "receiving": false }
+```
+
+`false` closes ordering on the site: customers see the closed bar and checkout is refused. Both roles can use it,
+as on the web live screen. `200`: `{ "receiving": false }`.
+
+---
+
+## Waiter calls
+
+### GET /waiter-calls
+
+`200`: `{ "data": [ {WaiterCall} ] }`, open calls only, newest first. Also included in `/live`.
+
+### POST /waiter-calls/{id}/handle
+
+Marks the call done and records who did it. `204`. Calling it again is harmless.
+
+---
+
+## Push token (Firebase Cloud Messaging)
+
+### POST /devices
+
+Call after sign-in, and whenever Firebase gives the app a new token.
+
+```json
+{ "token": "<FCM registration token>", "platform": "android", "device_name": "Shop tablet", "app_version": "1.0.0" }
+```
+
+`platform` is `android` or `ios`. One row is kept per token: if another account signs in on the same phone, the
+token moves to that account. `201` when new, `200` when updated: `{ "id": 4, "platform": "android" }`.
+Pushes are sent from the app step (Step 8).
+
+### DELETE /devices
+
+```json
+{ "token": "<FCM registration token>" }
+```
+
+Removes the token from this account. `204`.
+
+---
+
+## Typical app flow
+
+1. Sign in: `POST /auth/login`, store the token securely, then `POST /devices`.
+2. Live screen: `GET /live` every `poll_seconds`. Sound while `counts.pending > 0`.
+3. Buttons: accept, `status` with `next_status`, or cancel with a reason. On `409`, show the message and use the
+   returned order.
+4. Waiter call: `POST /waiter-calls/{id}/handle`.
+5. Switch: `PUT /settings/receiving`.
+6. Sign out: `DELETE /devices`, then `POST /auth/logout`.
