@@ -14,7 +14,7 @@
   // Shop photos and texts already approved in the story (data/scenes.json), used until the owner uploads slides
   const DEFAULT_SLIDES = [
     { src: "img/scene/flower-wall.jpg", title_ar: "ورود طازجة يومياً", title_en: "Fresh flowers every day", text_ar: "نختار الورد كل صباح لتبقى باقتك نضرة وتدوم أطول.", text_en: "We pick the flowers every morning so your bouquet stays fresh and lasts longer.", href: "menu.html" },
-    { src: "img/scene/car-3106.jpg", title_ar: "زينة سيارة العروس", title_en: "Bridal car decoration", text_ar: "من سحبة جوري وبيبي بريث ناعمة، لحد زينة كاملة بالورد من مقدمة السيارة لمؤخرتها.", text_en: "From a soft line of roses and baby's breath to a full floral dress from bonnet to boot.", href: "menu.html#cat-142", book: true },
+    { src: "img/scene/bouquet.jpg", title_ar: "لكل مناسبة تنسيق", title_en: "An arrangement for every occasion", text_ar: "تنسيقات مصممة بذوق لتناسب مناسبتك وتعبّر عن مشاعرك.", text_en: "Tasteful arrangements made for your occasion and your feelings.", href: "menu.html" },
     { src: "img/scene/bridal-3024.jpg", title_ar: "مسكة عروس", title_en: "Bridal bouquets", text_ar: "", text_en: "", href: "menu.html#cat-140" },
     { src: "img/scene/straw-basket.jpg", title_ar: "اطلب على طريقتك", title_en: "Order your way", text_ar: "توصيل داخل إربد، أو استلام من المحل.", text_en: "Delivery in Irbid, or pickup from the shop.", href: "menu.html" }
   ];

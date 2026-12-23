@@ -8,7 +8,7 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const P = Object.fromEntries(D.products.map(p => [p.id, p]));
-  const STATUS = { pending: "بانتظار التأكيد", confirmed: "مؤكد", completed: "تم التنفيذ", rejected: "مرفوض", cancelled: "ملغى" };
+  const STATUS = { pending: "بانتظار التأكيد", suggested: "موعد مقترح", confirmed: "مؤكد", completed: "تم التنفيذ", rejected: "مرفوض", cancelled: "ملغى" };
   const DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   const loc = "ar-JO-u-nu-latn";
   const fullDate = d => B.parseYmd(d).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
@@ -35,6 +35,7 @@
     const next = bookings.filter(b => b.status === "confirmed" && b.date >= today)[0];
     $("#stats").innerHTML = `
       <div class="bka-stat hot"><b>${counts.pending}</b><span>بانتظار التأكيد</span></div>
+      <div class="bka-stat"><b>${counts.suggested}</b><span>موعد مقترح</span></div>
       <div class="bka-stat"><b>${counts.confirmed}</b><span>مؤكد</span></div>
       <div class="bka-stat"><b>${bookings.filter(b => b.date === today && B.ACTIVE.includes(b.status)).length}</b><span>مواعيد اليوم</span></div>
       <div class="bka-stat wide"><span>أقرب موعد مؤكد</span><b class="sm">${next ? `${fullDate(next.date)} · ${timeLabel(next.time)}` : "—"}</b></div>`;
@@ -47,7 +48,8 @@
     $("#empty").hidden = list.length > 0;
     $("#list").innerHTML = list.map(b => {
       const p = P[b.productId], wa = "https://wa.me/" + b.phone.replace(/^0/, "962");
-      const acts = b.status === "pending" ? `<button class="btn primary xs" data-st="confirmed">تأكيد</button><button class="btn xs adm-del" data-st="rejected">رفض</button>`
+      const acts = b.status === "pending" ? `<button class="btn primary xs" data-st="confirmed">اعتماد الموعد المطلوب</button><button class="btn outline xs" data-suggest>اقتراح موعد آخر</button><button class="btn xs adm-del" data-st="rejected">رفض</button>`
+        : b.status === "suggested" ? `<button class="btn primary xs" data-st="confirmed">الزبون وافق: تأكيد</button><a class="btn soft xs" href="${wa}?text=${encodeURIComponent(suggestMsg(b))}" target="_blank" rel="noopener">إرسال الاقتراح واتساب</a><button class="btn outline xs" data-suggest>موعد آخر</button><button class="btn xs adm-del" data-st="rejected">رفض</button>`
         : b.status === "confirmed" ? `<button class="btn soft xs" data-st="completed">تم التنفيذ</button><button class="btn xs adm-del" data-st="cancelled">إلغاء الحجز</button>`
         : `<button class="btn outline xs" data-st="pending">إعادة فتح</button>`;
       return `<li class="bka-item st-${b.status}" data-id="${b.id}">
@@ -56,10 +58,12 @@
           <p class="bka-top"><span class="adm-badge st-${b.status}">${STATUS[b.status]}</span><span class="muted small" dir="ltr">${esc(b.ref)}</span></p>
           <p class="bka-prod">${p ? `<img src="${p.img}" alt="" width="44" height="44">` : ""}<b>${esc(b.product_ar)}</b></p>
           <p class="bka-cust"><b>${esc(b.name)}</b> · <a href="tel:${esc(b.phone)}" dir="ltr">${esc(b.phone)}</a> · <a href="${wa}" target="_blank" rel="noopener">واتساب</a></p>
+          ${b.date_text ? `<p class="bka-typed">التاريخ كما كتبه الزبون: <b dir="ltr">${esc(b.date_text)}</b></p>` : ""}
+          ${b.requested && (b.requested.date !== b.date || b.requested.time !== b.time) ? `<p class="bka-typed">الموعد الذي طلبه الزبون: <b>${fullDate(b.requested.date)} · ${timeLabel(b.requested.time)}</b></p>` : ""}
           ${b.notes ? `<p class="bka-notes">${esc(b.notes)}</p>` : ""}
           <details class="bka-hist"><summary>سجل الحجز</summary><ol>${(b.history || []).map(h => `<li>${stamp(h.at)} — ${STATUS[h.status]}${h.note ? ` <span dir="ltr">(${esc(h.note)})</span>` : ""}</li>`).join("")}</ol></details>
         </div>
-        <div class="adm-actions bka-acts">${acts}${B.ACTIVE.includes(b.status) ? `<button class="btn outline xs" data-move>تغيير الموعد</button>` : ""}</div>
+        <div class="adm-actions bka-acts">${acts}${b.status === "confirmed" ? `<button class="btn outline xs" data-move>تغيير الموعد</button>` : ""}</div>
       </li>`;
     }).join("");
   }
@@ -74,11 +78,13 @@
       catch (er) { toast(errText(er.message)); }
       return;
     }
-    if ("move" in b.dataset) openMove(bk);
+    if ("move" in b.dataset) openMove(bk, false);
+    if ("suggest" in b.dataset) openMove(bk, true);
   });
+  const suggestMsg = b => `مرحباً ${b.name}، بخصوص طلب حجز «${b.product_ar}» (رقم ${b.ref}) من أزهار فلوريستا: الموعد المطلوب غير متاح، ونقترح ${fullDate(b.date)} الساعة ${timeLabel(b.time)}. هل يناسبك؟`;
 
   /* ---------- change date and time ---------- */
-  const dlg = $("#moveDlg"); let moving = null, mTime = null;
+  const dlg = $("#moveDlg"); let moving = null, mTime = null, suggesting = false;
   async function renderMoveSlots() {
     mTime = null; showErr("#moveErr", "");
     const d = $("#mDate").value; if (!d) { $("#mSlots").innerHTML = ""; return; }
@@ -88,8 +94,11 @@
       return `<button type="button" class="bk-slot ${s.state}${cur ? " cur" : ""}" data-time="${s.time}" ${s.state === "free" && !cur ? "" : "disabled"}><b>${timeLabel(s.time)}</b><small>${cur ? "الحالي" : label[s.state]}</small></button>`; }).join("")
       : `<p class="muted">المحل مغلق في هذا اليوم.</p>`;
   }
-  function openMove(bk) {
-    moving = bk; $("#moveWho").textContent = `${bk.name} — ${bk.product_ar} (الموعد الحالي: ${fullDate(bk.date)} · ${timeLabel(bk.time)})`;
+  function openMove(bk, suggest) {
+    moving = bk; suggesting = suggest;
+    $("#moveTitle").textContent = suggest ? "اقتراح موعد آخر" : "تغيير الموعد";
+    $("#moveSave").textContent = suggest ? "حفظ الاقتراح" : "حفظ الموعد الجديد";
+    $("#moveWho").textContent = `${bk.name} — ${bk.product_ar} (${suggest ? "الموعد المطلوب" : "الموعد الحالي"}: ${fullDate(bk.date)} · ${timeLabel(bk.time)})${suggest ? ". يُحجز الموعد المقترح للزبون ويبقى الطلب غير مؤكد حتى يوافق." : ""}`;
     $("#mDate").min = B.ymd(new Date()); $("#mDate").value = bk.date; renderMoveSlots(); dlg.showModal();
   }
   $("#mDate").addEventListener("change", renderMoveSlots);
@@ -98,7 +107,10 @@
     if (e.submitter && e.submitter.value === "cancel") return;
     e.preventDefault();
     if (!mTime) return showErr("#moveErr", "اختر وقتاً متاحاً.");
-    try { await B.reschedule(moving.id, $("#mDate").value, mTime); dlg.close(); toast("تم تغيير الموعد"); }
+    try {
+      if (suggesting) { await B.suggest(moving.id, $("#mDate").value, mTime); dlg.close(); toast("حُفظ الاقتراح. أرسله للزبون بزر «إرسال الاقتراح واتساب»"); }
+      else { await B.reschedule(moving.id, $("#mDate").value, mTime); dlg.close(); toast("تم تغيير الموعد"); }
+    }
     catch (er) { showErr("#moveErr", errText(er.message)); renderMoveSlots(); }
   });
 

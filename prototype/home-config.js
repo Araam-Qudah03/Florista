@@ -11,13 +11,13 @@
   "use strict";
   const DB = "florista_home_cfg";
   const SECTIONS = {
-    slider: "السلايدر الرئيسي", featured: "باقات مختارة", occasions: "تسوّق حسب المناسبة", bestsellers: "الأكثر طلباً",
+    slider: "سلايدر إضافي (نفس صور الواجهة)", featured: "باقات مختارة", occasions: "تسوّق حسب المناسبة", bestsellers: "الأكثر طلباً",
     showcase: "معرض الباقات", gallery: "شريط الصور المتحرك", reviews: "آراء الزبائن", why: "لماذا فلوريستا"
   };
   // Default texts come from the approved story (data/scenes.json) and the shop's own pages; nothing is invented.
   const DEFAULT = {
     order: ["slider", "featured", "occasions", "bestsellers", "showcase", "gallery", "reviews", "why"],
-    hidden: {},
+    hidden: { slider: true },   // Step 4j: the same images open the page in the entrance; the owner can still show this slider
     texts: {
       featured: { title_ar: "باقات مختارة", title_en: "Featured bouquets", sub_ar: "تنسيقات اختارها المحل لك", sub_en: "Arrangements picked by the shop" },
       occasions: { title_ar: "تسوّق حسب المناسبة", title_en: "Shop by occasion", sub_ar: "اختر مناسبتك، أو تصفّح كل الأصناف.", sub_en: "Pick your occasion, or browse every category." },
@@ -39,7 +39,7 @@
     const d = clone(DEFAULT), v = c || {};
     const order = (v.order || d.order).filter(k => SECTIONS[k]);
     d.order.forEach(k => { if (!order.includes(k)) order.push(k); });   // sections added later still appear
-    return { ...d, ...v, order, hidden: { ...(v.hidden || {}) }, texts: Object.fromEntries(Object.keys({ ...d.texts, ...(v.texts || {}) }).map(k => [k, { ...(d.texts[k] || {}), ...((v.texts || {})[k] || {}) }])),
+    return { ...d, ...v, order, hidden: { ...d.hidden, ...(v.hidden || {}) }, texts: Object.fromEntries(Object.keys({ ...d.texts, ...(v.texts || {}) }).map(k => [k, { ...(d.texts[k] || {}), ...((v.texts || {})[k] || {}) }])),
       featured: v.featured || [], bestsellers: v.bestsellers || [], why: v.why && v.why.length ? v.why : d.why };
   };
 

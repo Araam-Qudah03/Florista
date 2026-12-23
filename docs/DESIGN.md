@@ -163,3 +163,74 @@ Item sheet: a product with several photos shows them in a sideways swipe row wit
 - **Photo strip**: alternating heights, edges fade out, moves slowly (80 s per loop, direction follows the language) and pauses on hover.
 - **Reviews**: white cards with rose stars and the quote in the display font. **Why Florista**: four white cards with line icons in a blush circle.
 - **Motion**: fade-up on enter (0.9 s, staggered 70–90 ms), seven petals per section falling only while it is on screen; all of it, the zoom and autoplay are off with reduced motion.
+
+
+### Homepage entrance (Step 4j)
+- Dark stage (#2A2226) as in the story's dark scenes. Desktop: the welcome text on the start side, an arch-framed photo (height min(76svh, 760px), ratio 0.66, round top, 34 px bottom corners, thin petal-coloured outline 16 px outside) on the end side, over the same photo blurred 30 px and darkened. Phone: the photo fills the screen with a dark gradient at the bottom for the text.
+- Motion: 1.6 s cross-fade, zoom 1.12 → 1 over 9 s, label fades up 0.5 s after the photo, 6.5 s progress dots, seven petals, a bouncing chevron cue that fades after 40 px of scrolling, a gentle parallax of the text while leaving. Glide to «أصناف»: about 1 s, cubic ease in-out.
+- «أصناف»: cream background, eyebrow «تسوّق», the categories page's round tiles in 2 / 3 / 5 columns.
+
+
+### Category cards (Step 4k)
+Everywhere categories are listed (categories page, subcategories, homepage «أصناف»), they use the original story card `.occ`: 3:4 photo, 18 px corners, name in a cream pill at the bottom, lift on hover. Grid: 2 columns up to 300 px wide on phones, 4 columns up to 720 px from 600 px, 5 columns up to 940 px from 1080 px; about 15% smaller than in the story. No round category tiles.
+
+
+### Homepage structure (Step 4l)
+Entrance → «أصناف» → «طرق الطلب», nothing else. «طرق الطلب»: cream-to-blush background, centred column up to 720 px; eyebrow, display title and text from the channels scene, the ordering-sheet choice cards (max 520 px), then a white card (26 px corners) with a WhatsApp pill (#25D366), phones, social links, address and the advance-booking line.
+
+
+### Entrance photos (Step 4m)
+Photos are cut to the bouquet (ratio 0.66); 1.8 s cross-fades in the single arch (the small next-photo arch was removed in Step 4o). Phone: the arch on top (44svh, max 420 px), text centred below.
+
+
+### Homepage background (Step 4n)
+The homepage uses one flat background, `--home-bg: #F8F1F2` (soft blush with a warm undertone), for the entrance, «أصناف» and «طرق الطلب». It replaces the dark entrance. Text on it: ink #2B2627 for titles, stone #6B6264 for body text, rose-deep #B8345C for accents. Other pages keep cream.
+
+
+### Shopping navigation and product rows (Step 4q)
+- Desktop header: 72 px top row (logo, 520 px search pill, actions) + 48 px category row with a 2 px rose underline on hover. Dropdown: a white panel up to 820 px with bottom corners 24 px and a soft shadow; 190 px photo column plus subcategory chips (blush) and a 2-column product list (56 px round thumbs). Fades in 220 ms.
+- Drawer: cream, up to 380 px wide, slides from inline-start in 280 ms over a 42% ink backdrop; categories with 42 px round thumbs; expand uses a grid-rows animation.
+- Product rows: the categories-page card in a snap-scrolling row (5 per screen on desktop, 3.4 on tablet, 2.2 on phones), with an outline pill action and round white arrow buttons.
+
+
+### Occasions and reviews (Step 4r)
+Occasion cards: real product photo, 4:5 with 24 px corners and a soft shadow, label in the display font below with a count; 5 per row up to 1000 px, sideways scroll on phones. Reviews: white cards (26 px corners) in a sideways row, 3 per screen on desktop; empty state is one white card with the invitation and an outline «شاركنا رأيك» button.
+
+
+### Reviews, boutique style (Step 4s)
+At most 3 cards, centred (1 / 2 / 3 columns, up to 1120 px). Each card: translucent white, 1 px rose border at 12%, a soft shadow and 28 px corners; a large pale-petal opening quote; the text in the display font at 1.85 line height; a 28 px rose rule, the name in rose-deep and small stars. No icons or avatars.
+
+
+### Entrance side photos and category images (Step 4t)
+Entrance (≥1180 px, 16:10 or wider): two real product photos beside the main arch, stacked at the arch's height, 3:4 each; the top one arched on top, the bottom one arched at the bottom; soft shadow, no border, no motion. Category pages: product photos are sharp round images with a soft shadow; no light halo, no faded edges, no filters.
+
+
+### Menu item photos (Step 4u)
+Square (1:1), 18 px corners, sharp to the edge, no halo or fade; a soft shadow on the menu page. Opening stands are framed higher (50% 30%). This replaces the earlier round photos and the Step 4t note on round category images.
+
+### Entrance blurred side image (Step 4v)
+The blurred copy of the current entrance photo is back behind the arch: blur 34 px, brightness 1.12, under a blush radial veil (38% around the arch to 82% and then solid `--home-bg` at the edges and behind the text).
+
+
+### Hero (Step 4x, replaces the arch entrance)
+One large cut-out bouquet (red roses with their white tulle wrap) on the left, blended into the blush background with a faded base and a soft rose shadow; heading, tagline, text and one primary button on the right. Two columns 1 : 1.12; on phones the bouquet sits on top, the text below.
+
+
+### Hero bouquet (Step 4y)
+The hero bouquet is the shop's cream, champagne and blush rose bouquet (product 3014) with ivory and blush satin ribbons, cut out and faded at the base. No red in the hero.
+
+
+### Hero bouquet, wide (Step 4aa, replaces 4y)
+A 16:9 transparent image of the shop's ivory peony and calla bridal bouquet with blush astilbe (product 3002), lying across the canvas with a soft blush shadow, on the left; text on the right (text : image = 1 : 1.25).
+
+
+### Hero bouquet (Step 4ab, replaces 4aa)
+«ورد أحمر رقم 23» (product 2729), cut out whole, on a 16:9 transparent canvas spanning the hero row: the bouquet on the left (right in English), the text over the empty side. On phones the bouquet is shown in a square above the text.
+
+
+### Hero image (Step 4ac, replaces 4ab)
+A true 16:9 landscape scene: bouquet «ورد أحمر رقم 23» centred on a wide cream table with its own petals and baby's breath, a warm soft backdrop, and edges fading into the blush page. On the left, running to the screen edge; text column clamp(380px,38vw,520px) on the right. Phones: full width, 4:3, above the text.
+
+
+### Hero image (Step 4ad, replaces 4ac)
+Bouquet 23's original photo, sharp in the centre of a 16:9 frame, the sides a soft blurred extension of the same photo, outer edges fading into the blush page. On the left on desktop, 16:9 above the text on phones.

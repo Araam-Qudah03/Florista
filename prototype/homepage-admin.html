@@ -28,44 +28,11 @@
 <main class="adm-main">
   <div class="adm-head">
     <h1>إدارة الصفحة الرئيسية <small>Homepage Management</small></h1>
-    <p class="muted">تحكّم بالصفحة الرئيسية: الأقسام وترتيبها وعناوينها، والصورة الرئيسية وصور السلايدر، والباقات المختارة، والأكثر طلباً، وآراء الزبائن.</p>
+    <p class="muted">ترتيب الصفحة الرئيسية: الواجهة (الصور أدناه)، «ما هي المناسبة؟»، الأصناف، «الأكثر مبيعاً» (من الطلبات الفعلية)، «مختارات فلوريستا» (تختارها أدناه)، «شو بيحكوا زبائننا؟» (الآراء أدناه، أول 3 معروضة)، ثم طرق الطلب. الأصناف والمنتجات والأسعار تأتي من صفحة المنتجات.</p>
     <p class="adm-note">نموذج تجريبي: الصور محفوظة في هذا المتصفح فقط، وفي الموقع الحقيقي تُحفظ على الخادم.</p>
   </div>
-
-  <!-- Publish bar: sections, titles and product picks are saved as a draft until «نشر» -->
-  <div class="hm-pub" id="pubBar">
-    <p id="pubState" class="hm-pub-s"></p>
-    <div class="btn-row">
-      <a class="btn outline sm" id="previewBtn" href="index.html?preview=1" target="_blank" rel="noopener">معاينة ↗</a>
-      <button class="btn outline sm" id="discardBtn" type="button">تجاهل التغييرات</button>
-      <button class="btn primary sm" id="publishBtn" type="button">نشر</button>
-    </div>
-  </div>
-
-  <div class="bka-tabs hm-tabs" role="tablist">
-    <button role="tab" class="on" data-tab="sections" aria-selected="true">الأقسام</button>
-    <button role="tab" data-tab="images" aria-selected="false">الصورة الرئيسية والسلايدر</button>
-    <button role="tab" data-tab="featured" aria-selected="false">باقات مختارة</button>
-    <button role="tab" data-tab="bestsellers" aria-selected="false">الأكثر طلباً</button>
-    <button role="tab" data-tab="reviews" aria-selected="false">آراء الزبائن <span class="hm-dot" id="rvPending" hidden></span></button>
-  </div>
-
-  <!-- Sections: show / hide, order, titles; "why Florista" points -->
-  <div id="tab-sections" role="tabpanel">
-    <section class="adm-card">
-      <h2>أقسام الصفحة الرئيسية</h2>
-      <p class="muted small">قصة المحل تبقى أولاً دائماً. رتّب الأقسام بعدها بالأسهم، وأخفِ ما لا تريده، وعدّل العناوين. تظهر التغييرات للزبائن بعد «نشر».</p>
-      <ol class="hm-secs" id="secList"></ol>
-    </section>
-    <section class="adm-card">
-      <h2>نقاط «لماذا فلوريستا؟»</h2>
-      <div class="hm-why" id="whyList"></div>
-    </section>
-  </div>
-
-  <!-- Images and slider (Step 4g; images publish at once with «منشورة») -->
-  <div id="tab-images" role="tabpanel" hidden>
-  <p class="adm-note hm-note">الصور تظهر للزبائن فور حفظها وهي «منشورة»، دون الحاجة إلى «نشر». أول صورة في القائمة هي أول صورة في السلايدر.</p>
+  <div id="tab-images">
+  <p class="adm-note hm-note">هذه الصور هي واجهة الصفحة الرئيسية: أول ما يراه الزبون، تتبدّل تلقائياً. تظهر للزبائن فور حفظها وهي «منشورة». الصورة الرئيسية تظهر أولاً، ثم بقية الصور بترتيب القائمة. إذا لم توجد صور منشورة تظهر صور من باقات المحل.</p>
   <section class="adm-card" aria-labelledby="heroTitle">
     <h2 id="heroTitle">الصورة الرئيسية الحالية</h2>
     <div class="hm-hero">
@@ -114,47 +81,37 @@
     <p class="muted adm-empty" id="empty" hidden>لا توجد صور بعد. أضف أول صورة من الأعلى. حتى ذلك الحين يعرض السلايدر صوراً من المحل.</p>
   </section>
   </div>
-
-  <!-- Featured bouquets / best sellers: product pickers -->
-  <div id="tab-featured" role="tabpanel" hidden>
-    <section class="adm-card">
-      <h2>الباقات المختارة</h2>
-      <p class="muted small">اختر المنتجات التي تظهر في قسم «باقات مختارة» ورتّبها. إذا لم تختر شيئاً يعرض القسم أول منتج متوفر من كل صنف.</p>
-      <div class="hm-pick" data-pick="featured"></div>
-    </section>
-  </div>
-  <div id="tab-bestsellers" role="tabpanel" hidden>
-    <section class="adm-card">
-      <h2>الأكثر طلباً</h2>
-      <p class="muted small">اختر المنتجات التي تظهر في قسم «الأكثر طلباً». يبقى القسم مخفياً حتى تختار منتجاً واحداً على الأقل.</p>
-      <div class="hm-pick" data-pick="bestsellers"></div>
-    </section>
-  </div>
-
-  <!-- Customer reviews -->
-  <div id="tab-reviews" role="tabpanel" hidden>
-    <section class="adm-card">
-      <h2>آراء الزبائن</h2>
-      <p class="muted small">الآراء التي يرسلها الزبائن من الصفحة الرئيسية تصل هنا مخفية. اعرض ما تريده منها، أو أضف رأياً وصلك من زبون (واتساب أو إنستغرام). تظهر الآراء المعروضة فوراً.</p>
-      <ol class="adm-list" id="rvList"></ol>
-      <p class="muted adm-empty" id="rvEmpty" hidden>لا توجد آراء بعد.</p>
-    </section>
-    <section class="adm-card">
-      <h2>إضافة رأي زبون</h2>
-      <form id="rvForm" class="hm-rvform" novalidate>
-        <label class="field"><span>اسم الزبون</span><input id="rvName" maxlength="40"></label>
-        <label class="field"><span>التقييم</span><select id="rvRating"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></label>
-        <label class="field hm-wide"><span>نص الرأي</span><textarea id="rvText" rows="3" maxlength="400"></textarea></label>
-        <p class="adm-err hm-wide" id="rvErr" hidden></p>
-        <button class="btn primary sm" type="submit">إضافة وعرض</button>
-      </form>
-    </section>
-  </div>
+  <section class="adm-card" aria-labelledby="ftAdmTitle">
+    <h2 id="ftAdmTitle">مختارات فلوريستا</h2>
+    <p class="muted small">اختر المنتجات التي تظهر في قسم «مختارات فلوريستا» في الصفحة الرئيسية ورتّبها. التغيير يظهر للزبائن فوراً. إذا لم تختر شيئاً يعرض القسم أول منتج متوفر من كل صنف.</p>
+    <div class="hm-pick" data-pick="featured"></div>
+  </section>
+  <section class="adm-card" aria-labelledby="bsAdmTitle">
+    <h2 id="bsAdmTitle">الأكثر مبيعاً</h2>
+    <p class="muted small">هذا القسم لا يُختار يدوياً: يرتّب المنتجات حسب الكميات المبيعة فعلاً في الطلبات المكتملة، حتى لا يظهر منتج على أنه «الأكثر مبيعاً» دون بيانات حقيقية.</p>
+    <p class="adm-note" id="bsState"></p>
+  </section>
+  <section class="adm-card" aria-labelledby="rvAdmTitle">
+    <h2 id="rvAdmTitle">آراء الزبائن <span class="adm-badge" id="rvPending" hidden></span></h2>
+    <p class="muted small">تظهر في قسم «شو بيحكوا زبائننا؟» (أول 3 آراء معروضة حسب ترتيب القائمة). الآراء التي يرسلها الزبائن من الصفحة الرئيسية تصل هنا مخفية: اعرض ما تريده منها. يمكنك أيضاً إضافة رأي حقيقي وصلك من زبون (واتساب أو إنستغرام). لا تُعرض أي آراء غير حقيقية.</p>
+    <ol class="adm-list" id="rvList"></ol>
+    <p class="muted adm-empty" id="rvEmpty" hidden>لا توجد آراء بعد. يعرض القسم دعوة للزبائن لمشاركة آرائهم.</p>
+  </section>
+  <section class="adm-card" aria-labelledby="rvAddTitle">
+    <h2 id="rvAddTitle">إضافة رأي زبون</h2>
+    <form id="rvForm" class="hm-rvform" novalidate>
+      <label class="field"><span>اسم الزبون (أو الاسم الذي وافق على عرضه)</span><input id="rvName" maxlength="40"></label>
+      <label class="field"><span>التقييم</span><select id="rvRating"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></label>
+      <label class="field hm-wide"><span>نص الرأي</span><textarea id="rvText" rows="3" maxlength="400"></textarea></label>
+      <p class="adm-err hm-wide" id="rvErr" hidden></p>
+      <button class="btn primary sm" type="submit">إضافة وعرض</button>
+    </form>
+  </section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js?v=10"></script>
 <script src="catalog.js?v=10"></script>
-<script>FLCatalog.boot(["home-media.js?v=10", "home-config.js?v=10", "homepage-admin.js?v=10", "homepage-sections-admin.js?v=10"]);</script>
+<script>FLCatalog.boot(["home-media.js?v=10", "home-config.js?v=10", "homepage-admin.js?v=10", "homepage-featured-admin.js?v=10", "homepage-reviews-admin.js?v=10"]);</script>
 </body>
 </html>

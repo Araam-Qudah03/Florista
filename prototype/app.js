@@ -9,7 +9,8 @@
 
   FL.strings({
     ar: {
-      skip: "تخطَّ القصة إلى الأصناف", see_menu: "تصفّح الأصناف",
+      skip: "انتقل إلى الأصناف", see_menu: "تصفّح الأصناف",
+      ow_contact: "أو تواصل معنا مباشرة", ow_wa: "اطلب عبر واتساب", ow_call: "اتصال", ow_shop: "المحل", ow_book: "زينة السيارات وستاندات الافتتاح تُحجز بموعد مسبق:",
       total: "المجموع", add_to_bag: "أضف للسلة", options_needed: "اختر الخيارات المطلوبة أولاً", required: "مطلوب",
       make_meal: "خليها وجبة", plain: "بدون إضافات", meal: "وجبة", qty: "الكمية",
       ch_delivery: "توصيل للبيت", ch_delivery_l: "الرسوم حسب المسافة: من {f} د.أ",
@@ -19,7 +20,8 @@
       menu_h: "تسوّق حسب المناسبة", menu_teaser: "اختر مناسبتك، أو تصفّح كل الأصناف.", full_menu: "تصفّح كل الأصناف"
     },
     en: {
-      skip: "Skip the story to the categories", see_menu: "See categories",
+      skip: "Go to the categories", see_menu: "See categories",
+      ow_contact: "Or contact us directly", ow_wa: "Order on WhatsApp", ow_call: "Call", ow_shop: "Shop", ow_book: "Car decoration and opening stands are booked in advance:",
       total: "Total", add_to_bag: "Add to cart", options_needed: "Pick the required options first", required: "Required",
       make_meal: "Make it a meal", plain: "No extras", meal: "Meal", qty: "Quantity",
       ch_delivery: "Home delivery", ch_delivery_l: "Fee by distance: from {f} JOD",
@@ -43,6 +45,28 @@
   const draft = (qs.get("scenes") || "").match(/^[a-z0-9-]{1,40}$/);
   const SCENES_URL = draft ? `../data/scenes-${draft[0]}.json` : "../data/scenes.json";
   let story = null;   // { cfg, total, scenes: [{ def, el, panel, img, video, a, z, pa, pz }] }
+  // Step 4j: with the homepage entrance, the first scene (layout "hero") is drawn there instead of in the story
+  const hasEntrance = !!document.getElementById("entrance");
+  let heroDef = null;
+  // Step 4z: the entrance shows no button (Step 4x had «اطلب الآن»); ordering stays in the cart, checkout and «طرق الطلب»
+  const renderEntrance = () => { if (heroDef) $("#enText").innerHTML = PANEL_HTML.hero({ ...heroDef, buttons: [], text: { ...heroDef.text, cue: null } }); };
+  // Step 4l: «طرق الطلب» on the homepage: the "channels" scene's title and text, the delivery / pickup choices, contacts
+  let waysDef = null;
+  const waIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>';
+  function renderWays() {
+    const main = $("#owMain"); if (!main) return;
+    main.innerHTML = waysDef ? PANEL_HTML.channels({ ...waysDef, buttons: [] }) : `<div class="ways">${waysHTML()}</div>`;
+    const h = $("h2", main); if (h) { h.id = "owTitle"; h.className = "d-m"; }
+    const S = D.shop, tel = S.phones.map(p => `<a href="tel:${p}" dir="ltr">${p}</a>`).join(" · ");
+    $("#owContact").innerHTML = `<h3>${t("ow_contact")}</h3>
+      <ul class="ow-list">
+        <li><a class="ow-wa" href="${S.whatsapp}" target="_blank" rel="noopener">${waIcon}<span>${t("ow_wa")}</span></a></li>
+        <li><span class="ow-k">${t("ow_call")}</span>${tel}</li>
+        <li><a href="${S.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${S.facebook}" target="_blank" rel="noopener">Facebook</a></li>
+        <li><span class="ow-k">${t("ow_shop")}</span>${esc(lang() === "ar" ? S.address_ar : S.address_en)}</li>
+      </ul>
+      <p class="ow-book">${t("ow_book")} <a href="menu.html#cat-142">${esc(nm(D.categories.find(c => c.id === 142) || {}))}</a> · <a href="menu.html#cat-146">${esc(nm(D.categories.find(c => c.id === 146) || {}))}</a></p>`;
+  }
   let BUILD = null;   // set up from the first scene with layout "build" (none for this shop: no product has options)
   const tx = o => (o && (o[lang()] ?? o.ar)) || "";
   const warned = new Set();
@@ -136,7 +160,7 @@
       s.panel.innerHTML = f ? f(s.def) : "";
     });
   }
-  $("#stage").addEventListener("click", e => {
+  $("#stage")?.addEventListener("click", e => {
     const b = e.target.closest("[data-b]");
     if (!b || !BUILD) return;
     const k = b.dataset.b;
@@ -174,6 +198,7 @@
 
   /* ---------- occasions teaser after the story (the menu is its own page) ---------- */
   function renderTeaser() {
+    if (!$("#teaserCats")) return;
     $("#teaserCats").innerHTML = [...visibleCats()].sort((a, b) => a.home_sort - b.home_sort)
       .map(c => `<a class="tz-cat" href="menu.html#cat-${c.id}"><span><img src="${c.img}" alt="" width="72" height="72" loading="lazy"></span>${esc(nm(c))}</a>`).join("");
   }
@@ -269,7 +294,7 @@
     });
   }
 
-  let cur_b = 0, onStory = true;
+  let cur_b = 0, onStory = !hasEntrance;
   function render(b) {
     cur_b = b;
     const S = story.scenes, last = S.length - 1, fps = story.cfg.fps || 24;
@@ -318,24 +343,30 @@
       if (!r.ok) throw new Error("HTTP " + r.status);
       cfg = await r.json();
       if (!Array.isArray(cfg.scenes) || !cfg.scenes.length) throw new Error("no scenes");
+      if (hasEntrance && cfg.scenes[0].layout === "hero") { heroDef = cfg.scenes.shift(); renderEntrance(); FL.onLang(renderEntrance); }
+      // Homepage without the story (Step 4l): only the welcome and the ordering methods are taken from the scenes
+      if (!$("#story")) { waysDef = cfg.scenes.find(s => s.layout === "channels") || null; renderWays(); FL.onLang(renderWays); return; }
+      if (!cfg.scenes.length) throw new Error("no scenes after the welcome");
     } catch (err) {
       console.error("The story could not load data/scenes.json; the page shows the occasions and the menu link only.", err);
-      $("#story").hidden = true;
+      if ($("#story")) $("#story").hidden = true;
+      renderWays();
       return;
     }
     // Owner's main image (Homepage Management, home-media.js): shown as the first scene's photo instead of the
     // scenes.json poster, with its optional title / promo text as a caption. scenes.json itself is not changed.
     const first = cfg.scenes[0], storyPoster = first.media?.poster || null;
-    const own = window.FLHome ? await FLHome.hero().catch(() => null) : null;
+    // With the entrance, the owner's images are shown there (home-entrance.js), not in the story
+    const own = !heroDef && window.FLHome ? await FLHome.hero().catch(() => null) : null;
     if (own) first.media = { ...(first.media || {}), poster: FLHome.src(own.image), video: null, video_mobile: null };
     buildStage(cfg);
-    heroCaption(own);
-    if (window.FLHome) FLHome.onChange(async () => {
+    if (!heroDef) heroCaption(own);
+    if (window.FLHome && !heroDef) FLHome.onChange(async () => {
       const h = await FLHome.hero().catch(() => null), img = story.scenes[0].img;
       if (img) img.src = h ? FLHome.src(h.image) : storyPoster;
       heroCaption(h);
     });
-    if (window.FLHome) FL.onLang(async () => heroCaption(await FLHome.hero().catch(() => null)));
+    if (window.FLHome && !heroDef) FL.onLang(async () => heroCaption(await FLHome.hero().catch(() => null)));
     const bdef = cfg.scenes.find(s => s.layout === "build");
     BUILD = bdef ? setupBuild(bdef) : null;
     renderStory();
@@ -352,7 +383,7 @@
     ScrollTrigger.create({
       trigger: "#story", start: "top top", end: "bottom bottom",
       onUpdate: self => { target = self.progress * story.total; if (!raf) raf = requestAnimationFrame(tick); },
-      onToggle: self => { onStory = self.isActive || self.progress < 1; render(cur_b); },
+      onToggle: self => { onStory = self.isActive || (!hasEntrance && self.progress < 1); render(cur_b); },
       onRefresh: self => { target = smooth = self.progress * story.total; render(smooth); }
     });
     render(0);

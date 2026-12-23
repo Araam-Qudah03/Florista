@@ -1060,3 +1060,1975 @@ Backup first: git tag `backup-before-step-4h` on the clean tree after `739fdaa` 
 - Give every homepage section a `data-key` from the start, so order, visibility and preview come for free.
 - Never seed reviews; start with a "share your opinion" form and owner approval.
 - Test every new page at 375 px for sideways scrolling: grid and flex children with scrolling rows need `min-width:0`.
+
+
+## Step 4i — Hero images check and the typed booking date (prototype)
+
+### The prompt
+> Add a premium luxury floral hero image experience to my EXISTING homepage.
+>
+> ABSOLUTE UI PRESERVATION – NON-NEGOTIABLE
+>
+> I do NOT want any changes to my existing UI.
+>
+> Do not redesign, restyle, replace, modify, or rearrange any existing UI component.
+>
+> Preserve EXACTLY:
+>
+> * Current colors and color palette.
+> * Current fonts and typography.
+> * Current buttons and their styles.
+> * Current header and navigation.
+> * Current menu design.
+> * Current spacing and layout.
+> * Current homepage sections and their positions.
+> * Existing branding and visual identity.
+> * All existing responsive designs.
+>
+> 1. LUXURY HERO IMAGE EXPERIENCE
+>
+> ONLY add a luxurious floral hero image experience to the existing homepage.
+>
+> Use the existing design language and styling.
+>
+> The new section should include:
+>
+> * Large, beautiful, high-quality flower bouquet photography.
+> * Elegant automatic image transitions.
+> * Smooth and subtle fade animations.
+> * Optional minimal image navigation indicators.
+> * No new visual identity or unrelated design elements.
+>
+> Fit the new section into the existing homepage without changing the structure or appearance of other sections.
+>
+> Admin Control
+>
+> Allow the website owner to upload, replace, reorder, and manage the hero images from the existing admin dashboard.
+>
+> 2. ADVANCE BOOKING SYSTEM – DATE AS MANUAL TEXT INPUT
+>
+> This booking feature applies ONLY to these two categories:
+>
+> * زينة السيارات
+> * الستاندات
+>
+> IMPORTANT CHANGE TO DATE INPUT:
+>
+> Do NOT use a calendar or date picker for customers.
+>
+> Instead, provide a simple manual text input field where the customer can TYPE the date they want.
+>
+> For example:
+>
+> * 25/12/2026
+> * 30/12/2026
+>
+> The customer should be able to:
+>
+> * Select the desired product.
+> * Manually type their preferred booking date.
+> * Select their preferred available time.
+> * Enter their full name.
+> * Enter their phone number.
+> * Add optional notes or special requests.
+> * Submit the booking request.
+>
+> Date Validation
+>
+> * Accept dates entered manually in DD/MM/YYYY format.
+> * Validate that the entered date is a real and valid date.
+> * Do not allow dates in the past.
+> * Display a clear message if the date format is incorrect.
+> * Keep the date as customer-entered text rather than forcing them to select it from a calendar.
+>
+> Booking Management
+>
+> The shop owner must be able to:
+>
+> * View all booking requests.
+> * Confirm or reject requests.
+> * Approve the requested date or suggest another date.
+> * Manage available working hours and time slots.
+> * Block unavailable dates and times.
+> * Prevent double bookings.
+> * View customer details and booking notes.
+> * Track booking statuses.
+>
+> The requested date must not automatically be considered confirmed. It should remain pending until the shop owner approves it.
+>
+> Connect the booking system to the actual backend and database. Do not create a mockup or non-functional interface.
+>
+> 3. STRICT IMPLEMENTATION RULE
+>
+> This is an ADDITION ONLY task, NOT a UI redesign task.
+>
+> Do not modify existing components to achieve these features.
+>
+> Do not change the existing UI to match the new sections.
+>
+> Instead, make all new features adapt to the existing UI.
+>
+> If adding a feature requires changing any existing UI element or disrupting the current layout, do not make that change.
+>
+> The final result must preserve the original website exactly, with only the requested additions and functionality implemented.
+
+### Baianati's answer (1 question)
+| Question | Answer |
+|---|---|
+| The prompt asks for the real backend and database; the Laravel storefront does not exist yet. Build bookings in Laravel now, or keep them in the prototype? | Keep them in the prototype for now; they move to Laravel with the rest of the shop in Step 5 |
+
+### What was produced
+- **Hero images**: the slider from Step 4h already covers the request (large photos, automatic cross-fade, minimal dot indicators, owner upload / replace / reorder / delete / «اجعلها الأولى» in Homepage Management), so the UI was left as it is. Only change: one of the four default photos was a car; it is now a bouquet (`img/scene/bouquet.jpg`) with the shop's own text «لكل مناسبة تنسيق».
+- **Typed date** on `booking.html` (no calendar or date picker): a text field «التاريخ (يوم/شهر/سنة)» with the example 25/12/2026. It accepts D/M/YYYY or DD/MM/YYYY (also with - or ., and Arabic digits). Messages: wrong format, a date that does not exist (31/02), a past date, beyond the booking window (shows the last date), a closed day, a blocked day. A valid date shows its full name and that day's free times. The typed text is stored with the booking (`date_text`).
+- **Owner**: a pending request shows the date as the customer typed it, plus «اعتماد الموعد المطلوب», «اقتراح موعد آخر» and «رفض». A suggestion moves the booking to the new slot (held for the customer; the old slot is freed), sets the new status «موعد مقترح» and keeps the first request (`requested`). It also offers «إرسال الاقتراح واتساب» with a ready message to the customer, then «الزبون وافق: تأكيد». «تغيير الموعد» remains for confirmed bookings. There is a new status filter and counter.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Customer picks a day from a row of day cards | Customer types the date (DD/MM/YYYY); free times appear after it | Baianati's request |
+| Owner can only confirm, reject or move | Approve the requested time, or suggest another (status «موعد مقترح», slot held) | Baianati's request: the requested date is never confirmed automatically |
+| Owner's dialog uses a date picker | Kept | The no-calendar rule is for customers |
+
+### Checks
+- Formats: 2026-12-25 → format message; 31/02/2027 → «غير صحيح»; 01/12/2026 → «مضى»; 01/06/2027 → «نستقبل الحجوزات حتى …»; a Friday with Friday closed → closed-day message; ٢٥/١٢/٢٠٢٦ accepted; a partly typed date shows no error until blur.
+- Booking 30/12/2026 11:00 saved as pending with `date_text` 30/12/2026; a second booking for the same slot was refused, and the slot shows «محجوز».
+- Owner: suggest 31/12 14:00 → status suggested, new slot held, old slot free again, WhatsApp text correct; confirm → confirmed.
+- Phone 375 px: no sideways scrolling. Test bookings and settings removed afterwards.
+
+### For the next shop's migration
+- Ask early whether customers should type dates or pick them; typed dates need clear per-reason messages and must accept the local digits.
+- Model "suggest another time" as its own status that holds the slot, so a suggestion can never be double-booked while the customer decides.
+
+
+## Step 4j — Homepage entrance and the glide to «أصناف» (prototype)
+
+### The prompt
+> I want to significantly enhance the UX (User Experience) of my existing flower shop website.
+>
+> My goal is to create a premium, luxurious, visually impressive shopping experience inspired by the browsing experience of Zajel.me.
+>
+> IMPORTANT: I absolutely DO NOT want to change my existing UI.
+>
+> Do not change:
+>
+> * Existing colors.
+> * Fonts and typography.
+> * Branding and identity.
+> * Header and navigation design.
+> * Existing buttons and their styles.
+> * Menu and category design.
+> * Existing layouts and components.
+>
+> The new experience must adapt to the existing design.
+>
+> 1. Premium Homepage Entrance
+>
+> Create a visually stunning floral welcome experience on the existing homepage.
+>
+> I want the first thing customers see to be impressive and memorable.
+>
+> Use:
+>
+> * Large, luxurious, high-resolution floral photography.
+> * Beautiful artistic bouquet compositions.
+> * Elegant image transitions.
+> * Subtle motion effects.
+> * Premium visual presentation.
+> * A sophisticated floral boutique atmosphere.
+>
+> The photography should create a strong visual impact without changing the existing UI styling.
+>
+> Use the existing typography, colors, and button styles if text or buttons are displayed.
+>
+> 2. Smart Scroll Experience – Homepage to Categories
+>
+> I want a smooth and intuitive browsing experience.
+>
+> When a customer opens the homepage:
+>
+> * The initial screen displays the premium floral welcome experience.
+> * When the customer makes their first downward swipe or scroll gesture, smoothly guide them directly to the “أصناف” section.
+> * The categories should become immediately visible.
+> * Use elegant scroll transitions and natural movement.
+> * Do not require the customer to search for the categories manually.
+>
+> IMPORTANT:
+> This should feel like a premium, natural scrolling experience, not an aggressive forced navigation.
+>
+> Allow customers to continue scrolling normally afterward.
+>
+> Ensure this works properly on mobile and desktop.
+>
+> 3. Make the Homepage More Engaging
+>
+> Use attractive visual photography to help customers discover the shop’s products.
+>
+> The homepage should encourage customers to explore:
+>
+> * Flower collections.
+> * Special occasions.
+> * Featured bouquets.
+> * Best-selling products.
+> * Beautiful floral arrangements.
+>
+> Do not create duplicate categories or products.
+>
+> 4. Reference and Inspiration
+>
+> Use Zajel.me as inspiration for the quality of the shopping experience, visual presentation, and ease of discovering products.
+>
+> Do not copy its branding, colors, or exact UI.
+>
+> Create a distinctive premium experience that belongs to my existing flower shop brand.
+>
+> FINAL STRICT RULE
+>
+> This is a UX enhancement task, NOT a UI redesign task.
+>
+> Do not alter my existing design.
+>
+> Improve the customer journey, scrolling behavior, image presentation, and overall shopping experience while keeping the original website identity completely intact.
+>
+> Implement the actual functionality, not just a visual mockup.
+
+### What was produced
+- **Entrance** (`#entrance`, `home-entrance.js`): the first screen. Bouquet photos cross-fade every 6.5 s with a slow zoom, thin progress dots and a few falling petals. On desktop the photo sits sharp in an arch frame over a soft, blurred copy of itself; on phones it fills the screen. Each default photo carries a label that opens its real category: red roses 144, flower boxes 139, flower vases 143, bridal bouquets 140, straw baskets 141. The text and buttons are the first story scene's own («أزهار فلوريستا · بصمتنا بكل باقة», «اطلب الآن», «تصفّح الأصناف»), drawn by `app.js` from `scenes.json` with the same classes; the story continues from its second scene.
+- **Owner control**: the entrance shows the owner's main image first, then the published images from Homepage Management; with none, the shop's photos. The second slider further down («سلايدر إضافي») now starts hidden, so the same images do not show twice; the owner can show it.
+- **«أصناف» section** (`#cats`) right after the entrance: the 10 real categories with the same tiles as the categories page (round photo, name, product count). The small category circles inside "shop by occasion" are hidden on the homepage, so the categories appear once.
+- **The glide**: on the entrance, the first downward wheel / trackpad turn, finger swipe, ↓ / Page Down / space, the cue «انزل لتصفّح الأصناف» or the «تصفّح الأصناف» button glides the page (about 1 s, ease in-out) to «أصناف», landing just under the header. After that the page scrolls normally. Going back up to the entrance re-arms it. Leftover trackpad momentum is absorbed for 0.45 s. Nothing is caught while a sheet is open or the visitor types.
+- Header: light over the entrance photo, normal over «أصناف», then it follows the story as before.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Story welcome scene on a single photo | Entrance with a cross-fading bouquet set, same text and buttons | Baianati's request: an impressive first screen; text stays from scenes.json (never hard-coded) |
+| First scroll enters the story | First scroll glides to «أصناف»; the story comes after the categories | Baianati's request: categories visible at once. The story stays whole after them |
+| Full-bleed photo on desktop | Arch frame over a blurred backdrop | The shop's photos are about 1000 px wide and portrait; stretched across a desktop they look soft. No stock photos: they would not be the shop's work |
+| Category circles inside "shop by occasion" | Hidden on the homepage | The new «أصناف» section shows the same categories; no duplicates |
+| Lower slider shown | Hidden by default | The entrance now shows those images |
+
+### Checks
+- Desktop 1440 and phone 375: the glide by wheel, swipe, key, cue and button lands exactly under the header; normal scrolling afterwards; upward scrolling not caught; re-arms at the top; «اطلب الآن» still opens the ordering channels; the story header colours still correct; no sideways scrolling.
+- Owner image → shown first in the entrance, story unchanged; removed → shop photos again. English: text, buttons, cue, categories and labels switch. Reduced motion: no autoplay, petals or zoom; the guide jumps instead of gliding. No script errors on 6 pages. Test image removed afterwards.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| The entrance text touched the screen edge | Removed a `width:100%` that overrode the standard content width |
+| Category tiles stayed invisible after the glide | They are drawn after the shared fade-in observer runs; the section has its own observer |
+| On phones the prototype-only flag covered the photo label | Label and dots moved lower |
+
+### For the next shop's migration
+- Ask for the largest original photos early; full-screen photography needs at least 1600–2000 px wide images. Until then, frame portrait photos instead of stretching them.
+- A scroll "guide" must be one snap point with clear exits: only downward intent, only from the first screen, never while a dialog is open, with momentum absorbed and an instant version for reduced motion.
+
+
+## Step 4k — Category cards back to the original design, slightly smaller (prototype)
+
+### The prompt
+> Restore the original category design that existed before the circular redesign.
+>
+> I do NOT want circular category images.
+>
+> I want the exact same original category shape and style, but with a slightly smaller size.
+>
+> Requirements:
+>
+> * Restore the previous original category shape.
+> * Remove the circular image styling.
+> * Keep the original image proportions and appearance.
+> * Make the category elements slightly smaller.
+> * Keep the original typography, colors, and text placement.
+> * Maintain the same visual identity and styling as the previous design.
+>
+> Do not create a new design or introduce circles.
+>
+> IMPORTANT: Refer to the previous original version of the category design and reproduce it accurately, only reducing its size.
+>
+> Apply this consistently to all categories without changing anything else on the website.
+
+### What was produced
+- The original category design (before the round tiles of Step 4h) is the photo card from the story's occasions scene: class `.occ`, portrait 3:4, 18 px corners, soft shadow, the category's card photo (`img/c/ID-t.webp`), the name in a cream pill at the bottom, a 4 px lift on hover. Found in the backup tag `backup-before-step-4h`; its styles were unchanged in the current file.
+- The categories page (first level and the subcategory screen) and the homepage «أصناف» section now use that card with the same markup and styles. The round tiles' rules (`.lv-tile`, `.lv-img`) and their fade-in were removed; the product count under each tile goes too, because the original card had none.
+- Slightly smaller: desktop 5 per row, 177 px wide (story: about 209 px); tablet 4 per row; phone 2 per row, 141 px (story phone: 150 px). The story's own cards are unchanged.
+
+### Checks
+- Desktop 1440: 10 cards, 177 × 236 px, 18 px corners, same 3:4 ratio as the story's cards; no round tiles left. Phone 375: 141 px, no sideways scrolling; tapping «زينة سيارات» opens its 12 products.
+
+### For the next shop's migration
+- When a new view of an existing element is needed, reuse the element's existing design first; a new tile style for the same categories reads as a redesign.
+
+
+## Step 4l — Homepage reduced to three sections (prototype)
+
+### The prompt
+> I want to simplify and reorganize my existing homepage.
+>
+> IMPORTANT: The current main hero image is perfect. Keep it EXACTLY as it is. Do not change its design, image, dimensions, animation, colors, or layout.
+>
+> REQUIRED HOMEPAGE STRUCTURE
+>
+> The homepage must contain ONLY these three sections, in this exact order:
+>
+> 1. Main Homepage Hero
+>
+> * Keep the existing hero image exactly as currently implemented.
+> * Do not redesign or replace it.
+>
+> 2. Categories (أصناف)
+>
+> * Display the categories immediately after the main hero section.
+> * Show the categories only once.
+> * Keep the approved original category design.
+> * Do not add other sections between the hero image and categories.
+> * Do not repeat categories elsewhere on the homepage.
+>
+> 3. Ordering Methods (طرق الطلب)
+>
+> * Display a simple, elegant section explaining how customers can place their orders.
+> * Include the available ordering and contact methods.
+> * Keep it minimal and easy to understand.
+>
+> REMOVE UNNECESSARY HOMEPAGE SECTIONS
+>
+> Remove the extra sections that currently appear between or after the main hero and categories, including repeated category displays and unnecessary promotional or product showcase sections.
+>
+> Do not add sections such as:
+>
+> * Natural Flowers showcase.
+> * Repeated categories.
+> * Extra product galleries.
+> * Additional promotional collections.
+> * Unnecessary featured sections.
+>
+> STRICT UI PRESERVATION
+>
+> Do not change the existing website’s:
+>
+> * Colors.
+> * Fonts.
+> * Branding.
+> * Header.
+> * Navigation.
+> * Main hero image.
+> * Category design.
+> * Product designs.
+> * Existing functionality.
+>
+> Only simplify the homepage structure and remove unnecessary repeated sections.
+>
+> FINAL RESULT
+>
+> The homepage must be clean, elegant, and straightforward:
+>
+> Main Hero Image → Categories → Ordering Methods.
+>
+> No duplicate categories, no unnecessary sections, and no extra content between these three sections.
+>
+> Make sure the actual live homepage follows this exact structure.
+
+### What was produced
+- `index.html` now holds only: the entrance (unchanged), «أصناف» (unchanged, original cards), and the new «طرق الطلب» section. The scroll story and every Step 4h section were removed from the homepage: slider, featured, shop by occasion with the category circles, best sellers, bouquet gallery, photo strip, reviews and why Florista. The homepage loads only `shop.js`, `home-media.js`, `app.js` and `home-entrance.js`.
+- **«طرق الطلب»**: the title and text of the "channels" scene in `scenes.json` («اطلب على طريقتك» · delivery, cash on delivery or CliQ), the existing delivery / pickup choice buttons (same component as the ordering sheet; a tap remembers the choice and opens the categories page), then one card with WhatsApp, the two phone numbers, Instagram · Facebook, the shop's address, and a line that car decoration and opening stands are booked in advance (links to both categories). All from the shop's data; nothing invented.
+- `app.js`: still reads `scenes.json` for the entrance text and «طرق الطلب», and skips the story when the page has none. The entrance petals moved into `home-entrance.js`, so the entrance looks and moves exactly as before. The skip link now reads «انتقل إلى الأصناف» and points to `#cats`.
+- **Homepage Management**: only the images (entrance) remain. The tabs for sections, featured, best sellers and reviews, and the draft/publish bar, controlled sections that no longer exist, so they were taken off the page. The bouquet gallery page says the gallery is not shown on the site at the moment.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Story + 8 sections after «أصناف» | Removed from the homepage | Baianati's request: only entrance → categories → ordering methods |
+| «طرق الطلب» only as a sheet from the header | Also a homepage section built from the "channels" scene | Baianati's request; content stays in scenes.json |
+| Dashboard tabs for removed sections | Removed from the dashboard; their files (`home-config.js`, `home-sections.js`, `homepage-sections-admin.js`, `home-banners.js`, `showcase-home.js`) are kept, not loaded | No dead controls for the owner; easy to bring back if asked |
+
+### Checks
+- Desktop 1440 and phone 375: `main` = entrance, cats, order-ways only; the entrance unchanged (5 photos, petals, text, glide to «أصناف»); 10 category cards; «استلام من المحل» opens the categories page with pickup remembered; the header's «طرق الطلب» still opens the sheet; no sideways scrolling; no script errors on 6 pages.
+
+### For the next shop's migration
+- Agree on the homepage's section list before building sections; build each section so it can be removed by taking out its markup and script, as here.
+
+
+## Step 4m — Entrance photos: real shop photos, better presentation (prototype)
+
+### The prompt
+> I want to improve ONLY the secondary floral images displayed beside the main homepage hero image.
+>
+> IMPORTANT: Do not change the main hero image or its current design.
+>
+> Image Photography Requirements
+>
+> Replace or improve the secondary displayed images using REAL floral photography.
+>
+> I want:
+>
+> * Authentic, real-life flower bouquet photographs.
+> * Professional floral product photography.
+> * Natural soft lighting.
+> * Realistic flower textures and details.
+> * Beautiful, refined floral arrangements.
+> * Clear, high-resolution images.
+> * Soft, natural and elegant colors.
+> * A premium luxury flower boutique photography style.
+>
+> STRICTLY AVOID:
+>
+> * AI-generated flower images.
+> * Artificial-looking bouquets.
+> * Unrealistic flower arrangements.
+> * Overly edited or heavily filtered photographs.
+> * Cartoon, illustration or 3D images.
+> * Fake-looking backgrounds.
+>
+> Image Display Improvements
+>
+> Improve ONLY how these secondary images are presented:
+>
+> * Make the image arrangement more elegant and visually balanced.
+> * Use consistent image proportions.
+> * Improve image spacing and alignment.
+> * Use smooth, subtle transitions.
+> * Ensure the images look beautiful on mobile and desktop.
+>
+> ABSOLUTE UI PRESERVATION
+>
+> Do not change:
+>
+> * Main hero image.
+> * Main homepage layout.
+> * Existing colors.
+> * Fonts.
+> * Header.
+> * Navigation.
+> * Category section.
+> * Buttons.
+> * Any other website components.
+>
+> Do not redesign the homepage.
+>
+> ONLY improve the real photography and visual presentation of the secondary images beside the main hero image.
+>
+> The final result should look like authentic professional photography for a premium international floral boutique.
+
+### Question asked (1)
+Where should higher-quality photos come from? The shop's own photos are real but small (about 1000 px) and all taken in front of the shop. AI images are excluded by the request. Options: free-licence professional photos (Unsplash / Pexels), the shop's own photos presented better, or the owner sends original shop photos. **Answer: the shop's own photos, presented better.**
+
+### What was produced
+- `prototype/img/entrance/*.webp`: the same five real shop photos (red roses, flower box, vase, bridal bouquet, basket) re-cut from `assets/categories` so the bouquet fills the frame. The shop sign and the top of the building are cut out, the white table and the soft shop front stay as a natural background. One proportion for all (0.66, the arch's), WebP q88, no filters or retouching. The blurred backgrounds were made again from the new cuts. Originals untouched.
+- **Desktop:** a small arch beside the main arch shows the *next* photo and overlaps its lower inner edge, with a cream ring. It cross-fades with the main photo; a tap shows it. Fades are slower and smoother (1.8 s, ease-in-out).
+- **Phone (< 900 px):** the photo is no longer full-screen under the text. The arch sits at the top (44% of the screen height, 38% on short phones) and the text and buttons sit below it, centred. The small arch is hidden on phones.
+- The main hero (text, buttons, colours, fonts, header, petals, glide to «أصناف») is unchanged.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Photos with the shop sign and building at the top | Cut to the bouquet and table | Puts the flowers in focus; same real photos |
+| One arch only | Main arch + small "next photo" arch (desktop) | A more balanced, gallery-like arrangement, as asked |
+| Phone: photo full-screen behind the text | Arch on top, text below | The bouquet is visible in full and never covered by text |
+| Stock photos | Not used | Baianati's answer; stock photos must not pass as the shop's work |
+
+### Problems and fixes
+- The small arch overlapped the title by 4 px at 1440 px. Fix: moved it 6% closer to the main arch and made it 3% smaller (22 px gap now).
+
+### Checks
+- 1440x860: the small arch shows the next photo and moves forward on a tap (0→1, 1→2); 22 px gap to the text. 375x812 and 375x667: arch 82–439 px, text below it, everything inside the first screen; no sideways scrolling; glide still lands on «أصناف» (748 px).
+
+### For the next shop's migration
+- Ask for original, full-resolution product photos early (Step 1), not the platform's compressed copies; a premium entrance depends on them.
+
+
+## Step 4n — Homepage background: blush instead of black (prototype)
+
+### The prompt
+> Update only the background color of the main homepage.
+>
+> Replace the current black background with an extremely soft, elegant blush pink / pale dusty rose shade, with a subtle warm beige undertone.
+>
+> The color should be very light, muted, sophisticated, and luxurious — almost an off-white pink, not a bright or saturated pink.
+>
+> Suggested color direction: #F8F1F2 or #F6EFF0.
+>
+> Important requirements:
+>
+> * Change ONLY the main homepage background color.
+> * Keep all existing layouts, sections, images, product cards, category shapes, typography, fonts, spacing, buttons, navigation, and animations exactly as they are.
+> * Do not redesign or rearrange anything.
+> * Ensure all existing text remains clearly readable with sufficient contrast.
+> * Apply the new background consistently without introducing gradients, patterns, or decorative effects.
+>
+> The final result should feel like a premium luxury floral boutique: soft, calm, feminine, elegant, and timeless.
+
+### What was produced
+- `styles.css` (one block at the end, "Step 4n"): a new token `--home-bg: #F8F1F2`, one flat colour for the whole homepage: the entrance, «أصناف», «طرق الطلب» and the page body. The blurred photo and dark vignette behind the entrance are hidden, and the cream-to-blush gradient behind «طرق الطلب» is gone, so there is no gradient anywhere.
+- Readability: on the old black, the entrance text was white. On the blush it uses the site's own colours: title `--ink`, the line «بصمتنا بكل باقة» `--rose-deep`, body text and the scroll cue `--stone`, the outline button ink, the slide dots ink/rose. The header over the entrance is the site's normal light header (dark logo) on the same blush. Shadows are softer (ink at 20% instead of black at 45%).
+- Unchanged: layout, photos, arches, category cards, fonts, spacing, buttons, petals, glide, every other page.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Entrance `#2A2226` + blurred photo + vignette | Flat `#F8F1F2` | Baianati's request (first suggested shade); no gradients or effects |
+| White text and light header on the entrance | Ink / stone / rose-deep text, normal header | White text on blush would not be readable; these are the site's existing colours |
+| «طرق الطلب» cream → blush gradient, «أصناف» cream | Both `#F8F1F2` | One consistent background, as asked |
+
+### Checks
+- Contrast on #F8F1F2: title, nav, outline button, «أصناف» title 13.4:1; «بصمتنا بكل باقة» 5.1:1; body text and cue 5.3:1 (all above 4.5:1). All four backgrounds computed as rgb(248,241,242) with no background image. 1440x860 and 375x812: no sideways scrolling; the glide still lands on «أصناف» (748 px).
+
+### For the next shop's migration
+- Keep the homepage background in one token from the start, so a colour change is one line.
+
+
+## Step 4o — Small "next photo" arch removed (prototype)
+
+### The prompt
+> IMPORTANT: Fix the secondary images next to the main homepage hero image.
+>
+> The previous implementation was incorrect. It added an extra small box beside the main image instead of properly improving the existing side images.
+>
+> I do NOT want any additional boxes, cards, containers, or new elements.
+>
+> There are only two acceptable solutions:
+>
+> 1. Preferred: Improve the existing secondary side images by replacing their current visuals with beautiful, authentic, high-quality real flower photography. Make their presentation elegant, balanced, and visually refined.
+> 2. If improving the existing side images is not possible, completely REMOVE the extra small box that was added. Do not leave it on the homepage.
+>
+> STRICT REQUIREMENTS:
+>
+> * Do not add any new boxes or image containers.
+> * Do not duplicate the main hero image.
+> * Do not change the main hero image.
+> * Do not change the homepage layout or structure.
+> * Do not change the background color, fonts, navigation, categories, buttons, or any other section.
+> * Do not use AI-generated flower images. Use authentic real floral photography.
+>
+> The goal is to improve the existing side images, not add new design elements. If this cannot be achieved, remove the extra small box completely.
+>
+> Make only this specific correction and leave everything else exactly as it is.
+
+### What was produced
+- The small arch added in Step 4m (`#enNext`) is removed completely: its button in `index.html`, its code and two strings in `home-entrance.js`, and all `.en-next` rules in `styles.css`. Nothing of it is left.
+- The entrance's own rotating photos stay as Step 4m left them: the shop's five real photos cut to the bouquet (no AI or stock images). Higher-resolution versions need the owner's original photos.
+- Nothing else changed (background, layout, hero, fonts, header, categories, buttons).
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Main arch + small next-photo arch (4m) | Main arch only | Baianati's correction: no extra boxes; option 2 of the request, since better photos than the shop's own are not available |
+
+### Checks
+- 1440x860 and 375x812: no `.en-next` element; 5 slides; a dot moves to its slide; the glide lands on «أصناف» (788 / 748 px); no sideways scrolling; no script errors.
+
+### For the next shop's migration
+- When asked to improve existing images, improve those images only; do not add new elements to show them.
+
+
+## Step 4p — Advance booking verified end to end (prototype)
+
+### The prompt
+> IMPORTANT: Restore and preserve the advance booking functionality.
+>
+> It appears that the advance booking feature for car decorations and opening stands may have been removed or disabled.
+>
+> This functionality is essential and MUST remain part of the website.
+>
+> Please restore it if it was removed, and ensure the following:
+>
+> * Advance booking applies ONLY to:
+>     1. Car Decorations (زينة السيارات).
+>     2. Opening Stands (ستاندات الافتتاح).
+> * Customers must be able to select their desired product.
+> * Customers must enter their preferred booking date manually.
+> * Customers must be able to choose an available time.
+> * Collect the customer’s name, phone number, and additional notes.
+> * All booking requests must be saved and visible in the admin dashboard.
+> * New bookings must have a Pending status until the owner reviews and approves them.
+> * The owner must be able to approve, reject, or suggest another date.
+> * Prevent double bookings for the same available time slot.
+>
+> CRITICAL:
+> Do not remove, replace, redesign, or disable any existing booking functionality.
+> Do not apply advance booking to other product categories.
+> Do not change the website’s design, homepage, images, colors, navigation, or any unrelated features.
+>
+> Restore and verify the complete booking workflow while preserving everything else exactly as it is.
+
+### Finding
+Advance booking was **not** removed or disabled. Steps 4l–4o changed only the homepage; the booking files (`shop.js` BOOK_CATS, `booking.html` / `booking.js`, `bookings.js`, `bookings-admin.html` / `bookings-admin.js`) are untouched and loaded as before. No code change was needed, so none was made. On the homepage, «طرق الطلب» also says car decoration and opening stands are booked in advance, with links to both categories.
+
+### Checks (all passed, test data removed afterwards)
+- **Only the two categories:** the product sheet shows «احجز موعداً» for زينة سيارة رقم 1 (cat 142, booking.html?item=2994) and الليليز والجيربرا (cat 146, item=2902); none for بوكس ورد رقم 1 (cat 139). `booking.html?item=2863` shows "advance booking is for Car Decoration and Opening Stands only".
+- **Customer:** typed date 27/12/2026 accepted («التاريخ: الأحد، 27 كانون الأول 2026»), free times listed, picked 10:00, name / phone / notes entered. Saved with status `pending`, `date_text` "27/12/2026", phone and notes; confirmation says the time is not confirmed until the shop reviews it.
+- **No double booking:** reopening the same day shows 10:00 as full and disabled; a direct second `create` for the same slot is refused (`slot_taken`).
+- **Owner (bookings dashboard):** each request shows the typed date, phone, WhatsApp and notes. «اعتماد الموعد المطلوب» → `confirmed`; «رفض» → `rejected`, and its 11:00 slot became free again; «اقتراح موعد آخر» → picked 3:00 pm → `suggested`, `requested` keeps 27/12 12:00, actions now «الزبون وافق: تأكيد», «إرسال الاقتراح واتساب», «موعد آخر», «رفض».
+- The three test bookings were deleted; the bookings store is empty again.
+
+### For the next shop's migration
+- After any homepage change, re-run the booking flow test (customer → pending → owner approve / reject / suggest → slot locking), so a "has it broken?" question can be answered with evidence.
+
+
+## Step 4q — Shopping navigation and homepage collections, Zajel-style (prototype)
+
+### The prompt
+> Complete Flower Shop Website Homepage & Navigation Redesign
+>
+> I want to restructure and redesign the homepage layout and shopping navigation of my existing flower shop website, using https://zajel.me/ as the primary reference for its overall homepage organization, category navigation, dropdown menus, product presentation, and shopping experience.
+>
+> My goal is to achieve a similar level of organization, elegance, and functionality while keeping my own flower shop identity, branding, products, categories, and content.
+>
+> IMPORTANT: Do not simply add a category link or an extra menu item. I want the complete homepage structure and navigation experience implemented.
+>
+> 1. Main Header and Navigation
+>
+> Create a professional shopping header inspired by Zajel’s navigation structure.
+>
+> The header should include:
+>
+> * My existing logo and brand identity.
+> * Search functionality.
+> * Shopping cart icon.
+> * Main product categories.
+> * A clean and organized navigation experience.
+>
+> Desktop and Laptop Navigation
+>
+> On desktop and laptop screens:
+>
+> * Display the main categories horizontally across the top navigation bar.
+> * Each main category should have a dropdown menu.
+> * Display the relevant subcategories inside each dropdown.
+> * Dropdowns should open smoothly and look elegant.
+> * Make every category and subcategory clickable and connected to its correct products.
+> * Keep the navigation clean, balanced, and easy to use.
+>
+> Mobile Navigation
+>
+> On mobile screens, do NOT display the categories as a horizontal top navigation bar.
+>
+> Instead:
+>
+> * Display a hamburger menu icon (☰) in the mobile header.
+> * When clicked, open a vertical side drawer from the RIGHT side of the screen, following Arabic RTL layout.
+> * Display all main categories vertically.
+> * Allow users to expand and collapse each category to reveal its subcategories.
+> * Use elegant expand/collapse animations.
+> * Make every category and subcategory clickable.
+> * Include a clear close button.
+> * Ensure the menu works smoothly on all smartphone screen sizes.
+> * Do not squeeze the desktop navigation into the mobile layout.
+>
+> The mobile side drawer should feel like a premium online shopping application.
+>
+> 2. Homepage Structure and Section Order
+>
+> Follow Zajel’s general homepage organization and shopping flow, adapted to my flower shop.
+>
+> Organize the homepage in this sequence:
+>
+> 1. Main header and navigation.
+> 2. Main hero banner / existing main homepage image.
+> 3. Main flower categories section.
+> 4. Featured collections based on my existing categories.
+> 5. Product collections and product cards.
+> 6. Ordering methods section.
+>
+> The sections should be visually connected, organized, and easy to browse.
+>
+> Do not create unnecessary repeated sections or duplicate categories.
+>
+> 3. Main Hero Banner
+>
+> * Preserve my existing main hero image and its current content.
+> * Keep its visual quality and presentation.
+> * Do not replace it with an unrelated image.
+> * Ensure it fits beautifully on desktop and mobile screens.
+> * If the reference layout requires different responsive positioning, adapt the presentation without changing the original image itself.
+>
+> 4. Flower Categories
+>
+> Present my existing flower categories in an elegant and organized shopping layout.
+>
+> Requirements:
+>
+> * Use the exact existing category names.
+> * Preserve all existing subcategories.
+> * Use authentic, high-quality flower photography.
+> * Keep category images visually consistent.
+> * Make category cards clickable.
+> * Link each category to its correct products.
+> * Avoid duplicate categories.
+> * Do not change the meaning or identity of my products.
+>
+> 5. Product Collections and Product Cards
+>
+> Use the existing products and categories to create an organized shopping experience.
+>
+> Each product card should display:
+>
+> * Product image.
+> * Product name.
+> * Price.
+> * Clear product details or ordering action.
+>
+> Keep the product cards elegant, consistent, and easy to browse.
+>
+> Do not invent products, prices, or product information.
+>
+> 6. Visual Design and Brand Identity
+>
+> Use Zajel as a reference for layout, organization, and shopping experience, NOT as a source to copy its branding or exact design assets.
+>
+> The flower shop website should feel:
+>
+> * Premium and luxurious.
+> * Elegant and feminine.
+> * Modern and refined.
+> * Clean and visually balanced.
+> * Easy and enjoyable to shop from.
+>
+> Use authentic flower photography rather than AI-generated flower images.
+>
+> Maintain a harmonious visual style throughout the website.
+>
+> 7. Ordering Methods
+>
+> Keep the ordering methods section available on the homepage.
+>
+> Make the available ordering methods clear and easy for customers to understand and use.
+>
+> Do not remove existing ordering functionality.
+>
+> 8. Advance Booking System – CRITICAL
+>
+> The advance booking system is essential and MUST remain fully functional.
+>
+> Advance booking applies ONLY to these two categories:
+>
+> 1. Car Decorations (زينة السيارات).
+> 2. Opening Stands (ستاندات الافتتاح).
+>
+> The booking workflow must include:
+>
+> * Product selection.
+> * Manual date entry by the customer in DD/MM/YYYY format.
+> * Validation of the date to prevent invalid or past dates.
+> * Selection of an available time slot.
+> * Customer name.
+> * Phone number.
+> * Additional notes.
+> * Booking submission.
+>
+> All booking requests must be saved and displayed in the admin dashboard.
+>
+> New bookings must remain Pending until the owner approves them.
+>
+> The owner must be able to:
+>
+> * Approve bookings.
+> * Reject bookings.
+> * Suggest another date or time.
+> * Manage available booking dates and time slots.
+> * Block unavailable dates and times.
+> * Prevent double bookings.
+>
+> Do not remove, disable, or replace this system.
+>
+> Do not apply advance booking to any other category.
+>
+> 9. Admin Dashboard and Existing Functionality
+>
+> Preserve all existing dashboard features and website functionality.
+>
+> Do not remove:
+>
+> * Product management.
+> * Category management.
+> * Product editing.
+> * Image management.
+> * Pricing management.
+> * Booking management.
+> * Existing customer interactions.
+> * Existing database connections.
+>
+> Any new homepage sections must use the existing product and category data wherever possible.
+>
+> 10. Responsive Design
+>
+> The entire website must work perfectly on:
+>
+> * Desktop.
+> * Laptop.
+> * Tablet.
+> * Mobile phones.
+>
+> Pay special attention to the mobile shopping experience, navigation drawer, image proportions, product cards, and spacing.
+>
+> 11. Implementation Requirements
+>
+> Before making any changes:
+>
+> 1. Inspect the existing website and understand its current structure.
+> 2. Identify all existing categories, subcategories, products, and functionalities.
+> 3. Map the current content into the new homepage and navigation structure.
+> 4. Preserve all existing data and working features.
+>
+> Implement the complete requested structure, not just a visual mockup.
+>
+> Ensure all menus, dropdowns, category links, product links, buttons, and booking workflows work correctly.
+>
+> FINAL IMPORTANT INSTRUCTIONS
+>
+> * Use Zajel.me as the main reference for the overall homepage organization and shopping experience.
+> * Adapt the structure to my flower shop business.
+> * Desktop: horizontal top category navigation with dropdown menus.
+> * Mobile: right-side vertical navigation drawer with expandable categories.
+> * Keep my existing brand identity, logo, products, images, names, prices, and category hierarchy.
+> * Keep the advance booking system for car decorations and opening stands.
+> * Do not delete existing functionality.
+> * Do not create duplicate sections or unnecessary extra boxes.
+> * Do not use fictional products or AI-generated flower photographs.
+> * Do not make unrelated changes.
+>
+> The final result should look and function like a complete, premium flower e-commerce store, with a shopping experience inspired by Zajel, but built entirely around my own flower shop business.
+
+### Reference read (zajel.me, read only)
+Header: logo, wide search, cart, then a second row of main menus, each with a dropdown of sub-links. Homepage: banner, category circles, a best-sellers row, then several product rows by theme. Mobile: ☰ drawer. Only the organisation was taken; no Zajel text, image, colour or asset.
+
+### Inventory before building
+10 categories (137–146), 336 visible products, **no subcategories yet** (the products' «القسم الفرعي» field from Step 4h is empty for every product). Booking: categories 142 and 146 only (shop.js BOOK_CATS).
+
+### Question asked (1)
+The shop has 10 categories and no subcategories: group them under Zajel-like menus, or put the 10 categories on the bar? **Answer: the 10 categories on the bar.**
+
+### What was produced
+- **`nav.js`** (new, loaded after `shop.js` on index, menu, checkout and booking):
+  - **Desktop / laptop (≥ 1024 px):** the top row is logo, wide search field and the existing actions. A second row holds «كل الأصناف», the 10 categories (exact names, owner's order) and «طرق الطلب».
+  - **Dropdowns:** each category has one with the category photo and product count, its subcategories (when the owner sets «القسم الفرعي»; shown as chips), six of its products (photo, name, price) and «عرض الكل (N)». It opens on hover (90 ms intent), on keyboard focus or on a first tap, closes with Escape, and fades and slides smoothly.
+  - **Phones and tablets (< 1024 px):** a ☰ button opens a `<dialog>` drawer from the right (inline-start, follows RTL), with a close button, Escape and backdrop tap. It holds search, «الرئيسية», «كل الأصناف» and the 10 categories (photo, name, count). Each category expands and collapses (animated) to its subcategories, three products and «عرض الكل». At the bottom: «طرق الطلب», «اتصل بنا», WhatsApp and the language. The language and call buttons move from the phone header into the drawer; a search icon opens the drawer with the search field focused.
+  - **Links:** categories go to `menu.html#cat-ID`, subcategories to `#cat-ID/sub-NAME`, and products open the item sheet in place. Search goes to `menu.html?q=` (`menu.js` now reads `q`).
+- **Homepage** (`index.html` + new `home-collections.js`) is now: header → entrance (unchanged) → «أصناف» (unchanged) → **«مختارات فلوريستا»** (owner's picks; until the owner picks any, the first available product of each category) → **«مجموعاتنا»** (one row per category, up to 8 products + «عرض الكل (N)») → «طرق الطلب» (unchanged).
+  - **Product cards:** the categories page's card (photo, name, price) plus one action: «احجز موعداً» to the booking page for 142 / 146, «أضف للسلة» (item sheet with options) for the rest.
+  - **Rows:** they scroll sideways with snap, with arrows on large screens.
+- **Homepage Management:** a «مختارات فلوريستا» picker (search, category filter, add, order, remove). It applies at once through `home-config.js` (`homepage-featured-admin.js`, new).
+- **Entrance on desktop:** the arch is a little shorter (`100svh - header - 150px`), so it still fits under the taller two-row header. The image itself is unchanged.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Header links الرئيسية · أصناف · طرق الطلب | Search + category row with dropdowns; ☰ drawer on phones | Baianati's request (Zajel-like navigation) |
+| Homepage: entrance → أصناف → طرق الطلب (4l) | + «مختارات فلوريستا» and «مجموعاتنا» before طرق الطلب | Baianati's new section order; replaces 4l's three-section rule |
+| Dropdown content when a category has no subcategories | Photo, count, 6 products, «عرض الكل» | No subcategories exist; nothing invented; subcategories appear automatically when the owner adds them |
+| Drawer breakpoint | < 1024 px (phones and tablets) | 10 categories do not fit one row below 1024 px; never squeeze the desktop row |
+| 1024–1279 px | Smaller padding, no chevrons | The 10 categories fit one row (measured 1009 / 1009 px at 1024) |
+
+### Problems and fixes
+- At 1024 px the category row was 56 px too wide; fixed with tighter spacing for 1024–1279 px, plus a hidden-scrollbar fallback (`justify-content: safe center`).
+- The drawer's expand arrows and the rows' arrows used logical borders and pointed sideways in Arabic; redrawn with physical borders.
+- The dropdown's product column looked empty next to the photo with 4 products; raised to 6.
+
+### Checks
+- 1440x900:
+  - The row shows 10 categories; hover opens «بوكسات ورد» (6 products, «عرض الكل (61)»).
+  - A category click opens `menu.html#cat-142` with 12 products. A dropdown product opens the item sheet.
+  - Search «أحمر» opens `menu.html?q=…` with 39 results.
+  - Rows show 5 cards; the arrow scrolls.
+- 1024x768: the row fits; Tab reaches the categories and opens the dropdown; Escape closes it; the glide lands «أصناف» under the 120 px header.
+- 768 and 375:
+  - ☰ opens the drawer from the right (focus on close); expand shows 3 products and «عرض الكل (27)».
+  - Close works with ✕, Escape and links; the search icon focuses the drawer search. «طرق الطلب» in the drawer opens the ordering sheet.
+  - No sideways scrolling.
+- Subcategories (temporary in-memory test, not saved): two «القسم الفرعي» values on category 141 appear as chips in the dropdown and as links in the drawer (`#cat-141/sub-…`).
+- English: the row, search, sections and buttons are translated; direction switches to LTR.
+- Owner picks: a product added in Homepage Management shows in «مختارات فلوريستا»; reset to empty afterwards.
+- Booking regression on 146:
+  - Past and invalid dates are refused; a typed 28/12/2026 is accepted; the booking is saved `pending` and shows in the dashboard with approve / suggest / reject.
+  - The same slot is refused (`slot_taken`); the opening hours and closed-times tabs are present.
+  - The test booking was deleted.
+- No script errors on 9 pages.
+
+### For the next shop's migration
+- Ask early whether the shop really has subcategories; build the dropdown so it also looks complete without them.
+- Put the category navigation in one shared script from the start; every storefront page then gets it with one line.
+
+
+## Step 4r — Occasions, best sellers, reviews; order links out of the header (prototype)
+
+### The prompt
+> Complete Flower Shop Website Redesign – Zajel-Inspired Experience
+>
+> I want to redesign and organize my existing flower shop website using https://zajel.me/ as the main reference for its homepage structure, browsing experience, navigation, category organization, and shopping flow.
+>
+> The goal is to create a premium, elegant, fully functional flower e-commerce website inspired by Zajel’s user experience, but adapted entirely to my own flower shop brand.
+>
+> IMPORTANT: I want the actual browsing experience and homepage organization to feel similar to Zajel, not just a few similar-looking sections.
+>
+> 1. Main Header and Navigation
+>
+> Create a clean and premium shopping header containing:
+>
+> * My existing logo.
+> * Search functionality.
+> * Shopping cart icon.
+> * Main product categories.
+>
+> Remove the following items from the top navigation bar:
+>
+> * “اطلب الآن” / Order Now.
+> * “طريقة الطلب” / How to Order.
+>
+> Do not display these as navigation links in the header.
+>
+> Important: Removing these header links must NOT disable or delete the actual ordering functionality of the website.
+>
+> Desktop and Laptop Navigation
+>
+> * Display the main categories horizontally across the top navigation bar.
+> * Each main category should have a dropdown menu.
+> * Display its relevant subcategories inside the dropdown.
+> * Dropdowns should open smoothly.
+> * Every category and subcategory must link to the correct products.
+> * Keep the navigation elegant, organized, and easy to use.
+>
+> Mobile Navigation
+>
+> On mobile screens, do NOT display the categories as a horizontal top navigation bar.
+>
+> Instead:
+>
+> * Display a hamburger menu icon.
+> * Open a vertical side drawer from the RIGHT side of the screen, following Arabic RTL layout.
+> * Display the main categories vertically.
+> * Allow users to expand and collapse categories to view subcategories.
+> * Include smooth animations and a close button.
+> * Ensure the drawer works perfectly on all mobile screen sizes.
+>
+> Do not squeeze the desktop navigation into the mobile layout.
+>
+> 2. Homepage Structure and Browsing Experience
+>
+> I want the homepage browsing experience to be inspired by Zajel.
+>
+> Customers should be able to explore the website naturally by scrolling through attractive, organized sections, discovering products, occasions, popular collections, and customer experiences.
+>
+> Use this homepage order:
+>
+> 1. Main header and navigation.
+> 2. Existing main hero banner.
+> 3. Browse by occasion – “ما هي المناسبة؟”
+> 4. Main flower categories.
+> 5. Best Sellers – “الأكثر مبيعاً”.
+> 6. Featured flower collections.
+> 7. Customer Reviews – “شو بيحكوا زبائننا؟”
+> 8. Product collections and product cards.
+> 9. Existing ordering options and ordering functionality, presented outside the top navigation.
+>
+> Make the sections visually connected and consistent.
+>
+> Avoid unnecessary duplication or repeated content.
+>
+> 3. Browse by Occasion – ما هي المناسبة؟
+>
+> Add a dedicated homepage section inspired by Zajel’s occasion-based browsing experience.
+>
+> Section title:
+> “ما هي المناسبة؟”
+>
+> Allow customers to discover suitable flower arrangements based on the occasion.
+>
+> Use elegant visual cards with authentic flower photography.
+>
+> Possible occasion categories should only be created if they match the products and services already available in my website.
+>
+> Examples of possible occasions:
+>
+> * Birthday.
+> * Graduation.
+> * Wedding.
+> * New Baby.
+> * Opening Celebration.
+> * Romantic Gifts.
+> * Congratulations.
+>
+> Each occasion card should be clickable and take customers to the relevant products or collections.
+>
+> Do not invent unavailable products or create empty categories.
+>
+> 4. Best Sellers – الأكثر مبيعاً
+>
+> Add a dedicated section titled:
+>
+> “الأكثر مبيعاً”
+>
+> This section should display the products that are genuinely the most popular or most frequently purchased.
+>
+> Requirements:
+>
+> * Use actual existing products.
+> * Display authentic product images.
+> * Show product names and prices.
+> * Add a clear product viewing or purchasing action.
+> * Use elegant product cards inspired by Zajel.
+> * Allow customers to browse the products easily.
+> * Make the section responsive on desktop and mobile.
+>
+> If the website has sales data, use it to determine the best sellers.
+>
+> Do not randomly label products as best sellers if actual sales data is unavailable.
+>
+> 5. Customer Reviews – شو بيحكوا زبائننا؟
+>
+> Add a dedicated customer testimonials section titled:
+>
+> “شو بيحكوا زبائننا؟”
+>
+> Create an elegant section displaying customer feedback.
+>
+> Requirements:
+>
+> * Display genuine customer reviews only.
+> * Show the customer’s first name or approved display name, if available.
+> * Display the review text.
+> * Optionally show a rating if the website has real rating data.
+> * Use a clean, premium layout.
+> * Make the reviews easy to browse on mobile and desktop.
+> * Use a horizontal slider or carousel if appropriate.
+>
+> Do not create fake reviews, names, ratings, or testimonials.
+>
+> If no reviews currently exist, create the section structure so real reviews can be added later, without displaying fictional content.
+>
+> 6. Main Hero Banner
+>
+> * Preserve my existing main hero image and its content.
+> * Do not replace it with an unrelated image.
+> * Keep its visual quality and presentation.
+> * Ensure it looks excellent on desktop and mobile.
+> * Adapt responsive positioning only when necessary.
+>
+> 7. Flower Categories
+>
+> Present all existing flower categories in an elegant and organized shopping layout.
+>
+> Requirements:
+>
+> * Keep the exact existing category names.
+> * Preserve all existing subcategories.
+> * Use authentic, high-quality flower photography.
+> * Keep category images visually consistent.
+> * Make every category card clickable.
+> * Connect each category to its correct products.
+> * Do not rename or duplicate categories.
+>
+> 8. Featured Collections and Product Cards
+>
+> Create an organized product browsing experience using my existing products and categories.
+>
+> Each product card should display:
+>
+> * Product image.
+> * Product name.
+> * Price.
+> * Clear product details or purchasing action.
+>
+> Use elegant, consistent product cards.
+>
+> Do not invent products, prices, or product information.
+>
+> 9. Visual Design and Brand Identity
+>
+> Use Zajel as a reference for layout, browsing experience, and organization, NOT for copying its branding or exact design assets.
+>
+> My website should feel:
+>
+> * Premium and luxurious.
+> * Elegant and feminine.
+> * Modern and refined.
+> * Clean and visually balanced.
+> * Easy and enjoyable to shop from.
+>
+> Use authentic flower photography, not AI-generated flower images.
+>
+> Maintain a consistent visual identity across all homepage sections.
+>
+> 10. Advance Booking System – CRITICAL
+>
+> The advance booking system is essential and MUST remain fully functional.
+>
+> Advance booking applies ONLY to:
+>
+> 1. Car Decorations (زينة السيارات).
+> 2. Opening Stands (ستاندات الافتتاح).
+>
+> The booking workflow must include:
+>
+> * Product selection.
+> * Manual date entry in DD/MM/YYYY format.
+> * Date validation to prevent invalid or past dates.
+> * Available time selection.
+> * Customer name.
+> * Phone number.
+> * Additional notes.
+> * Booking submission.
+>
+> All booking requests must be saved and displayed in the admin dashboard.
+>
+> New bookings must remain Pending until the owner approves them.
+>
+> The owner must be able to:
+>
+> * Approve bookings.
+> * Reject bookings.
+> * Suggest another date or time.
+> * Manage available booking dates and time slots.
+> * Block unavailable dates and times.
+> * Prevent double bookings.
+>
+> Do not remove, disable, or replace this system.
+>
+> Do not apply advance booking to any other category.
+>
+> 11. Admin Dashboard and Existing Functionality
+>
+> Preserve all existing dashboard features and website functionality.
+>
+> Do not remove:
+>
+> * Product management.
+> * Category management.
+> * Product editing.
+> * Image management.
+> * Pricing management.
+> * Booking management.
+> * Existing customer interactions.
+> * Existing database connections.
+>
+> Use actual website data wherever possible.
+>
+> Customer reviews and best-selling products must be connected to real data when available.
+>
+> 12. Responsive Design
+>
+> The entire website must work perfectly on:
+>
+> * Desktop.
+> * Laptop.
+> * Tablet.
+> * Mobile phones.
+>
+> Pay special attention to:
+>
+> * Mobile side navigation.
+> * Homepage browsing.
+> * Occasion cards.
+> * Best-selling products.
+> * Customer reviews.
+> * Product cards.
+> * Image proportions and spacing.
+>
+> 13. Implementation Requirements
+>
+> Before making any changes:
+>
+> 1. Inspect the existing website and understand its current structure.
+> 2. Identify all existing categories, subcategories, products, images, and functionality.
+> 3. Identify existing sales data and customer reviews, if available.
+> 4. Map the existing content into the new homepage structure.
+> 5. Preserve all existing data and working features.
+>
+> Implement the complete experience, not just a visual mockup.
+>
+> Ensure all menus, dropdowns, category links, occasion cards, product cards, and booking workflows work correctly.
+>
+> FINAL IMPORTANT INSTRUCTIONS
+>
+> * Use Zajel.me as the primary reference for homepage organization and browsing experience.
+> * Add “ما هي المناسبة؟” as an occasion-based browsing section.
+> * Add “الأكثر مبيعاً” using genuine sales data.
+> * Add “شو بيحكوا زبائننا؟” using genuine customer reviews.
+> * Make the homepage browsing experience similar to Zajel.
+> * Desktop: horizontal top navigation with dropdown menus.
+> * Mobile: right-side vertical navigation drawer with expandable categories.
+> * Remove “اطلب الآن” and “طريقة الطلب” from the top navigation bar only.
+> * Keep all actual ordering functionality working.
+> * Preserve my existing brand identity, logo, products, images, names, prices, and category hierarchy.
+> * Preserve the advance booking system for car decorations and opening stands.
+> * Do not delete existing functionality.
+> * Do not create fake reviews, fake sales data, or fictional products.
+> * Do not create unnecessary duplicate sections.
+> * Do not make unrelated changes.
+>
+> The final result should be a complete, premium flower e-commerce website with a browsing and shopping experience inspired by Zajel, while maintaining my own flower shop identity and all existing functionality.
+
+### Inventory (real data only)
+- `source/admin-audit.md`: **0 orders ever** and **0 reviews** on Baianati Platform, so there is no sales data and no review to show.
+- 10 categories, no subcategories; booking on 142 / 146 only.
+- Occasions the categories really cover: wedding (مسكة عروس 140), graduation (باقات تخرج 138), new baby (تنسيقات بيبي 145), opening (ستاند افتتاح 146) and love (ورد أحمر 144). Birthday and congratulations have no category, so they are not offered.
+
+### What was produced
+- **Header:** «اطلب الآن» and «طرق الطلب» are no longer header links (desktop row, phone header, drawer). Ordering is unchanged and still opens from:
+  - the hero's «اطلب الآن»
+  - the homepage «طرق الطلب» section
+  - `index.html#ways`
+  - the cart and checkout.
+- **Homepage order:** header → entrance → «ما هي المناسبة؟» → «أصناف» → «الأكثر مبيعاً» → «مختارات فلوريستا» → «شو بيحكوا زبائننا؟» → «مجموعاتنا» → «طرق الطلب». The entrance glide now lands on the first section after it, and its cue reads «انزل للتصفّح».
+- **`home-discover.js`** (new):
+  - **Occasions:** 5 cards, each a real product photo of the category (not its tile, so «أصناف» is not repeated), with name and count, linking to the category. Desktop shows 5 in a row; phones scroll sideways.
+  - **Best sellers:** ranked by quantity in real completed orders (`window.FLOrders` in the prototype; the orders table in Step 5), top 10, shown only from 3 completed orders. With 0 orders it is hidden; nothing is labelled a best seller without data.
+  - **Reviews:** approved reviews only, in a sideways row. With none, a short invitation and «شاركنا رأيك» (the customer form from Step 4h; reviews arrive hidden until the owner shows them). No invented names, texts or ratings.
+- **Homepage Management:**
+  - a «الأكثر مبيعاً» status card (explains it is automatic and shows the current order count)
+  - review management back (show / hide / order / delete, «0 بانتظار المراجعة» badge)
+  - «إضافة رأي زبون» for a real review the owner received (`homepage-reviews-admin.js`, new).
+- Product rows share one arrows helper (`FL.railArrows`).
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| «اطلب الآن» button and «طرق الطلب» link in the header | Removed from header and drawer only | Baianati's request; ordering stays reachable from the hero, homepage section, cart and checkout |
+| No occasions | 5 occasions mapped one-to-one to existing categories | Request; only occasions with products |
+| Best sellers picked by the owner (Step 4h) | Computed from real orders; hidden under 3 orders | Request: genuine sales data only; the shop has 0 orders |
+| Reviews section with an empty grid | Approved reviews only; otherwise an invitation to share an opinion | Request: no fictional content; structure ready for real reviews |
+| Title in standard Arabic | «شو بيحكوا زبائننا؟» kept as Baianati wrote it | Explicit title in the request |
+
+### Problems and fixes
+- New occasion cards used class names (`.oc-grid`, `.oc-img`) already styled by the Step 4h occasions section, which made one huge image. Renamed to `.ocx-*`.
+- The collections script attached arrows to every `.pc-rail`, including the best-sellers row (no arrow buttons) → error. Fixed by scoping it, adding a guard and sharing the helper so best sellers get arrows too.
+
+### Checks
+- **1440:**
+  - order: entrance, occasions, cats, bestsellers (hidden), featured, reviews, collections, order-ways
+  - no «اطلب الآن» / «طرق الطلب» visible in the header
+  - occasion links #cat-140/138/145/146/144
+  - the glide lands on «ما هي المناسبة؟» under the header.
+- **Reviews:** a customer review is saved hidden (`approved: false`); after approval it shows as a card; after deletion the store is empty again. An owner-added review is shown at once, then deleted.
+- **Best sellers:** temporary in-memory orders (not saved) show the row ranked 2863, 3002, 2994 with «احجز موعداً» for the car decoration item. Without orders it is hidden again.
+- **Ordering:** the hero «اطلب الآن» opens the ordering sheet; `index.html#ways` opens it on load; the «طرق الطلب» section has its 2 choices.
+- **375:** the header shows ☰, logo, search and cart; the drawer footer has call, WhatsApp and language; the glide lands under the 64 px header; no sideways scrolling.
+- No script errors on 8 pages. The booking files are unchanged and the booking page loads without errors (full flow tested in Step 4q).
+
+### For the next shop's migration
+- Read the admin audit's order and review counts before designing «الأكثر مبيعاً» or reviews. Build them data-driven with an empty state, never as hand-picked "best sellers".
+- Prefix new section classes or check `styles.css` for an existing name first; old prototype sections leave styles behind.
+
+
+## Step 4s — Final homepage adjustments (prototype)
+
+### The prompt
+> Final Homepage Adjustments – Flower Shop Website
+>
+> Please make ONLY the following specific changes to the existing homepage. Do not redesign unrelated sections or modify any existing functionality.
+>
+> 1. Remove “مجموعاتنا”
+>
+> * Completely remove the “مجموعاتنا” section from the homepage.
+> * Remove its heading, images, cards, and any related visual elements.
+> * Do not replace it with another section.
+> * Keep all products and categories available elsewhere on the website.
+>
+> 2. Main Homepage – First Screen
+>
+> On the first homepage screen (the initial hero section):
+>
+> * Remove the “اطلب الآن” button.
+> * Remove the “تصفح الأصناف” button.
+> * Do not replace them with alternative buttons.
+> * Keep the existing hero image, layout, background, and overall visual identity unchanged.
+> * Make sure removing these buttons does not affect the actual shopping or ordering functionality elsewhere on the website.
+>
+> 3. Browse by Occasion – ما هي المناسبة؟
+>
+> Keep the “ما هي المناسبة؟” section.
+>
+> However, change the occasion name:
+>
+> * Replace “حب ورومانسية” with “حب” only.
+> * Remove the word “رومانسية” completely.
+> * Keep the remaining occasion categories unchanged.
+> * Do not add unnecessary new occasions.
+> * Preserve the section’s elegant design and authentic flower photography.
+>
+> 4. Customer Reviews – شو بيحكوا زبائننا؟
+>
+> Keep the customer reviews section, but display ONLY 2 or 3 reviews.
+>
+> I prefer 3 reviews maximum.
+>
+> Design this section to feel luxurious, elegant, and premium.
+>
+> Design requirements:
+>
+> * Use a maximum of 3 review cards.
+> * Give each review enough space so the section does not look crowded.
+> * Use elegant typography and subtle visual details.
+> * Keep the layout clean, balanced, and refined.
+> * Use soft, harmonious colors that match the flower shop’s identity.
+> * Avoid excessive decorations, large icons, or unnecessary visual elements.
+> * Make the section look like a premium boutique brand, not a generic review template.
+>
+> IMPORTANT:
+>
+> * Display genuine customer reviews only.
+> * Do not invent customer names, testimonials, or ratings.
+> * If fewer than 3 genuine reviews are available, display only the available reviews.
+> * If no genuine reviews exist, keep the section ready for real reviews without showing fictional content.
+>
+> 5. Preserve Everything Else
+>
+> These are targeted adjustments only.
+>
+> Do NOT change:
+>
+> * The website logo or brand identity.
+> * Main hero image.
+> * Homepage background color.
+> * Existing category names or images.
+> * Navigation menu or mobile side drawer.
+> * Best Sellers section.
+> * Product cards or prices.
+> * Existing booking system.
+> * Admin dashboard.
+> * Any existing working functionality.
+>
+> Before finishing, verify that:
+>
+> 1. “مجموعاتنا” is completely removed.
+> 2. “اطلب الآن” and “تصفح الأصناف” are removed from the first homepage screen.
+> 3. The occasion is named “حب” instead of “حب ورومانسية”.
+> 4. Customer reviews display no more than 3 genuine reviews in a premium layout.
+> 5. All unrelated website content and functionality remain unchanged.
+
+### What was produced
+- **«مجموعاتنا» removed** from the homepage: section, heading, rows and cards. Every product and category is still on the menu page, in the header dropdowns and in the drawer. `home-collections.js` draws the rows only where a `#collections` section exists, so nothing else changed.
+- **First screen:** «اطلب الآن» and «تصفّح الأصناف» removed (`buttons: []` when the entrance renders). The photo, title, text, background and scroll cue are unchanged. Ordering still works from the cart, checkout and the homepage «طرق الطلب» section (which leads to the menu), plus `index.html#ways` (opens the ordering sheet).
+- **Occasion «حب»** instead of «حب ورومانسية» (English: "Love"); the other four are unchanged.
+- **Reviews:**
+  - The first 3 shown reviews appear, in the owner's order. With 1 or 2, only those appear, centred.
+  - Cards are translucent white with a thin rose border, a soft shadow and 28 px corners.
+  - Each card has a quiet opening quote mark, the text in the display font with wide line spacing, then a short rose line, the name and small stars.
+  - With none, one card shows the invitation (no invented content).
+- Dashboard texts updated: the homepage order no longer names «مجموعاتنا», and the reviews card says the first 3 shown reviews appear.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| «مجموعاتنا» on the homepage | Removed | Baianati's request; products stay on the menu |
+| Hero buttons «اطلب الآن» / «تصفّح الأصناف» | None | Baianati's request; ordering is reachable elsewhere |
+| «حب ورومانسية» | «حب» | Baianati's request |
+| All shown reviews in a sideways row | 3 at most, in a centred grid (1 / 2 / 3 columns) | Request: 3 maximum, premium and uncrowded |
+
+### Checks
+- **1440:**
+  - order: entrance, occasions, cats, bestsellers (hidden), featured, reviews, order-ways
+  - no `#collections` and no «مجموعاتنا» text
+  - 0 buttons on the first screen
+  - occasions زفاف / تخرّج / مولود جديد / افتتاح / حب, with no «رومانسية» anywhere
+  - the glide still lands on «ما هي المناسبة؟».
+- **Reviews:** 4 temporary test reviews showed 3 cards in 3 columns. They were deleted, and the empty invitation card came back.
+- **375:** no buttons on the first screen, no sideways scroll, reviews empty state fine.
+- No script errors on index, menu, checkout, booking, bookings-admin and homepage-admin.
+- Booking, best sellers, the header and the drawer were not touched.
+
+### For the next shop's migration
+- Cap testimonial sections at 3 from the start; a short, spacious set reads as a boutique, a long row reads as a template.
+
+
+## Step 4t — Homepage side photos and clear category images (prototype)
+
+### The prompt
+> Complete Image Design Adjustments – Homepage & Internal Categories
+>
+> I want to make TWO specific visual adjustments to my existing flower shop website.
+>
+> IMPORTANT: Apply both adjustments together, and do not change anything else on the website.
+>
+> 1. Homepage – Redesign the Secondary Side Images
+>
+> I want to completely improve the presentation of the secondary images displayed beside the main hero image on the homepage.
+>
+> Design Direction
+>
+> First, inspect the original homepage design.
+>
+> * My first preference is to restore the original side-image arrangement exactly as it appeared in the first version, if available.
+> * If restoring it is not possible, create a premium and elegant image arrangement inspired by Zajel’s homepage, adapted specifically to my flower shop.
+>
+> Image Requirements
+>
+> * Use real photographs of my flower shop’s actual products.
+> * Use existing product images from my website whenever possible.
+> * Choose beautiful photographs of bouquets, floral arrangements, and flower designs.
+> * Create a balanced and coordinated image arrangement.
+> * Make every image clearly visible, sharp, and high quality.
+> * Use elegant image proportions and professional cropping.
+> * Ensure the side images complement the main hero image.
+>
+> Image Effects
+>
+> * Avoid flashing, blinking, shimmering, and glowing effects.
+> * Avoid outdated overlays, excessive shadows, and unnecessary borders.
+> * Do not use unrelated stock photos or AI-generated flower images.
+> * Do not repeat the same image unnecessarily.
+>
+> Important Restrictions
+>
+> * Keep the existing main hero image EXACTLY as it is.
+> * Redesign ONLY the secondary images beside it.
+> * Do not add extra small boxes or unrelated image containers.
+> * Do not duplicate the main hero image.
+>
+> 2. Internal Categories – Remove Flashing Effects and Improve Image Visibility
+>
+> I also want to improve the images displayed inside all internal categories and subcategory branches.
+>
+> Remove All Flashing Effects
+>
+> * Completely remove the flashing, blinking, shimmering, glowing, or animated light effects applied to internal category images.
+> * Disable these effects across ALL internal category pages and branches.
+> * Do not apply any flashing or blinking animations to category images.
+>
+> Improve Image Visibility
+>
+> * Make the image representing each category branch clearly visible.
+> * Display the correct existing image assigned to that specific category.
+> * Ensure images are sharp and displayed at high quality.
+> * Use suitable image sizing and cropping so the complete flower arrangement is easy to see.
+> * Remove dark filters, excessive overlays, blur, or effects that hide the actual images.
+> * Maintain consistent and elegant image proportions across all internal categories.
+>
+> Do not replace existing category images with unrelated photographs.
+>
+> 3. Preserve the Existing Design
+>
+> These are image-related adjustments ONLY.
+>
+> Do NOT change:
+>
+> * Website logo or brand identity.
+> * Main homepage hero image.
+> * Homepage background.
+> * Homepage section order.
+> * Navigation menu or mobile side drawer.
+> * Category names or subcategory names.
+> * Category structure.
+> * Product names or prices.
+> * Fonts, colors, or card shapes.
+> * Buttons or ordering functionality.
+> * Booking system.
+> * Admin dashboard.
+> * Any existing website functionality.
+>
+> Do not add new sections, cards, boxes, or unrelated design elements.
+>
+> 4. Final Verification
+>
+> Before finishing, verify BOTH changes:
+>
+> 1. The homepage secondary images have been restored to their original arrangement or redesigned in an elegant Zajel-inspired style using real flower shop photographs.
+> 2. All flashing, blinking, shimmering, and glowing effects have been removed from every internal category and subcategory image.
+> 3. All internal category images are clearly visible and correctly displayed.
+> 4. The main hero image remains unchanged.
+> 5. No unrelated website design or functionality has been modified.
+>
+> FINAL GOAL: Improve the homepage side-image presentation and make all internal category images clear and elegant, while preserving the entire rest of the website exactly as it is.
+
+### Inspection
+- **Original side images:** the first homepage (commit 2eee487, `data/scenes.json`) opened with one full-screen photo (`img/scene/bouquet.jpg`) and had no side images. There was nothing to restore, so the Zajel-inspired option was used.
+- **"Flashing" on category images:** no CSS or JS animation runs on them (checked with `document.getAnimations()` and a MutationObserver while scrolling). The effect was a light treatment on every photo inside the categories:
+  - a white radial "glow" halo behind each photo (`.row-img::before`, `.is-img::before`, `.mp-hero-img::before`)
+  - a radial mask that faded the photo edges (`-webkit-mask` / `mask` on `.row-img img`, `.is-img img`, `.mp-hero-img img`).
+
+### What was produced
+- **Entrance side photos:** two real product photos sit beside the main arch:
+  - شنطة ورد 2865 and تنسيقات بيبي 2839, from categories the main slideshow does not use, so nothing repeats
+  - cut from the originals in `assets/products` (784×1366) to 540×720 WebP (3:4, framed on the arrangement), stored in `prototype/img/entrance/side-*.webp`; originals untouched
+  - stacked as a mirrored pair that echoes the arch (top photo arched on top, bottom photo arched at the bottom), with a light shadow and no border
+  - static: no fade, zoom or rotation.
+- **Main arch unchanged:** same photos, size and slideshow. The hero row widens by the side column, so the text keeps its width and the title stays on one line.
+- **When the side photos show:** only from 1180 px wide and 16:10 or wider (laptops and desktops). Under that they would be small boxes or would push the title onto two lines, so they are hidden. Phones and tablets are unchanged.
+- **Category pages (`menu.html`, every category):** halo and fade mask removed from the product photos, the item sheet photo and the page header photo. The photos are sharp to the edge, with the same round shape, a soft shadow and the same image assigned to each product.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Nothing beside the main arch (Step 4o removed the small arch) | Two real product photos, mirrored arches, as tall as the arch | Request: Zajel-inspired arrangement, real photos, no small boxes |
+| Side photos at every width | From 1180 px and 16:10 only | Narrower or taller screens would need small boxes or wrap the title |
+| Glow halo + faded edges on category photos | Sharp photos, same round shape, soft shadow | Request: remove glowing effects and overlays that hide the images |
+
+### Problems and fixes
+- The first version took its width from the text column, so «أزهار فلوريستا» wrapped. The hero row now widens by the side column.
+- The title still wrapped on tall screens (1200×800, 1240×900), so the side photos are limited to 16:10 or wider. Checked at 1024×768, 1180×720, 1200×800, 1280×800, 1280×1024, 1366×768, 1440×900, 1536×864, 1680×1050, 1920×1080 and 2560×1440: one line everywhere, no sideways scroll.
+
+### Checks
+- The side photos are 540×720 shown at about 230×306 (2× for sharp screens), with 0 animations.
+- Category pages (cat-137, 142, 145): 0 masks, 0 halos, 0 filters and 0 animations on the visible photos; each card shows its own product photo (0 mismatches out of 98). The item sheet photo has no mask.
+- 375 px: no side photos, the arch and text unchanged, no overflow.
+- No script errors on 7 pages. Nothing else changed (header, drawer, sections, booking, dashboard).
+
+### For the next shop's migration
+- Before removing "flashing", list running animations: here the complaint was a static glow and edge fade, not an animation.
+- Size decorative hero images from the space the headline needs, and test tall screens (16:10, 5:4), not only 16:9.
+
+
+## Step 4t-2 — Side image: Zajel arrangement removed (prototype)
+
+### The prompt
+> Make ONLY these two changes:
+>
+> 1. Homepage Side Image
+>
+> * Restore the existing secondary side image beside the main hero image EXACTLY as it appeared in the original first design.
+> * Do not redesign it.
+> * Do not use the Zajel-inspired alternative.
+> * Do not change its original size, position, shape, layout, or presentation.
+> * Do not add or remove image containers.
+> * Keep the main hero image unchanged.
+>
+> 2. Internal Category Images
+>
+> * Remove all flashing, blinking, shimmering, and glowing effects from images across all internal categories and subcategory branches.
+> * Display each branch’s correct existing image clearly and at high quality.
+> * Ensure the images are sharp, properly sized, and not hidden by dark overlays, blur, or filters.
+> * Preserve the existing image shapes, card designs, and category layouts.
+>
+> STRICT INSTRUCTIONS:
+> Do not modify anything else on the website. Preserve all existing functionality, content, colors, fonts, navigation, and homepage sections.
+>
+> Restore the original homepage side image and remove the flashing effects from internal category images only.
+
+### What was produced
+- The Step 4t side photos are removed completely: the `.en-side` markup, its CSS block and the two `img/entrance/side-*.webp` files.
+- The "original first design" side image was found in this session's history: the first entrance (Step 4j) had a blurred, darkened copy of the current photo (`#enBg`, `filter: blur(30px) brightness(.5)` with a dark vignette) filling the background on both sides of the arch. Step 4n hid it when the background became blush.
+- It is **not restored yet**. A preview showed that, restored exactly, it puts a dark area behind the dark title on the blush background, which makes the title unreadable. The question to Baianati (exact dark version or the same image lightened) was cancelled. `#enBg` is still rendered and only hidden by CSS, so restoring it is a one-line change once decided.
+- Category images: checked all 10 categories after Step 4t: 0 masks, halos, filters, overlays or animations, and every product shows its own photo.
+
+## Step 4u — Menu item photos as soft-rounded squares (prototype)
+
+### The prompt
+> I want to update the display style of all menu items across the entire website.
+>
+> Required Changes:
+>
+> * Change all menu item images from circular shapes to square-shaped cards.
+> * Use slightly rounded corners (Soft Rounded Corners) for a clean, elegant, and premium look.
+> * Keep all images clear, high-quality, and properly fitted within their square containers.
+> * Maintain consistent image sizes, spacing, and alignment across all menu sections.
+> * Apply the same design to all main categories and their inner subcategories.
+> * Ensure the layout is fully responsive on both mobile and desktop.
+>
+> Very Important:
+> Do not change anything else on the website.
+> Do not modify the colors, backgrounds, fonts, animations, homepage design, menu structure, category names, or existing content.
+>
+> Only change the shape of the menu item cards from circular to square while preserving the entire existing website design and functionality.
+
+### What was produced
+- Every menu item photo (`.row-img`) is a square (1:1) with 18 px corners instead of a circle. The same class covers:
+  - the menu and all 10 categories (and their subcategories when the owner adds them)
+  - the homepage rows (مختارات فلوريستا, الأكثر مبيعاً)
+  - the booking page.
+- The circular halo and the circular edge fade are removed everywhere (on a square they would blur the corners). On the menu page the soft shadow moves from the photo to the square.
+- **Opening stands (cat-146):** these photos are tall with the flowers at the top, so their square is framed higher (`object-position: 50% 30%`) and shows the whole arrangement.
+- **Unchanged:** badges (number, +), hover zoom (now kept inside the square), the unavailable grey style, card text, prices and layout.
+
+### Checks
+- 1440: all 10 categories show one size (271×271) and 18 px corners, with no masks and no sideways scroll. The homepage rows are 218×218.
+- 375: 160×160 in two columns, with no overflow.
+- The booking page photo is 220×220.
+- No script errors on 7 pages.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Circular photos with a halo and faded edges | Soft-rounded squares (18 px), sharp to the edge | Baianati's request |
+| One framing for every photo | Opening stands framed higher | Tall stands lost their flowers in a square |
+
+### For the next shop's migration
+- Keep product photo shape in one class so a shape change is one rule. Check tall product types (stands) after any crop change.
+
+## Step 4v — Original side image back, lightened (prototype)
+
+### The prompt
+> Same image, lighter
+
+(Baianati's answer to "How should the original blurred side image come back?", following Step 4t-2.)
+
+### What was produced
+- The entrance's original side image (Step 4j) is shown again. It is the blurred copy of the current photo (`#enBg`) behind and beside the main arch, in the same place, at the same size, and changing with each photo as before.
+- It is lighter than the original:
+  - the photo is brightened (`brightness(1.12)` instead of `.5`)
+  - the dark vignette is replaced by a soft blush veil, clearer around the arch and fading into `--home-bg` at the edges and behind the text (mirrored for English; centred on the arch on phones).
+- The blush background, the text colours, the main arch and everything else are unchanged.
+
+### Checks
+- 1440: the title, accent and body text are readable over the veil with the red-roses and vase photos. The blurred image follows the active slide (dot 4 → image 4).
+- 375: the arch on top, the text below and readable; no sideways scroll.
+
+### For the next shop's migration
+- When a background turns light, lighten background imagery with it (brighten plus a light veil) instead of hiding it. Hiding it read as "the side images were removed".
+
+
+## Step 4w — Floating arrangements around the arch (prototype; replaced by Step 4x)
+
+### The prompt
+> Redesign the flower images displayed beside the main hero image on the homepage.
+>
+> I want a sophisticated, elegant, and beautifully organized image presentation inspired by Zajel’s homepage.
+>
+> Design Requirements:
+>
+> * Display flower images as free-floating visual elements, not inside squares, rectangles, cards, frames, or boxes.
+> * Arrange the images in a carefully balanced and visually appealing composition.
+> * Use different image sizes to create depth and visual interest.
+> * Maintain elegant spacing between images without overcrowding or overlapping them excessively.
+> * Use smooth, natural positioning and subtle visual transitions.
+> * Ensure the flower images complement the main hero image rather than compete with it.
+> * Preserve the natural beauty and proportions of every flower arrangement.
+> * Blend the images beautifully with the soft blush-pink background.
+> * The overall result should feel luxurious, feminine, minimal, and professionally art-directed.
+>
+> IMPORTANT:
+> The arrangement must look intentional, symmetrical or aesthetically balanced, and professionally designed — never random or cluttered.
+>
+> Do not change the homepage structure, main hero image, colors, typography, content, or any other website elements. Only improve the side flower image presentation.
+
+### What was done
+- **Tool:** rembg (open-source background removal; it removes backgrounds from the shop's real photos and generates nothing).
+  - Installed in its own environment at `%USERPROFILE%\.venvs\rembg` on Python 3.12, which was installed with winget for this.
+  - pip on the old Python 3.9 failed certificate checks. Python 3.12's pip uses the Windows certificate store; the model downloads use `truststore`. Certificate checking was never turned off.
+- **Cutouts:** three arrangements (2840 pink box, 2865 peach bag, 2862 purple bag), cut from the lower part of their photos so the shop front stays out, keeping only the largest piece.
+- **Composition:** around the arch (two at its foot, one by its round top), with a soft drop shadow and a one-time rise-in.
+- Baianati stopped this mid-check and asked for a different hero (Step 4x). Its markup, CSS and images are removed.
+
+## Step 4x — Hero: one large bouquet blended into the background (prototype)
+
+### The prompt
+> The current homepage hero design is NOT what I requested.
+>
+> Please completely correct the hero image presentation.
+>
+> I want a layout inspired by Zajel’s homepage:
+>
+> 1. Remove the arch-shaped image container completely.
+> 2. Remove all small decorative floating flower images surrounding the main image.
+> 3. Do not use circles, arches, frames, cards, or separate image containers.
+> 4. Display ONE large, beautiful flower bouquet image on the LEFT side of the hero section.
+> 5. Let the image blend naturally into the homepage background, just like Zajel’s hero image presentation.
+> 6. Place the main heading, description, and call-to-action button on the RIGHT side.
+> 7. Use a very soft, elegant blush-pink background.
+> 8. Keep the image large, clear, naturally proportioned, and professionally positioned.
+>
+> The final result should look like a premium flower boutique website, with a wide and elegant hero composition.
+>
+> IMPORTANT: Do not change anything else on the website. Only correct the homepage hero image layout and presentation.
+
+### What was produced
+- **The arch is gone:** its slideshow, dots and caption are hidden (`.entrance .en-frame{display:none}`; the markup stays for the Step 5 rebuild). No floating images, circles, frames or cards.
+- **One large bouquet on the left** (on the right in English): the shop's red-roses photo (`assets/categories/red-roses.webp`, 1008×1561), the same bouquet that opened the arch slideshow.
+  - Cut out with rembg's `birefnet-general-lite` model, which kept the white tulle wrap and ribbons. `isnet-general-use` and `u2net` dropped the wrap because it sits on a white table, and a hand-built brightness mask was uneven.
+  - The bottom and the far-left table strip fade out, so the bouquet settles into the blush background. A very soft rose drop shadow sits underneath.
+  - Saved as `prototype/img/entrance/hero-roses.webp` (1007×890, transparent); the original is untouched.
+- **Right side:** heading, tagline, description and one button «اطلب الآن» (the first hero-scene button; it opens the ordering choices). Step 4s had removed both buttons; this request asks for one call-to-action.
+- **Layout:** two columns (text : image = 1 : 1.12). On phones the bouquet sits on top (up to 40% of the screen height) with the text centred below.
+- **Unchanged:** the blush background and the rest of the homepage. The blurred copy (Step 4v) stays hidden.
+
+### Checks
+- **1440:**
+  - the bouquet is 593×524 on the left, and the text on the right does not overlap it
+  - «اطلب الآن» opens the ordering sheet
+  - the arch is hidden and nothing scrolls sideways.
+- **Other desktop sizes:** 1920 / 1280 / 1024 show the bouquet at 585 / 560 / 447 px wide, with the title on one line. Everything stays above the fold, with no overlap and no overflow.
+- **Tablet and phone:** 768 has the bouquet on top at 440 px wide. 375 has the bouquet on top and the text below, and the glide still lands on «ما هي المناسبة؟».
+- **English:** mirrored, with the image on the right.
+- **Errors:** none on index, menu, checkout, booking and homepage-admin.
+
+### For the next shop's migration
+- For a "blended" hero bouquet, cut it out with a matting model that keeps fine and translucent wrapping (BiRefNet). General models drop white wrap on white tables.
+- Agree the hero composition with a quick mock before building variants. Steps 4m–4x went through five side-image designs.
+
+
+## Step 4y — Hero bouquet: cream and blush instead of red (prototype)
+
+### The prompt
+> Replace the current red rose bouquet in the homepage hero section with a much more luxurious, elegant, and visually stunning flower bouquet.
+>
+> Bouquet Design:
+>
+> * Use a sophisticated mix of cream white, champagne, soft blush pink, and subtle dusty mauve flowers.
+> * Create a premium, professionally arranged bouquet with a rich and elegant appearance.
+> * Include a beautiful variety of flowers with different shapes and textures.
+> * Use luxurious wrapping in soft ivory, nude, or champagne tones.
+> * Add elegant satin ribbons for a refined finishing touch.
+> * The bouquet should look realistic, fresh, artistic, and exceptionally high-end.
+>
+> Visual Direction:
+> Think of a luxury European flower boutique aesthetic.
+> The bouquet should feel exclusive, feminine, timeless, and expensive.
+>
+> IMPORTANT:
+>
+> * Completely remove the red bouquet.
+> * Do not use dominant red or bright colors.
+> * Make the new bouquet the main visual focus of the homepage.
+> * Preserve the existing hero layout, image positioning, background, text, buttons, and all other website elements.
+> * Only replace the bouquet image without changing anything else.
+
+### Decision: a real bouquet, not a made-up one
+The request describes a bouquet by its colours and style. The site shows only the shop's own work (no AI-generated or stock flowers), so the hero uses the real arrangement closest to that description.
+- **Searched:** 70 product photos in the bridal, bags, vases, boxes and graduation categories, plus the category photos.
+- **Shortlisted:** 3014 (round bouquet), 3003 (peach-pink bridal bouquet with a pink satin bow) and 2920 (blush velvet box). All three were cut out with `birefnet-general-lite`.
+- **Chosen: 3014.** Cream, champagne and soft-pink roses with baby's breath, and long ivory and blush satin ribbons; no red or bright colours.
+  - 2920 has more flower varieties, but it is a box with a dark green ribbon.
+  - 3003 is pinker and has a large leaf collar.
+
+### What was produced
+- `prototype/img/entrance/hero-bouquet.webp` (348×525, transparent). It is cut from `assets/products/3014.webp`, with the bottom faded out so the hanging shop tag dissolves and the bouquet and ribbons stay the focus. The original is untouched.
+- `hero-roses.webp` (the red bouquet) is deleted; `index.html` points to the new image with a new alt text.
+- The display height is capped at 580 px, because the source is small (about 1.1× at 1440).
+- Layout, position, background, text and button are unchanged.
+
+### Checks
+- 1440: the bouquet sits on the left at 593×580 box (1.1× scale), with the text and «اطلب الآن» on the right; no red image is left and nothing scrolls sideways.
+- 375: the bouquet is on top and the text below; no overflow.
+
+### For the next shop's migration
+- Hero imagery needs high-resolution originals. The shop's product photos frame each arrangement small in a wide shot, so a large cut-out tops out near 1×. Ask for close, high-resolution shots of the signature arrangements for Step 5.
+
+
+## Step 4z — Hero without «اطلب الآن» (prototype)
+
+### The prompt
+> Remove the “Order Now” text and button from the homepage hero section completely.
+>
+> Do not replace it with another button or text.
+>
+> Keep the heading, description, hero image, spacing, alignment, background, and all other homepage elements exactly as they are.
+>
+> IMPORTANT: Only remove the “Order Now” element. Do not modify, redesign, or move anything else on the website.
+
+### What was produced
+- The hero's «اطلب الآن» button is removed (`app.js`: `buttons: []` when the entrance renders; Step 4x had shown the first hero-scene button). Nothing replaces it.
+- The heading, tagline, description, bouquet, spacing, alignment and background are unchanged.
+- Ordering is unchanged. It still opens from the homepage «طرق الطلب» section, `index.html#ways` (from other pages), the cart and checkout.
+
+### Checks
+- 1440 and 375: 0 buttons in the hero; the text is as before and the bouquet is in place.
+- `index.html#ways` opened from the menu page opens the ordering sheet.
+
+
+## Step 4aa — Wide 16:9 hero bouquet (prototype)
+
+### The prompt
+> Completely redesign the homepage hero bouquet image and its visual presentation.
+>
+> I want a luxurious, high-end flower boutique aesthetic inspired by Zajel’s wide hero image presentation.
+>
+> 1. Bouquet Colors:
+>
+> * Remove the traditional red bouquet completely.
+> * Use a sophisticated color palette: ivory white, champagne, soft blush pink, nude, and subtle dusty mauve.
+> * Avoid dominant red, strong purple, and overly bright colors.
+>
+> 2. Bouquet Arrangement:
+>
+> * Create a stunning, professionally designed luxury flower bouquet.
+> * Use a beautiful combination of premium flowers with different shapes, sizes, and textures.
+> * Choose an artistic, rich, and naturally balanced arrangement.
+> * Use elegant ivory or champagne wrapping with luxurious satin ribbons.
+> * The bouquet should look realistic, fresh, exclusive, and expensive.
+>
+> 3. Image Orientation and Layout:
+>
+> * Use a wide horizontal landscape image, preferably 16:9.
+> * Absolutely no vertical or portrait bouquet images.
+> * Display the bouquet prominently on the LEFT side of the homepage.
+> * Make the composition wide, spacious, and visually balanced.
+> * Do not place the image inside a circle, arch, square, card, frame, or decorative container.
+> * No scattered small flower images around the main bouquet.
+>
+> 4. Overall Homepage Design:
+>
+> * Create a refined, elegant, feminine, luxury boutique atmosphere.
+> * Use a very soft blush-pink background with subtle warm undertones.
+> * Blend the bouquet image naturally into the background.
+> * Keep the heading and description neatly positioned on the RIGHT.
+> * Maintain beautiful proportions, spacing, and visual harmony.
+>
+> IMPORTANT:
+> I want a completely new and beautiful bouquet image, not a recoloring of the existing red bouquet.
+>
+> Use a premium floral photography style, with realistic flowers and professional lighting.
+>
+> Do not change the website’s menu, categories, functionality, typography, or any other sections. Only redesign the homepage hero bouquet and its visual presentation.
+
+### Decision: the shop's own bouquet, laid wide
+The request asks for "a completely new" bouquet in a set palette. The site shows only the shop's own work, so no AI-generated or stock bouquet is used (Baianati's own rule from Step 4m, and the shop must be able to sell what the hero shows).
+- **Requirements met with a real bouquet:** a wide (not portrait) image in ivory, champagne, blush and nude.
+- **Chosen:** product 3002, the shop's bridal bouquet photographed lying on the table, so it is naturally horizontal.
+  - White peonies and calla lilies, blush-pink astilbe, pearl pins, and a silver-ivory lace handle wrap.
+  - No red, no strong purple, no bright colours.
+- **Other bouquets lying on the table, rejected:**
+  - 3016 (white callas): plainer.
+  - 3011: two small pieces on a grey floor.
+  - 3012: coral.
+  - 3013: white roses.
+
+### What was produced
+- `prototype/img/entrance/hero-bouquet-wide.webp`: a 1280×720 (16:9) transparent canvas.
+  - The bouquet is cut out with `birefnet-general-lite`, scaled to 700 px tall and centred, with a soft blush shadow under it, so it blends into the background.
+  - The original photo is untouched.
+- The previous portrait image `hero-bouquet.webp` (Step 4y) is deleted; `index.html` points to the new image with a new alt text.
+- **Layout:**
+  - The hero row is a little wider (1320 px) and the image column is wider (text : image = 1 : 1.25), with the bouquet on the left.
+  - There is no frame, box, circle or arch, and no small images.
+  - The phone layout keeps the image on top, at up to 560 px wide.
+- **Unchanged:** the heading, description, background, menu, categories, typography and every other section.
+
+### Checks
+- 1920 / 1440 / 1366 / 1280 / 1024: the image is 693 / about 700 / 629 / 589 / 470 px wide (16:9), with the title on one line. There is no overlap, everything is above the fold and nothing overflows.
+- 375: the image is on top (320×180) with the text below.
+- A first try with text : image = 1 : 1.45 wrapped the title onto two lines at 1024–1366, so the ratio was reduced to 1 : 1.25.
+
+### For the next shop's migration
+- When a request asks for a made-up product image (colours or style the shop never made), say so up front and offer the closest real piece. For a true "luxury" hero, plan a short photo shoot of 2–3 signature arrangements on a plain background in landscape.
+
+
+## Step 4ab — Hero: «ورد أحمر رقم 23» on a wide 16:9 canvas (prototype)
+
+### The prompt
+> I want to use the EXACT same red rose bouquet image, number 23, currently available in the website’s flower images.
+>
+> Do NOT replace it with a different bouquet.
+> Do NOT change its flower type, colors, arrangement, wrapping, or overall appearance.
+>
+> I only want to improve its presentation:
+>
+> * Display the exact same bouquet in a wide horizontal landscape composition.
+> * Make the image significantly larger and more prominent.
+> * Use a wide 16:9 presentation, similar to Zajel’s homepage hero image.
+> * Position it elegantly on the LEFT side of the homepage.
+> * Show the entire bouquet beautifully without cutting off important details.
+> * Maintain the original image quality and natural proportions.
+> * Make the presentation clean, luxurious, spacious, and professionally arranged.
+> * Do not put the image inside a circle, arch, square, card, or visible frame.
+> * Blend it naturally with the existing homepage background.
+>
+> IMPORTANT:
+> Use the original bouquet image number 23. Do not generate a new bouquet or select another image.
+>
+> Only change the image size, orientation, positioning, and presentation. Keep everything else on the website exactly as it is.
+
+### Which image is "number 23"
+No image file is named 23: the files whose names end in 23 (2723, 2823, 2923, 3023) are not red bouquets. "Number 23" is the shop's own item name «ورد أحمر رقم 23», product 2729 in the «ورد أحمر» category (`assets/products/2729.webp`): red roses in a nude and white wrap with a red satin ribbon, eucalyptus and the shop tag.
+
+### What was produced
+- **Cutout:** the bouquet is cut out whole with `birefnet-general-lite`, at its own size (600×747), with no recolouring, retouching or cropping of the bouquet itself. The petals scattered on the table stay out. The original photo is untouched.
+- **Two 16:9 transparent canvases** (1360×765), each with a soft blush shadow under the bouquet:
+  - `prototype/img/entrance/hero-23-wide.webp`: the bouquet at 27% of the width (Arabic).
+  - `hero-23-wide-ltr.webp`: the bouquet at 73% (English).
+  - Two files are used instead of a CSS mirror, so the shop tag is never shown backwards.
+- **Layout:**
+  - The canvas spans the whole hero row (up to 1400 px), and its height is capped to fit the screen.
+  - The heading and text sit over the canvas's empty side (one grid cell, text column up to 46%).
+  - On phones the canvas is cropped square around the bouquet (only transparent space is cut), with the text below.
+- **Size:** at 1440×900 the bouquet is 668 px tall, about 0.9× of the original. In Step 4aa it was about 390.
+- The Step 4aa image (`hero-bouquet-wide.webp`) is deleted. Nothing else on the site changed.
+
+### Checks
+- **Bouquet height and gap to the text, per desktop width:**
+  - 1920: 769 px tall (1.03×), 114 px gap
+  - 1440: 668 px, 80 px gap
+  - 1366: 539 px, 160 px gap
+  - 1280: 570 px, 91 px gap
+  - 1024: 487 px, 44 px gap
+- **Desktop layout:** the title is on one line, everything is above the fold and nothing overflows.
+- **Tablet and phone:** 768 and 375 show the whole bouquet on top (440 and 320 px square), with the text below.
+- **English:** the bouquet moves to the right (the LTR canvas), with the text on the left.
+- **Errors and language:** no console errors; the language is set back to Arabic after the test.
+
+### For the next shop's migration
+- When the owner refers to an image by number, check the shop's item names first («… رقم N»), not the file names or ids.
+- To turn a portrait product photo into a wide hero, place the cutout on a wide transparent canvas and lay the text over the empty side. Cropping or stretching the photo would cut the bouquet or distort it.
+
+
+## Step 4ac — Hero: bouquet 23 as a true landscape scene (prototype)
+
+### The prompt
+> IMPORTANT: The previous result is incorrect. The bouquet is STILL displayed vertically.
+>
+> I need a TRUE HORIZONTAL LANDSCAPE HERO IMAGE, NOT a vertical portrait image.
+>
+> Use the EXACT original red rose bouquet image #23.
+>
+> Strict requirements:
+>
+> * Change the image composition to LANDSCAPE (horizontal), not portrait.
+> * Use a wide 16:9 horizontal canvas.
+> * The image must be noticeably wider than its height.
+> * Display the bouquet across a wide horizontal area on the LEFT side of the homepage.
+> * Make the bouquet large, elegant, centered, and beautifully balanced within the wide composition.
+> * Preserve the exact original red roses and bouquet design.
+> * Do not stretch the image or simply enlarge its height.
+> * If necessary, create a new horizontal crop or recompose the original image while preserving the bouquet’s appearance.
+> * Never display it as a tall vertical image.
+>
+> The final result must visually resemble the wide horizontal hero image presentation on Zajel’s homepage.
+>
+> Do not modify any other part of the website.
+
+### Why Step 4ab was wrong
+Step 4ab's canvas was 16:9, but its sides were transparent, so on the page the eye saw only the tall bouquet. A landscape image has to look wide: it needs visible content running across the frame.
+
+### What was produced
+- **Scene:** `prototype/img/entrance/hero-23-landscape.webp`, a 1600×900 (16:9) scene recomposed from the original photo of «ورد أحمر رقم 23» (product 2729):
+  - The bouquet is the same cutout, at its native 600×747, untouched (no recolouring, stretching or retouching), centred.
+  - It stands on a wide cream table that runs across the whole frame. The table colour was first sampled from the photo, but the sample was shadowed (grey), so it was set to a lighter cream (238,229,223).
+  - Beside it are the photo's own two baby's-breath sprigs and two rose petals, cut out with `birefnet-general-lite`, keeping the largest pieces. A third petal had fragments and was dropped.
+  - Behind it is a soft warm light on the blush page colour, with a soft shadow under the bouquet.
+  - The outer edges fade into the page colour (no frame line).
+  - Nothing is AI-generated: every flower in the scene comes from the shop's photo.
+- **Layout:**
+  - The text column is just wide enough for the title on one line: `clamp(380px,38vw,520px)`, measured at 1024–1920.
+  - The scene takes the rest, on the left, running out to the screen edge, and tucks 10% under the text column's empty end (only faded backdrop there).
+  - On phones the scene is full width at 4:3 (still landscape) above the text.
+- The Step 4ab files (`hero-23-wide*.webp`) are deleted. Nothing else changed.
+
+### Checks
+- **Scene width and clearance between the text and the nearest flowers, per desktop size:**
+  - 1920: 1092×614, 118 px
+  - 1440: 860×484, 96 px
+  - 1366: 787×443, 89 px
+  - 1280: 736×414, 83 px
+  - 1024: 586×329, 67 px
+- **Desktop layout:** the title is on one line, everything is above the fold and nothing overflows.
+- **Tablet and phone:** 768 is 713×535 and 375 is 320×240, both stacked above the text.
+- **English and errors:** English mirrors (text on the other side); no console errors.
+- **First try:** the plain two-column layout (1 : 1.4) wrapped the title onto two lines at 1024–1366 and kept the scene small (697 px at 1440). It was fixed with the measured text column and the edge bleed.
+
+### For the next shop's migration
+- "Landscape" means visible width, not a wide transparent canvas. If the only photo is portrait, recompose a real scene from the photo's own pieces (subject, table, props) on a wide backdrop, or ask for a landscape shot.
+- CPU background removal with BiRefNet takes about 1–3 minutes a crop: run it in the background and batch the crops.
+
+
+## Step 4ad — Hero: bouquet 23's original photo shown wide, 16:9 (prototype)
+
+### The prompt
+> Keep the exact same red rose bouquet image #23. ONLY change its display to a LARGE, WIDE HORIZONTAL LANDSCAPE image (16:9), similar to Zajel’s homepage hero image. Make it beautifully sized and positioned on the homepage. Do not display it vertically. Do not change the bouquet, colors, or any other website elements. Simply make the existing image wide, large, and elegant. No redesign or image regeneration.
+
+### What was produced
+- **The original photo, unchanged:** Step 4ac's recomposed scene (a built table and backdrop) is replaced by the original photo of «ورد أحمر رقم 23» (product 2729) itself, with its own table, petals and shop front. There is no cutout, recolouring or retouching.
+- **Widened to 16:9 without cropping the bouquet or generating anything:**
+  - `prototype/img/entrance/hero-23-photo-wide.webp` (1600×900).
+  - Centre: the photo rows 300–1200 (the whole bouquet, its table and petals) at full width (768 px), sharp.
+  - Sides: the same photo enlarged and blurred (Gaussian 28), leaning 32% toward the blush page colour, joined to the sharp centre with a 70 px feathered seam.
+  - The outer 7% of each side fades into the page.
+- **Layout:** the same as Step 4ac (large on the left, running to the screen edge; text column just wide enough for the title).
+  - Phones now keep 16:9 too; Step 4ac had 4:3 there.
+- `hero-23-landscape.webp` (Step 4ac) is deleted. Nothing else changed.
+
+### Checks
+- **Image size and clearance between the text and the sharp photo, per desktop width:**
+  - 1920: 1092×614, 227 px
+  - 1440: 860×484, 182 px
+  - 1366: 787×443, 168 px
+  - 1024: 586×329, 125 px
+- **Desktop layout:** the title is on one line, everything is above the fold and nothing overflows.
+- **Tablet and phone:** 768 is 713×401 and 375 is 320×180, both 16:9 above the text. There are no console errors.
+
+### For the next shop's migration
+- "Make the existing image wide, no regeneration" means showing the real photo. With a portrait photo, a blurred extension of the same photo is the honest way to fill 16:9. For a sharp edge-to-edge wide hero, the shop needs a landscape shot.

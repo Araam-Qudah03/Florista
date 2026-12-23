@@ -335,3 +335,26 @@ From: the home page photos come only from data/scenes.json (the story) and canno
 - `home_settings` (draft json, published json, published_at); preview at `/?preview=1` for signed-in staff only.
 - `reviews` (name, rating 1–5, text, source customer/owner, approved, sort); a rate limit on the public form.
 - Filament page "Homepage" with the same tabs as the prototype.
+
+
+**Update 2026-12-22 (Step 4i).** Customers type the booking date (DD/MM/YYYY, no calendar); it is validated (format, real date, not past, inside the booking window, open and unblocked day) and stored as typed (`date_text`) next to the parsed date. New status `suggested`: the shop proposes another slot, which is held (it counts as active) until the customer accepts (→ confirmed) or the shop rejects; the first request is kept (`requested_date`, `requested_time`). Step 5: add these columns to `bookings`, and the same validation in a Form Request.
+
+
+### 8.10 Homepage entrance and «أصناف» (added 2026-12-22, Step 4j, Baianati's request)
+Order of the homepage: entrance (cross-fading bouquet photos; text and buttons from the first scenes.json scene) → «أصناف» (all categories, the categories page's tiles) → the story from its second scene → the owner's sections. The first downward scroll on the entrance glides to «أصناف»; then normal scrolling. Entrance photos: the owner's main image and published homepage images, otherwise the shop's own category photos (`img/entrance/`, from `assets/categories/`), each linking to its category. The second slider is hidden by default. Step 5: the same order in the Blade home page; the entrance reads the `home_media` table.
+
+
+### 8.11 Homepage = entrance → «أصناف» → «طرق الطلب» (added 2026-12-22, Step 4l, Baianati's request)
+The homepage has exactly three sections. This replaces the homepage parts of 8.9 and 8.10: no scroll story, featured / best sellers / occasions / gallery / reviews / why sections on the homepage, and no section settings or reviews in the owner's dashboard. «طرق الطلب»: the "channels" scene text from scenes.json, delivery / pickup choices, WhatsApp, phones, Instagram, Facebook, address, advance booking note. Step 5: build only these three in the Blade homepage; the owner manages the entrance images (home_media). The reviews and home-settings tables of 8.9 are not needed.
+
+
+### 8.12 Shopping navigation and homepage collections (added 2026-12-22, Step 4q, Baianati's request)
+Replaces 8.11's three-section homepage. Header: logo, search, cart, and a row with the 10 categories, each with a dropdown (subcategories from the products' «القسم الفرعي», photo, products, «عرض الكل»); below 1024 px a ☰ drawer from the right with expandable categories. Homepage: entrance → «أصناف» → «مختارات فلوريستا» (owner-picked in Homepage Management; default: first product of each category) → «مجموعاتنا» (a row per category) → «طرق الطلب». Booking stays only on categories 142 and 146. Step 5: build the header and drawer as a Blade component shared by every storefront page; store the featured list in the home settings table.
+
+
+### 8.13 Occasions, best sellers, reviews (added 2026-12-22, Step 4r, Baianati's request)
+Homepage: entrance → «ما هي المناسبة؟» (wedding 140, graduation 138, new baby 145, opening 146, love 144) → «أصناف» → «الأكثر مبيعاً» → «مختارات فلوريستا» → «شو بيحكوا زبائننا؟» → «مجموعاتنا» → «طرق الطلب». Header has no «اطلب الآن» / «طرق الطلب» links; ordering is unchanged elsewhere. Step 5: best sellers = sum of order_items quantity in completed orders (show from 3 orders, top 10); reviews table with approved flag (customer form + owner entry; platform parity: order reviews).
+
+
+### 8.14 Final homepage adjustments (added 2026-12-22, Step 4s, Baianati's request)
+Homepage: entrance (no buttons) → «ما هي المناسبة؟» (… «حب» 144) → «أصناف» → «الأكثر مبيعاً» → «مختارات فلوريستا» → «شو بيحكوا زبائننا؟» (3 approved reviews at most) → «طرق الطلب». «مجموعاتنا» is not on the homepage.

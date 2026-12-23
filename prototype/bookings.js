@@ -7,13 +7,14 @@
    Settings: { cats, slotMinutes, capacity, horizonDays, noticeHours, days: { 0..6: { open, from, to } } }
    Block:    { id, date: "YYYY-MM-DD", time: "HH:MM" | null (whole day), reason }
    Booking:  { id, ref, productId, product_ar, product_en, cat, price, date, time, name, phone, notes,
-               status: pending | confirmed | rejected | cancelled | completed, history: [{ at, status, note }], created, updated }
+               status: pending | suggested (shop proposed another time, waiting for the customer) | confirmed | rejected | cancelled | completed,
+               date_text: the date exactly as the customer typed it, requested: { date, time } the customer's first choice, history: [{ at, status, note }], created, updated }
    A slot is taken when it holds `capacity` bookings that are pending or confirmed. Creating and rescheduling count the
    slot again inside the same IndexedDB write transaction, so two tabs (or two customers) cannot both take it. */
 (() => {
   "use strict";
   const DB = "florista_bookings";
-  const ACTIVE = ["pending", "confirmed"];
+  const ACTIVE = ["pending", "suggested", "confirmed"];
   const DEFAULTS = {
     cats: [142, 146], slotMinutes: 60, capacity: 1, horizonDays: 60, noticeHours: 3,
     days: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, { open: true, from: "10:00", to: "22:00" }]))
@@ -152,9 +153,22 @@
     });
     changed();
   }
+  // The shop proposes another date/time: the booking moves to that slot (held for the customer) and waits for their answer
+  async function suggest(id, date, time) {
+    const [st, blk] = await Promise.all([settings(), blocks()]);
+    await tx("bookings", "readwrite", async s => {
+      const r = await req(s.bookings.get(id)); if (!r) throw new Error("missing");
+      await claim(s, st, blk, date, time, id);
+      const note = `${r.date} ${r.time} → ${date} ${time}`;
+      Object.assign(r, { requested: r.requested || { date: r.date, time: r.time }, date, time, status: "suggested", updated: Date.now() });
+      r.history = [...(r.history || []), { at: r.updated, status: "suggested", note }];
+      s.bookings.put(r);
+    });
+    changed();
+  }
   async function remove(id) { await tx("bookings", "readwrite", s => { s.bookings.delete(id); }); changed(); }
   window.FLBookings = {
-    DEFAULTS, ACTIVE, isBookable, settings, saveSettings, blocks, addBlock, removeBlock,
+    DEFAULTS, ACTIVE, isBookable, settings, saveSettings, blocks, addBlock, removeBlock, suggest,
     all, get, availability, calendar, create, setStatus, reschedule, remove,
     ymd, parseYmd, onChange: f => hooks.push(f)
   };

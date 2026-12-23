@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="has-cats">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body class="home">
-<a class="skip" href="menu.html" data-i18n="skip">تخطَّ القصة إلى الأصناف</a>
+<a class="skip" href="#cats" data-i18n="skip">انتقل إلى الأصناف</a>
 
 <!-- Prototype notice: nothing is ever sent from this page -->
 <div class="proto-flag" data-i18n="proto">نموذج تجريبي — لا يتم إرسال أي طلب</div>
@@ -44,94 +44,53 @@
 <div class="table-bar" id="tableBar" hidden></div>
 
 <main id="top">
-  <!-- ===== Scroll story ===== -->
-  <section class="story" id="story" aria-label="Florista story">
-    <!-- Scenes are rendered by app.js from data/scenes.json. Never hard-code them here. -->
-    <div class="stage" id="stage"></div>
-  </section>
-
-  <div class="petals" aria-hidden="true"></div>
-
-  <!-- ===== Homepage sections (Step 4h). Their order, visibility and titles come from the owner's
-       "Homepage Management" (home-config.js, home-sections.js); the scroll story above always comes first. ===== -->
-  <div class="home-secs" id="homeSections">
-
-  <!-- Main image slider: the owner's slides from "Homepage Management" (home-banners.js); shop photos until there are any -->
-  <section class="banners hs" id="banners" data-key="slider" hidden aria-roledescription="carousel" tabindex="-1">
-    <div class="bn-wrap">
-      <ol class="bn-track" id="bnTrack"></ol>
-      <button class="bn-arrow prev" id="bnPrev" type="button" hidden>‹</button>
-      <button class="bn-arrow next" id="bnNext" type="button" hidden>›</button>
-      <div class="bn-dots" id="bnDots" hidden></div>
-    </div>
-  </section>
-
-  <!-- Featured bouquets: products the owner picked; same card as the categories pages -->
-  <section class="hs hs-products" id="featured" data-key="featured" hidden>
-    <span class="petal-field" aria-hidden="true"></span>
-    <div class="wrap">
-      <div class="hs-head" data-reveal><p class="mp-eyebrow" data-t="eyebrow"></p><h2 class="d-m" data-t="title"></h2><p class="hs-sub" data-t="sub"></p></div>
-      <div class="hs-grid" data-list></div>
-    </div>
-  </section>
-
-  <!-- Shop by occasion: occasion tiles lead to existing categories; the category circles stay below -->
-  <section class="teaser hs" id="menu" data-key="occasions">
-    <div class="wrap">
-      <div class="hs-head" data-reveal><h2 class="d-m" data-t="title" data-i18n="menu_h">تسوّق حسب المناسبة</h2>
-      <p class="muted hs-sub" data-t="sub" data-i18n="menu_teaser"></p></div>
-      <div class="oc-grid" id="occasions"></div>
-      <div class="tz-cats" id="teaserCats" data-reveal></div>
-      <a class="btn primary" href="menu.html" data-i18n="full_menu">تصفّح كل الأصناف</a>
-    </div>
-  </section>
-
-  <!-- Best sellers: products the owner picked (the platform has no sales data yet) -->
-  <section class="hs hs-products alt" id="bestsellers" data-key="bestsellers" hidden>
-    <div class="wrap">
-      <div class="hs-head" data-reveal><p class="mp-eyebrow" data-t="eyebrow"></p><h2 class="d-m" data-t="title"></h2><p class="hs-sub" data-t="sub"></p></div>
-      <div class="hs-row" data-list></div>
-    </div>
-  </section>
-
-  <!-- ===== Bouquet gallery: the shop owner's picks from the "Bouquet gallery" dashboard (showcase-home.js) ===== -->
-  <section class="showcase hs" id="showcase" data-key="showcase" hidden aria-labelledby="scTitle">
-    <div class="wrap">
-      <div class="sc-head" data-reveal>
-        <p class="mp-eyebrow" id="scEyebrow"></p>
-        <h2 class="d-m" id="scTitle"></h2>
-        <p class="sc-sub" id="scSub"></p>
+  <!-- ===== Entrance (Step 4j): bouquet photos + the welcome text of the first story scene (app.js fills #enText from
+       data/scenes.json); the first downward scroll glides to «أصناف» below (home-entrance.js) ===== -->
+  <section class="entrance" id="entrance" aria-roledescription="carousel">
+    <div class="en-bg" id="enBg" aria-hidden="true"></div>
+    <div class="petal-field" aria-hidden="true"></div>
+    <div class="en-inner wrap">
+      <div class="en-text panel-hero" id="enText"></div>
+      <div class="en-frame">
+        <div class="en-slides" id="enSlides"></div>
+        <div class="en-dots" id="enDots" hidden></div>
       </div>
-      <ol class="sc-grid" id="scGrid"></ol>
+      <!-- Step 4ad: the hero image is bouquet 23's original photo (product 2729), untouched, in the centre of a 16:9 frame; the extra
+           width on each side is a soft blurred extension of the same photo, fading into the blush page. No arch, frame or box. -->
+      <div class="en-hero"><img src="img/entrance/hero-23-photo-wide.webp" alt="باقة ورد أحمر رقم 23 من أزهار فلوريستا" width="1600" height="900" decoding="async" fetchpriority="high"></div>
     </div>
+    <button class="en-cue" id="enCue" type="button"></button>
   </section>
 
-  <!-- Moving photo strip: the gallery's photos (shop photos until the owner adds some) -->
-  <section class="hs gal-strip" id="galleryStrip" data-key="gallery" hidden aria-labelledby="galTitle">
-    <div class="hs-head wrap" data-reveal><h2 class="d-m" id="galTitle" data-t="title"></h2></div>
-    <div class="gs-viewport"><div class="gs-track" data-list></div></div>
-  </section>
+  <!-- ===== «أصناف»: the real categories, right after the entrance ===== -->
+  <!-- ===== Step 4r: «ما هي المناسبة؟» (occasions the shop's categories cover; home-discover.js) ===== -->
+  <section class="hs pc-sec oc-sec" id="occasions" aria-labelledby="ocTitle"></section>
 
-  <!-- Customer reviews: only reviews the owner approved; guests can send one for approval -->
-  <section class="hs reviews" id="reviews" data-key="reviews" hidden>
-    <span class="petal-field" aria-hidden="true"></span>
+  <section class="hs cats-sec" id="cats" aria-labelledby="catsTitle">
     <div class="wrap">
-      <div class="hs-head" data-reveal><h2 class="d-m" data-t="title"></h2><p class="hs-sub" data-t="sub"></p></div>
-      <div class="rv-list" data-list></div>
-      <button class="btn outline sm rv-add" type="button" id="rvAdd"></button>
+      <div class="hs-head"><p class="mp-eyebrow" data-c="eyebrow"></p><h2 class="d-m" id="catsTitle" data-c="title"></h2><p class="muted hs-sub" data-c="sub"></p></div>
+      <div class="lv-grid" id="catsGrid"></div>
+      <p class="cats-all"><a class="btn primary" href="menu.html" data-c="all"></a></p>
     </div>
   </section>
 
-  <!-- Why choose us -->
-  <section class="hs why" id="why" data-key="why" hidden>
-    <div class="wrap">
-      <div class="hs-head" data-reveal><h2 class="d-m" data-t="title"></h2></div>
-      <ul class="why-list" data-list></ul>
+  <!-- ===== Step 4r / 4q: best sellers (real orders only; hidden until there are some), the owner's picks, customer
+       reviews (approved only, 3 at most); home-discover.js and home-collections.js («مجموعاتنا» removed in Step 4s) ===== -->
+  <section class="hs pc-sec" id="bestsellers" aria-labelledby="bsTitle" hidden></section>
+  <section class="hs pc-sec" id="featured" aria-labelledby="ftTitle"></section>
+  <section class="hs pc-sec rv-sec" id="reviews" aria-labelledby="rvTitle"></section>
+
+  <!-- ===== Product sections (Step 4q): the owner's picks, then one row of products per category; home-collections.js ===== -->
+
+  <!-- ===== «طرق الطلب» (Step 4l): the "channels" scene of data/scenes.json (title, text) with the delivery and
+       pickup choices, then the shop's contact methods; drawn by app.js ===== -->
+  <section class="hs order-ways" id="order-ways" aria-labelledby="owTitle">
+    <div class="wrap ow-wrap">
+      <p class="mp-eyebrow" data-i18n="nav_order_ways">طرق الطلب</p>
+      <div class="ow-main" id="owMain"></div>
+      <div class="ow-contact" id="owContact"></div>
     </div>
   </section>
-
-  </div>
-  <div class="preview-bar" id="previewBar" hidden></div>
 </main>
 
 <footer class="foot">
@@ -163,6 +122,6 @@
 <script src="data.js?v=10"></script>
 <!-- The owner's product changes (catalog.js) are applied to data.js before the page scripts run -->
 <script src="catalog.js?v=10"></script>
-<script>FLCatalog.boot(["shop.js?v=10", "home-media.js?v=10", "home-config.js?v=10", "app.js?v=10", "home-banners.js?v=10", "showcase.js?v=10", "showcase-home.js?v=10", "home-sections.js?v=10"]);</script>
+<script>FLCatalog.boot(["shop.js?v=10", "nav.js?v=10", "home-media.js?v=10", "home-config.js?v=10", "app.js?v=10", "home-entrance.js?v=10", "home-collections.js?v=10", "home-discover.js?v=10"]);</script>
 </body>
 </html>

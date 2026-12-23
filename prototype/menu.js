@@ -66,7 +66,7 @@
     if (showCats) {
       $("#catGrid").innerHTML = `<h2 class="lv-h">${t("cats_h")}</h2><div class="lv-grid">` + cats.map(k => {
         const its = itemsOf(k), n = its.filter(p => p.available).length;
-        return `<a class="lv-tile" href="#cat-${k.id}"><span class="lv-img"><img src="${k.img || tileImg(its)}" alt="" loading="lazy" decoding="async" width="260" height="260"></span><b>${esc(nm(k))}</b><small>${countText(n)}</small></a>`;
+        return `<a class="occ" href="#cat-${k.id}"><img src="${k.tile || k.img || tileImg(its)}" alt="" loading="lazy" decoding="async" width="330" height="440"><span>${esc(nm(k))}</span></a>`;
       }).join("") + `</div>`;
     }
     if (c) {
@@ -76,7 +76,7 @@
     }
     if (showSubs) {
       $("#subGrid").innerHTML = `<h2 class="lv-h">${esc(nm(c))}<small>${t("subs_h")}</small></h2><div class="lv-grid">` + subs.map(x =>
-        `<a class="lv-tile" href="#cat-${c.id}/sub-${x.key}"><span class="lv-img"><img src="${tileImg(x.items)}" alt="" loading="lazy" decoding="async" width="260" height="260"></span><b>${esc(x.name)}</b><small>${countText(x.items.filter(p => p.available).length)}</small></a>`).join("") + `</div>`;
+        `<a class="occ" href="#cat-${c.id}/sub-${x.key}"><img src="${tileImg(x.items)}" alt="" loading="lazy" decoding="async" width="330" height="440"><span>${esc(x.name)}</span></a>`).join("") + `</div>`;
     }
     applySearch();
   }
@@ -256,6 +256,9 @@
 
   // Deep links from the home page: menu.html#cat-140 opens at that section; menu.html?item=3101 opens the item sheet
   if (route.cat) requestAnimationFrame(onRoute);
+  // Step 4q: the header search (every page) opens menu.html?q=TEXT with the results
+  const q0 = (qs.get("q") || "").trim();
+  if (q0) { $("#search").value = q0; query = q0.toLowerCase(); renderLevels(); requestAnimationFrame(() => scrollToKey("all")); }
   const item = +qs.get("item");
   if (item && P[item]) FL.openItem(item);
 })();
