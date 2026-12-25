@@ -1,0 +1,33 @@
+{
+  "name": "florista",
+  "version": "1.0.0",
+  "description": "Florista bilingual offline storefront prototype",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "tsc && vite build",
+    "lint": "eslint src",
+    "dev": "vite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.96.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5"
+  }
+}

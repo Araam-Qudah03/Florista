@@ -1267,3 +1267,69 @@ html[dir="ltr"] .en-hero .en-hero-ltr{display:block;object-position:right center
 }
 /* Step 4ad: bouquet 23's photo, widened to 16:9, stays 16:9 on phones too (Step 4ac had 4:3). */
 @media(max-width:899px){ .en-hero img{aspect-ratio:16/9} }
+
+/* ===== Home-page story («new UI», layout stage in data/scenes.json; resources/js/story.js) ===== */
+.fl-story{position:relative;background:#0f150d;color:#fff1df;direction:ltr;isolation:isolate}
+.fl-scene,.fl-static{height:100svh;position:relative;overflow:hidden;background:transparent;direction:ltr}
+.fl-static{display:none}
+.fl-garden-frame{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fl-garden-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(#0004,#0002 50%,#0003)}
+.fl-garden{position:absolute;width:112%;height:114%;max-width:none;left:-6%;top:-7%;object-fit:cover;pointer-events:none}
+.fl-word,.fl-title{position:absolute;left:0;width:100%;margin:0;font-family:"Playfair Display",serif;font-weight:400;letter-spacing:-.059em;padding-right:.066em}
+.fl-word{top:max(70px,8svh);font-size:20.8vw;line-height:1;transform:scaleY(1.13);color:#fff1df;text-shadow:0 4px 26px #000b;font-weight:500}
+.fl-hero{position:absolute;width:min(68vw,110svh);max-width:none;left:50%;transform:translateX(-50%);top:30svh;transform-origin:51% 54%;height:auto;pointer-events:none}
+.fl-macro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.fl-title{color:#fff1df;text-shadow:0 3px 20px #000b;font-size:15vw;line-height:1;opacity:0;top:12%;transform:translateY(30%);text-align:center}
+.fl-title span{display:block;font:clamp(26px,3vw,56px)/1.1 Amiri,serif;letter-spacing:normal;margin-top:8px}
+.fl-bound{transform:translateX(-30%)}
+.fl-flowers{--length:min(46svh,64vw);--base:18.5svh;position:absolute;inset:0;opacity:0;transform:scale(.45);perspective:1200px;pointer-events:none}
+.fl-stem{position:absolute;z-index:1;bottom:13%;height:min(49svh,30vw);width:14%;left:43%;transform-origin:45% 91%;object-fit:contain;pointer-events:none}
+.fl-paper{position:absolute;left:50%;bottom:var(--base);width:calc(1.24*var(--length));height:var(--length);margin-left:calc(-.62*var(--length));overflow:visible;transform-origin:50% 78%;opacity:0;filter:drop-shadow(0 3px 4px #35160142)}
+.fl-paper-back{transform:translateY(26%) scale(.52)}
+.fl-left-fold{z-index:2;transform:rotate(-26deg) rotateY(-83deg)}
+.fl-right-fold{z-index:3;transform:rotate(26deg) rotateY(83deg)}
+.fl-bow{z-index:4;transform:scale(.15)}
+.fl-petal{position:absolute;width:clamp(24px,4vw,80px);aspect-ratio:1.55;background:radial-gradient(ellipse at 60% 0,#ffc39e,#e47756 60%,#ffb58b 66%,#c85f49 95%);border-radius:96% 3% 83% 18%/90% 20% 76% 12%;box-shadow:inset 2px -3px 5px #ffdfbe88;pointer-events:none}
+.fl-petal-soft{filter:blur(2px)}
+.fl-cta{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);font-size:clamp(21px,2vw,34px);padding:12px 3.5vw;white-space:nowrap;box-shadow:0 6px 30px #28000540;z-index:5}
+.fl-pill{background:#ffb89c;color:#182014;border-radius:60px;font:italic 20px/1.35 "Playfair Display",serif;text-decoration:none;transition:background .25s}
+.fl-pill:hover{background:#fff1df;color:#182014}
+:lang(ar) .fl-pill{font-style:normal;font-family:Amiri,serif}
+.fl-butterfly{position:fixed;left:0;top:0;width:clamp(55px,6vw,108px);aspect-ratio:108/84;z-index:6;pointer-events:none;filter:drop-shadow(1px 5px 4px #21040c60);will-change:transform}
+.fl-butterfly .fl-wing,.fl-butterfly .fl-thorax,.fl-butterfly .fl-mirror{position:absolute;top:0;left:0;width:100%;height:100%}
+.fl-butterfly .fl-mirror{transform:scaleX(-1)}
+.fl-butterfly .fl-wing{left:50%;width:50%;transform-origin:0 50%;animation:fl-wingbeat .235s ease-in-out infinite alternate}
+.fl-butterfly .fl-mirror .fl-wing{left:0;width:100%;height:100%}
+@keyframes fl-wingbeat{from{transform:perspective(140px) rotateY(-8deg)}to{transform:perspective(140px) rotateY(-69deg);filter:brightness(.83)}}
+@media (min-aspect-ratio:17/10){.fl-title{font-size:13vw;top:9%}}
+@media (min-aspect-ratio:1/1){.fl-title span{line-height:1.1}}
+@media (max-aspect-ratio:1/1){
+  .fl-hero{width:112vw;top:auto;bottom:-3vw}
+  .fl-word{top:calc(100svh - 94vw)}
+  .fl-stem{height:38svh;width:18%;left:41%}
+  .fl-title{top:24%}
+}
+@media (max-aspect-ratio:7/10){
+  .fl-hero{width:136vw;height:61svh;top:auto;bottom:0}
+  .fl-word{top:19svh;transform:scaleY(1.48)}
+  .fl-stem{height:34svh;width:22%;left:39%;bottom:22%}
+  .fl-garden{object-position:36% center}
+  .fl-flowers{--base:24svh}
+}
+@media (max-width:760px){
+  .fl-cta{padding:12px 32px}
+  .fl-title span{margin-top:16px}
+  .fl-petal-far{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .fl-scene{display:none}
+  .fl-static{display:block;height:100svh;background:transparent}
+  .fl-static .fl-title{position:absolute;top:12svh;opacity:1;transform:none}
+  .fl-static .fl-flowers{opacity:1;transform:none;inset:auto 0 0 0;height:100svh}
+  .fl-static .fl-paper{opacity:1;transform:none;display:block}
+  .fl-static .fl-stem{width:calc(.46*var(--length));height:var(--length);left:50%;bottom:var(--base);transform:translateX(-50%) rotate(calc(var(--i)*12deg)) scale(.94)}
+  .fl-static .fl-stem:nth-child(even){transform:translateX(-50%) rotate(calc(var(--i)*12deg)) scale(.8)}
+  .fl-static .fl-left-fold,.fl-static .fl-right-fold,.fl-static .fl-bow{transform:none}
+  .fl-butterfly{position:absolute;top:34svh;left:78%;transform:rotate(-26deg)}
+  .fl-butterfly .fl-wing{animation:none}
+}

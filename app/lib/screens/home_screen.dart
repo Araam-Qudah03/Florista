@@ -9,7 +9,8 @@ import '../widgets/order_card.dart';
 import 'order_screen.dart';
 import 'today_tab.dart';
 
-/// The live screen: new and in-progress orders, waiter calls and today's orders, with the receiving switch on top.
+/// The live screen: new and in-progress orders and today's orders, with the receiving switch on top.
+/// The shop does not use the waiter tab, so the app has none (Florista decision).
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -119,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else if (!state.push.permitted)
             _Banner(tr(context, 'notif_denied'), Brand.roseInk),
           Expanded(
-            child: IndexedStack(index: _tab, children: const [_LiveTab(), _CallsTab(), TodayTab()]),
+            child: IndexedStack(index: _tab, children: const [_LiveTab(), TodayTab()]),
           ),
         ],
       ),
@@ -134,10 +135,6 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Icon(Icons.receipt_long),
             ),
             label: tr(context, 'tab_live'),
-          ),
-          NavigationDestination(
-            icon: Badge(isLabelVisible: state.callCount > 0, label: Text('${state.callCount}'), child: const Icon(Icons.room_service)),
-            label: tr(context, 'tab_calls'),
           ),
           NavigationDestination(icon: const Icon(Icons.today), label: tr(context, 'tab_today')),
         ],
@@ -207,66 +204,4 @@ class _Heading extends StatelessWidget {
       style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w900),
     ),
   );
-}
-
-class _CallsTab extends StatelessWidget {
-  const _CallsTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final calls = state.live?.calls ?? [];
-
-    return RefreshIndicator(
-      onRefresh: state.refreshLive,
-      child: ListView(
-        padding: const EdgeInsets.all(14),
-        children: [
-          if (calls.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 120),
-              child: Center(
-                child: Text(tr(context, 'no_calls'), style: const TextStyle(color: Brand.stone, fontSize: 17)),
-              ),
-            ),
-          for (final call in calls)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: Brand.amber, width: 2),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.room_service, color: Brand.amber, size: 34),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(call.label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                            if (call.note != null) Text(call.note!, style: const TextStyle(color: Brand.ink)),
-                            Text(waited(call.createdAt, state.locale), style: const TextStyle(color: Brand.stone)),
-                          ],
-                        ),
-                      ),
-                      FilledButton(
-                        onPressed: () async {
-                          final error = await state.handleCall(call);
-                          if (error != null && context.mounted) toast(context, error);
-                        },
-                        child: Text(tr(context, 'done')),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

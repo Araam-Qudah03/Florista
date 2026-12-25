@@ -9,10 +9,12 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { $, $$, reduced, openSheet, onCart } from "./shop.js";
+import "./story.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ent = $("#entrance");
+// The story («.fl-story») has its own pinned motion in story.js; the glide below is for the older entrance only
+const ent = $("#entrance:not(.fl-story)");
 const hdrH = () => ($("#hdr") || {}).offsetHeight || 0;
 
 /* ---------- the glide: entrance → the next section ---------- */

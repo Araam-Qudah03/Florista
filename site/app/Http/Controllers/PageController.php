@@ -25,6 +25,7 @@ class PageController extends Controller
         $sections = $catalog->sections();
 
         return view('pages.home', [
+            'stage' => $scenes->firstWhere('layout', 'stage'),
             'welcome' => $scenes->firstWhere('layout', 'hero'),
             'ways' => $scenes->firstWhere('layout', 'channels'),
             'sections' => $sections,

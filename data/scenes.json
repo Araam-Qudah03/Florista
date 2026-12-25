@@ -1,14 +1,15 @@
 {
   "_meta": {
     "about": "Home-page scroll story for أزهار فلوريستا (Florista Flowers). The page renders the story from this file only; scenes are never hard-coded. Prepared by Baianati. Format: the same as baianati-reference/jolion/data/scenes.json, plus the layout 'occasions'.",
-    "status": "Stand-in scenes from docs/STORYBOARD.md (Step 4): poster images from assets/, no video yet. Replace with the mapping of the external UI package from incoming-ui/ (see CLAUDE.md, External home-page UI).",
+    "status": "Home-page story mapped from the external UI package (incoming-ui/Florista, 'new UI'): the first scene (layout 'stage') is the pinned bouquet story; its images are in assets/story/. The package has no video files, so the story is GSAP over layered images. The remaining scenes are the earlier stand-in scenes from docs/STORYBOARD.md (Step 4).",
     "paths": "Media paths are relative to the page that renders the story (prototype/index.html). The Laravel build maps them to its public media folder.",
     "units": "1 beat = beat_vh % of the viewport height of scroll. A scene's scroll length is its 'beats'. Panel in/out are beats from the scene's start.",
     "fields": {
       "id": "Unique scene id; buttons and the header link to it.",
       "beats": "Scroll length of the scene.",
       "theme": "dark | studio (dark = photo on the dusk stage with white text; studio = light cream backdrop, ink text).",
-      "layout": "hero | caption | build | item | feature | channels | occasions.",
+      "layout": "stage | hero | caption | build | item | feature | channels | occasions.",
+      "stage": "Layout stage only: the pinned bouquet story. garden, hero (hero_small for phones), macro, stems (drawn in the order of stem_order, indexes into stems) are image paths relative to the site's public folder. Its timing and motion are in site/resources/js/story.js; its texts (title, composed, bound) and its button come from this file. The story is about 4 screens tall on desktop and 2.55 on phones.",
       "media.poster": "Still image shown until the video loads, and in still mode. null = no image (cream wash).",
       "media.video": "Desktop video file, or null. H.264 MP4, max 1280 px wide, no audio.",
       "media.video_mobile": "Phone video file (720 px), or null to reuse media.video.",
@@ -27,6 +28,30 @@
   "scroll_lerp": 0.38,
   "fps": 24,
   "scenes": [
+    {
+      "id": "stage",
+      "beats": 0,
+      "theme": "dark",
+      "layout": "stage",
+      "media": { "poster": null, "video": null, "video_mobile": null, "start": 0, "end": null, "fit": "cover", "still_motion": "push" },
+      "stage": {
+        "garden": "img/story/garden.webp",
+        "hero": "img/story/hero1536.webp",
+        "hero_small": "img/story/hero820.webp",
+        "hero_alt": { "ar": "باقة فلوريستا", "en": "Florista bouquet" },
+        "macro": "img/story/macro.webp",
+        "stems": ["img/story/stem0.webp", "img/story/stem1.webp", "img/story/stem2.webp"],
+        "stem_order": [0, 2, 1, 0, 2, 0, 1]
+      },
+      "text": {
+        "title": { "ar": "FLORISTA", "en": "FLORISTA" },
+        "composed": { "ar": "نختار الورد", "en": "CHOOSE" },
+        "bound": { "ar": "نربط الباقة", "en": "TIE" }
+      },
+      "buttons": [
+        { "label": { "ar": "تسوّق الورد", "en": "Shop flowers" }, "style": "primary", "action": "menu" }
+      ]
+    },
     {
       "id": "welcome",
       "beats": 7,

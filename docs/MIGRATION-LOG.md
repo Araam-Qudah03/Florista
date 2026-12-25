@@ -3338,3 +3338,100 @@ Read first: CLAUDE.md, this log (Steps 1–5) and the Step 4a entry of baianati-
 - Paste the package id into Firebase rather than typing it, and check `google-services.json` by package name before using it.
 - Use LRM, not isolates, for "#number" inside Flutter text; isolates are fine for Android notifications.
 - Write Gradle files without a BOM.
+
+## Step 9 — The dashboard app on a real Android phone
+
+### Prompt
+> Step 9: test the app on a real Android phone on the same Wi-Fi as this computer. Read CLAUDE.md and docs/MIGRATION-LOG.md first.
+>
+> 1. Serve the local site on this computer's local network address, and if Windows Firewall blocks it, allow it after asking me.
+> 2. Build a debug APK whose API address is that address. Keep the emulator build as it is.
+> 3. Tell me in simple Arabic how to get the APK onto my phone and install it (including allowing installs from this source).
+> 4. When I say it is installed, place a test order on the local site and ask me in Arabic to check each of these, one at a time: the push arrives with sound with the screen locked, with the app closed from the recent apps, and with battery saving on.
+> 5. Add the Step 9 entry to docs/MIGRATION-LOG.md with the phone model and the results.
+
+### Produced
+- **`serve-windows.ps1 -Lan`** (launch entry `site-lan`) with **`site/scripts/Caddyfile.lan`**:
+  - Keeps the normal site on 127.0.0.1:8000.
+  - Also listens on this PC's Wi-Fi address (192.168.1.193:8000), where it serves only two things: `/api/*` and `/florista-dashboard.apk` (the phone build). Everything else answers 404.
+  - The storefront, `/ops`, `/admin` and the local dev sign-in are not reachable from the network. php-cgi stays on 127.0.0.1:9123, behind Caddy.
+- **Phone APK:** debug build, arm64 only (165 MB), with `--dart-define=API_BASE=http://192.168.1.193:8000`. The address was checked inside the APK.
+- **Emulator APK:** kept as `florista-dashboard-emulator-debug.apk` (API `http://10.0.2.2:8000`).
+- Both are in `%USERPROFILE%\baianati-data\florista-app-build\apk\`, outside OneDrive and git.
+- **Windows Firewall:** inbound rule "Florista local site (Wi-Fi test)", added with Baianati's approval: TCP 8000, Private profile, local subnet only.
+
+### Phone and results
+- **Phone:** ZTE Blade A56, on the home Wi-Fi `Baianati_5G` (Private), with the same local team account as Step 8.
+
+| Check | Order | Result |
+|---|---|---|
+| Screen locked, app open in the background | #1004 | The notification arrived, **without sound** |
+| Same, after raising the phone's alarm volume and checking the app's notification category | #1005 | **Pass**: arrived with sound |
+| App closed from the recent apps, screen locked | #1006 | **Pass**: arrived with sound |
+| Battery saver on, app closed, screen locked | #1007 | **Pass**: arrived with sound |
+
+- Orders #1004–#1007 exist only in the local database. Nothing was sent to florista.baianati.com.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| The phone could not open the PC's address at all, even with the Windows Firewall rule | Avast Firewall is this PC's registered firewall. Baianati marked `Baianati_5G` as a trusted (private) network in Avast, and the phone then reached `/api/v1/me` (401, as expected). Avast's app rules were not the cause: Caddy already had "Internet In" allowed on port 8000, and PHP is never reached from the network |
+| "Installed and signed in" came back before the app was actually on the phone (no sign-in reached the site) | Checked the site's sign-in and device tables instead of assuming. Served the APK from the PC over the Wi-Fi so no cable or file app was needed |
+| The first push was silent | The channel plays on the **alarm** stream (so it rings even on silent). The phone's alarm volume and the app's notification category needed checking; after that it rang |
+| The first phone build failed: "Flutter failed to write to a file … hooks_runner" | A leftover lock from the previous build; the same command worked on the second run |
+
+### For the next shop's migration
+- If the PC runs Avast, its firewall is the one that counts: mark the shop's Wi-Fi as trusted in Avast before the phone test (a Windows Firewall rule alone is not enough).
+- Serve the phone APK from the PC on the Wi-Fi (`/<short name>-dashboard.apk`). It is quicker than a cable for someone new to this.
+- Confirm "installed and signed in" from the site's side (a new Sanctum token and DeviceToken) before placing test orders.
+- At handover, on each team phone:
+  - Raise the **alarm** volume.
+  - Check that the app's notification category is set to alert (not silent).
+  - Then send one test order. The channel uses the alarm stream, so ring volume does not matter.
+- Firewall/trust changes made for this test stay in place on this PC: the Windows rule "Florista local site (Wi-Fi test)" and Avast's trusted network. Remove them when phone testing ends if they are not wanted.
+
+## New UI — the home-page scroll story from incoming-ui/ (site)
+
+- Date: 2026-12-25
+- Backup before starting: git ref `refs/backup/before-new-ui` (commit bbf9206, the full working tree including untracked files; the working tree itself was not changed). Restore a page with `git checkout refs/backup/before-new-ui -- <path>`.
+
+### Prompt (in full)
+> new UI
+>
+> الملف الجديد موجود بفولدر incoming-ui. ادمجه بالمشروع كتغيير شكل بس: لا تغيّر المنتجات ولا الأسعار ولا الطلبات ولا لوحة التحكم ولا التطبيق. قبل ما تبلّش، احفظ نسخة بـ git عشان نقدر نرجع، واحكيلي أي صفحات رح تتغير. لما تخلص، افتحلي الموقع على الكمبيوتر عشان أشوفه، ولا ترفع إشي على الموقع المباشر.
+
+### What was produced
+- **Pages that changed:** the home page `/home` only (`/` redirects to it). Its first section, the entrance, is now the pinned bouquet story. Everything below it (occasions, categories, featured, reviews, ways to order) is unchanged. The menu, item sheet, cart, checkout, orders, admin, the dashboard app and products/prices were not touched.
+- **Scenes:** `data/scenes.json` has a new first scene, `stage` (layout `stage`). Its image paths, texts and button come from the file. The package's texts were replaced: the English words are now CHOOSE and TIE (short shop labels), with the Arabic «نختار الورد» and «نربط الباقة». The button «تسوّق الورد / Shop flowers» opens the menu. The old `welcome` scene is kept for the older prototype.
+- **Motion:** `site/resources/js/story.js` is a GSAP port of the package's `StoryStage.tsx` timeline: same timings, scrub 0.55, pin for 4 screen heights on desktop and 2.55 on phones. Also the butterfly (from `Butterfly.tsx`). Reduced motion shows the static copy.
+- **Views:** `partials/story.blade.php` (scene markup), `partials/story-flowers.blade.php` (stems and paper folds, paths from `BouquetWrap.tsx`), `partials/story-butterfly.blade.php`. `pages/home.blade.php` includes the story when a `stage` scene exists, else the old entrance.
+- **CSS:** story rules appended to `site/resources/css/shop.css`, scoped under `.fl-*`.
+- **Images:** the seven story images (garden, hero 1536 and 820, macro, stems 0–2) are copied to `assets/story/` and `site/public/img/story/`. Nothing else from the package is used.
+- **Controller:** `PageController::home` passes `stage` to the view.
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Package's React build (its own store, checkout, login, product grid) | Only the story was ported; no store code | The shop's ordering, prices and checkout stay Baianati's real ones; the request was a look change only |
+| Video scrubbing (CLAUDE.md step 3: web videos) | Not applicable: the package has **no video files**. Its story is GSAP over layered webp images and SVG paper | Nothing to convert. The package's scene timing is kept in `story.js` |
+| Package's scene layout (texts from its own copy) | Texts in `scenes.json`, shop labels | "Replace any text that is not this shop's" |
+| Package's "bouquet moves to the arch of the shop section" (its own product grid) | Bouquet fades out, then the page continues to the site's categories | The package's shop section is not used; our categories follow the story |
+| Package's self-hosted Bodoni Moda (Fontsource) | Site's existing Playfair Display / Amiri stack | Keeps the site's font loading; Bodoni Moda was not added to every page |
+| Old entrance glide (wheel/swipe hijack) | Disabled for the story (`home.js` skips `.fl-story`) | The pinned story must own the wheel; the glide would fight it |
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Stems rendered twice (scene and static copy) | Expected: the static copy is only visible under reduced motion; the test counted 14 stems |
+| Package's `garden.webp` was also the page background | Only inside the story (not site-wide) so the rest of the site keeps its own background |
+
+### Tested
+- Desktop (the pane at its own size, about 1024×768): the story pins; the bouquet builds at scroll 1500 px; TIE shows at 2000 px; scrolling back to 300 px hides the bouquet again. Not tested at 1440 or 1920.
+- Phone 375×812: CHOOSE at 900 px, bouquet at 1500 px, back to 500 px; no sideways scroll (scrollWidth 375).
+- `php artisan test --filter=Home`: 3 passed. Pint: passed. `npm run build`: passed.
+- Not tested: Safari, real phones, slow networks (the hero is a 653 KB webp; `hero820` is used on phones via srcset).
+
+### For the next shop's migration
+- Ask whether the UI package has videos before planning the video step. This one has none; check the folder first.
+- Port the choreography from the package into code once, and keep texts, images and buttons in the data file. Keep the old entrance as a fallback until the new one is approved.
+- Check which package sections are real for this shop before porting them (here: the package's store and checkout were demo code, and were skipped).

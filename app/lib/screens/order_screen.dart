@@ -83,7 +83,8 @@ class _OrderScreenState extends State<OrderScreen> {
           const SizedBox(width: 8),
           Chip2(order.channelLabel, color: Brand.amber),
           const Spacer(),
-          Text('${clock(order.createdAt)} · ${waited(order.createdAt, state.locale)}', style: const TextStyle(color: Brand.stone)),
+          if (order.createdAt != null)
+            Text('${clock(order.createdAt)} · ${waited(order.createdAt, state.locale)}', style: const TextStyle(color: Brand.stone)),
         ],
       ),
       const SizedBox(height: 12),

@@ -38,7 +38,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get signedIn => user != null;
   int get pendingCount => live?.pending.length ?? 0;
-  int get callCount => live?.calls.length ?? 0;
 
   Future<void> boot() async {
     WidgetsBinding.instance.addObserver(this);
@@ -148,7 +147,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } finally {
       _refreshing = false;
     }
-    await alarm.update(shouldRing: pendingCount > 0 || callCount > 0);
+    await alarm.update(shouldRing: pendingCount > 0);
     notifyListeners();
   }
 
@@ -174,17 +173,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<String?> advance(Order order) => act(order, () => api.moveTo(order.reference, order.nextStatus!));
 
   Future<String?> cancel(Order order, String reason) => act(order, () => api.cancel(order.reference, reason));
-
-  Future<String?> handleCall(WaiterCall call) async {
-    try {
-      await api.handleCall(call.id);
-      return null;
-    } on ApiException catch (e) {
-      return e.message;
-    } finally {
-      await refreshLive();
-    }
-  }
 
   Future<String?> setReceiving(bool value) async {
     try {

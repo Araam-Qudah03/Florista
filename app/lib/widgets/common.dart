@@ -40,9 +40,11 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) => Chip2(order.statusLabel, color: statusColor(order.status));
 }
 
-String clock(DateTime time) => '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+String clock(DateTime? time) =>
+    time == null ? '' : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
-String waited(DateTime since, String locale) {
+String waited(DateTime? since, String locale) {
+  if (since == null) return '';
   final minutes = DateTime.now().difference(since).inMinutes;
   if (locale == 'en') return minutes < 1 ? 'now' : '$minutes min ago';
 

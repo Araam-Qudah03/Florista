@@ -75,4 +75,31 @@ void main() {
     expect(live.calls.single.label, 'طاولة 3');
     expect(live.pollSeconds, 5);
   });
+
+  test('every order list shows the newest order first; an order without a time goes last', () {
+    Map<String, dynamic> o(int number, String? at) => {
+      'id': number,
+      'number': number,
+      'reference': 'r$number',
+      'created_at': at,
+      'status': 'pending',
+      'channel': 'delivery',
+    };
+    final live = LiveData.fromJson({
+      'pending': [o(1001, '2026-12-23T10:00:00+03:00'), o(1003, '2026-12-23T12:00:00+03:00'), o(1002, null)],
+      'working': [
+        o(1004, '2026-12-23T09:00:00+03:00'),
+        o(1006, '2026-12-23T09:00:00+03:00'),
+        o(1005, '2026-12-23T11:00:00+03:00'),
+      ],
+    });
+    final today = TodayData.fromJson({
+      'data': [o(1001, '2026-12-23T10:00:00+03:00'), o(1007, '2026-12-23T16:30:00+03:00')],
+    });
+
+    expect(live.pending.map((x) => x.number), [1003, 1001, 1002]);
+    expect(live.working.map((x) => x.number), [1005, 1006, 1004]);
+    expect(today.orders.map((x) => x.number), [1007, 1001]);
+    expect(live.pending.last.createdAt, isNull);
+  });
 }

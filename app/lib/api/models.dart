@@ -3,6 +3,21 @@ library;
 
 double _num(dynamic value) => value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
 
+/// A time from the API, or null when it is missing or unreadable.
+DateTime? _time(dynamic value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+/// Every order list in the app shows the newest order first: by creation time, then by order number when two
+/// times are equal. An order without a time goes after the ones that have one. The only place the order is set.
+List<Order> newestFirst(Iterable<Order> orders) => orders.toList()..sort(_newerFirst);
+
+int _newerFirst(Order a, Order b) {
+  final at = a.createdAt, bt = b.createdAt;
+  if (at != null && bt != null && at != bt) return bt.compareTo(at);
+  if (at == null && bt != null) return 1;
+  if (at != null && bt == null) return -1;
+  return b.number.compareTo(a.number);
+}
+
 class TeamUser {
   TeamUser({required this.name, required this.email, required this.role, required this.roleLabel, required this.locale});
 
@@ -66,7 +81,7 @@ class Order {
     : id = json['id'],
       number = json['number'],
       reference = json['reference'],
-      createdAt = DateTime.parse(json['created_at']).toLocal(),
+      createdAt = _time(json['created_at']),
       ageMinutes = json['age_minutes'] ?? 0,
       status = json['status'],
       statusLabel = json['status_label'] ?? '',
@@ -100,7 +115,7 @@ class Order {
   final int id;
   final int number;
   final String reference;
-  final DateTime createdAt;
+  final DateTime? createdAt;
   final int ageMinutes;
   final String status;
   final String statusLabel;
@@ -140,19 +155,19 @@ class WaiterCall {
     : id = json['id'],
       label = json['sales_unit']?['label'] ?? json['sales_unit']?['name'] ?? '',
       note = json['note'],
-      createdAt = DateTime.parse(json['created_at']).toLocal();
+      createdAt = _time(json['created_at']);
 
   final int id;
   final String label;
   final String? note;
-  final DateTime createdAt;
+  final DateTime? createdAt;
 }
 
 class LiveData {
   LiveData.fromJson(Map<String, dynamic> json)
     : receiving = json['receiving'] == true,
-      pending = ((json['pending'] as List?) ?? []).map((o) => Order.fromJson(o)).toList(),
-      working = ((json['working'] as List?) ?? []).map((o) => Order.fromJson(o)).toList(),
+      pending = newestFirst(((json['pending'] as List?) ?? []).map((o) => Order.fromJson(o))),
+      working = newestFirst(((json['working'] as List?) ?? []).map((o) => Order.fromJson(o))),
       calls = ((json['waiter_calls'] as List?) ?? []).map((c) => WaiterCall.fromJson(c)).toList(),
       pollSeconds = json['poll_seconds'] ?? 5;
 
@@ -165,7 +180,7 @@ class LiveData {
 
 class TodayData {
   TodayData.fromJson(Map<String, dynamic> json)
-    : orders = ((json['data'] as List?) ?? []).map((o) => Order.fromJson(o)).toList(),
+    : orders = newestFirst(((json['data'] as List?) ?? []).map((o) => Order.fromJson(o))),
       count = json['summary']?['orders'] ?? 0,
       cancelled = json['summary']?['cancelled'] ?? 0,
       open = json['summary']?['open'] ?? 0,

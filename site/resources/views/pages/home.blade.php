@@ -26,6 +26,9 @@
 <main id="top">
   {{-- Entrance (Steps 4j–4ad): the welcome text of the first scene in data/scenes.json and bouquet 23's original photo
        (product 2729) in a 16:9 frame; the first downward scroll glides to the next section --}}
+  @if ($stage)
+    @include('partials.story')
+  @else
   <section class="entrance" id="entrance" aria-label="{{ __('shop.en_label') }}">
     <div class="petal-field" aria-hidden="true"></div>
     <div class="en-inner wrap">
@@ -41,6 +44,7 @@
     </div>
     <button class="en-cue" id="enCue" type="button">{{ __('shop.en_cue') }}</button>
   </section>
+  @endif
 
   {{-- «ما هي المناسبة؟»: occasions the shop's own categories cover (Step 4r) --}}
   @if ($occasions->isNotEmpty())
