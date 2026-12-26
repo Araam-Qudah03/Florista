@@ -91,4 +91,12 @@ class Product extends Model
     {
         return asset($this->image ?: 'images/site/emblem-pink.png');
     }
+
+    /** The full-size original for the item sheet (images/products-full), or the card image when there is none. */
+    public function fullImageUrl(): string
+    {
+        $fullPath = 'images/products-full/'.basename((string) $this->image);
+
+        return $this->image && file_exists(public_path($fullPath)) ? asset($fullPath) : $this->imageUrl();
+    }
 }

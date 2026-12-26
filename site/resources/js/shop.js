@@ -117,7 +117,7 @@ export function openItem(id) {
   }).join("");
   const d = openSheet("#itemSheet", `
     <button class="sheet-x" type="button" data-close aria-label="${t("close")}">✕</button>
-    <div class="is-img"><img src="${p.img}" alt="${esc(p.name)}"></div>
+    <div class="is-img"><img src="${p.full || p.img}" alt="${esc(p.name)}" decoding="async"></div>
     <div class="is-body">
       <h2 class="is-title" id="itemName">${esc(p.name)}</h2>
       ${p.desc ? `<p class="is-desc">${esc(p.desc)}</p>` : ""}

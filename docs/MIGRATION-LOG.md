@@ -3612,3 +3612,25 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 - Prompt (summary, Arabic): remove the large faded bouquet on the top-start side of /menu on phone and desktop; keep the garden visible where it was; keep the title and search box in place with no odd gap; hide it only, do not delete the file or change product images; tell where else it appears; then send screenshots.
 - Done: `body.look .mp-hero-img{display:none}` and a one-column `.mp-hero` in `look.css`. The file `public/images/site/menu-hero.webp` is kept. It is used only on /menu (checked with grep in resources, app and config).
 - Checked in the browser at desktop and 375 px: title and search in place, no empty column, no sideways scroll.
+
+## Product sheet: full photos, scrollbar, and the bouquet check
+
+- Date: 2026-12-26. Branch `site-ui-restyle`. Checkpoint commit `eaaa3ad` before this step.
+- Prompt (summary, Arabic): in the product sheet, show each product photo whole (no crop, the full bouquet, original ratio), with no dimming, blur, gradient, mask or transparency; use the best copy available, not the card thumbnail; make the photo bigger on phone and desktop while name, price and add button stay clear; make the sheet scrollbar dark and thin; on the menu page, hide the large bouquet if it is still shown; keep everything else unchanged; then a product audit and screenshots.
+- Done:
+  - `images/products-full/` now holds the 364 originals from `assets/products/` (about 43 MB; the card copies in `images/products/` stay as they were). `Product::fullImageUrl()` and a new `full` key in `Catalog` feed the sheet; `shop.js` uses `p.full || p.img`. The card images are unchanged.
+  - `look.css`: the sheet photo has no mask, radial glow or opacity; it uses `object-fit: contain` in a frame of 66 svh (phone) and 76 svh (desktop, from 821 px). The sheet and its body have a thin dark scrollbar with `color-scheme: dark`.
+  - The large bouquet on /menu was already hidden in the previous step (commit `42c3a43`); the check found nothing else to change.
+- Checks:
+  - Every category (10) opened its first product sheet; each sheet loaded the original file at full size (for example 784x1366, 900x1600, 800x976).
+  - Tests: 157 passed. Build: passed. Caches cleared.
+  - Visual check in the browser: the whole bouquet shows, colours are unchanged.
+- Product audit (sharpness and brightness as a rough proxy, measured on the originals in `assets/products/`; no visual review of each photo):
+  - Size: all originals are at least 695x1134. Only 2712 (695x1159) is below 700 px wide.
+  - Soft or low-detail photos (lowest sharpness, mostly in مسكة عروس, بوكس ورد and فازة ورد): 3010, 3021, 3023, 3024, 3018, 3022, 3026, 3027, 3028, 3029, 3002, 3005, 3038 range; full list in the scratch audit at `C:/Users/User/AppData/Local/Temp/claude/s/673997885622/scratchpad/audit.txt`.
+  - Duplicate: 2824 is named «سلة قش ورد (مكرر #2771)» and has the same photo size as 2771. Names were not changed.
+- Not checked: a visual review of every photo; real phone scrolling.
+
+### For the next shop's migration
+- Keep the full originals in a folder the site can serve from the start; the 480 px card copies are too small for a full-screen sheet.
+- A simple sharpness check on the originals finds soft photos quickly; then look at the flagged ones.

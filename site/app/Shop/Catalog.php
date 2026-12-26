@@ -68,6 +68,7 @@ class Catalog
                 'prep' => $product->prep_time_min,
                 'available' => $product->isOrderable(),
                 'img' => $product->imageUrl(),
+                'full' => $product->fullImageUrl(),
                 'options' => $product->optionGroups->map(fn (OptionGroup $group): array => [
                     'id' => $group->id,
                     'name' => $group->tr('name'),

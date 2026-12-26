@@ -154,3 +154,16 @@ body.look .trk-facts,body.look .trk-line{border-color:var(--line)}
 /* menu: the large faded bouquet at the top is not shown (its file stays in public/images/site) */
 body.look .mp-hero-img{display:none}
 body.look .mp-hero{grid-template-columns:minmax(0,1fr)}
+
+/* product sheet: the whole picture, no dimming, no mask, bigger; a thin dark scrollbar */
+body.look .is-img{height:clamp(340px,66svh,620px);padding:0;background:transparent;overflow:hidden}
+body.look .is-img::before{display:none}
+body.look .is-img img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:auto;object-fit:contain;object-position:center;border-radius:0;box-shadow:none;-webkit-mask:none;mask:none;filter:none;opacity:1}
+@media (min-width:821px){
+  body.look .is-img{height:clamp(400px,76svh,720px)}
+}
+body.look .sheet,body.look .is-body{color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,241,223,.3) transparent}
+body.look .sheet::-webkit-scrollbar,body.look .is-body::-webkit-scrollbar{width:6px;height:6px}
+body.look .sheet::-webkit-scrollbar-track,body.look .is-body::-webkit-scrollbar-track{background:transparent}
+body.look .sheet::-webkit-scrollbar-thumb,body.look .is-body::-webkit-scrollbar-thumb{background:rgba(255,241,223,.3);border-radius:6px}
+body.look .item-sheet{background:#151B12}
