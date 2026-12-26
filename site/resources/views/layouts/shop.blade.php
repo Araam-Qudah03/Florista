@@ -57,6 +57,7 @@
 @livewireStyles
 </head>
 <body @class([$page, 'page' => $page !== 'home', 'look' => true]) data-page="{{ $page }}">
+<div class="site-garden" aria-hidden="true"></div>
 @yield('skip')
 
 @if (app()->environment('local'))

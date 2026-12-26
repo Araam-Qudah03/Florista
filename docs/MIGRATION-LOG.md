@@ -3581,3 +3581,27 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 ### For the next shop's migration
 - Read which browser tab is in front before clicking in a multi-tab session; a click can land on the reference page.
 - When one look covers every page, check each form, sheet and card for hard-coded white backgrounds; a token change alone misses them.
+
+## 8101 garden background on every page
+
+- Date: 2026-12-26. Branch `site-ui-restyle`. Checkpoint commit `771de09` before this step.
+
+### The prompt (in full)
+> خلفية موقع 8101 تصير هي خلفية موقع 8000 كامل، وتعديلات 8000 تضل زي ما هي. (the full Arabic brief: garden background from 8101 on every page; keep 8000's UX, categories, menu, sheet, cart, checkout, WhatsApp, texts, products, prices, orders, admin and app unchanged; remove the occasion section and the price filter added earlier; fix the white bar under the header; no white or cream surfaces; build CSS; check every page on phone and desktop against 8101; tests; screenshots; nothing published.)
+
+### What was produced
+- The 8101 garden (`site/public/img/ui/garden.webp`, already copied) is now one fixed layer behind every storefront page: `div.site-garden` in the layout, styled in `look.css` with the same darkening as 8101, and moved with the scroll by `resources/js/garden.js` (GSAP ScrollTrigger, -9 % to +9 %, as in 8101). Reduced motion keeps it still.
+- Body and the section and wrapper backgrounds are transparent so the garden shows through; the storefront's hard-coded white surfaces now use `--surface` (white in the base theme, dark glass under `body.look`).
+- The white bar under the header was the dev-note pill (`.proto-flag`, white 92 %). Now dark glass with a peach border.
+- Removed the «لكل مناسبة وردها» section (home.blade.php, home.js, look.css) and the price filter (menu.blade.php, menu.js, look.css, the `data-price` attribute, and the five `shop.*` lang keys in ar and en). Search filtering is back to its original form.
+
+### Checks
+- Automated scan of computed backgrounds on home, menu, about, contact and checkout: no light surface left, except one header icon button (ink colour, kept).
+- Desktop: home, menu, about and the footer look dark with the garden behind.
+- Phone 375 px: home (hero and order section), menu (category tiles), item sheet (dark, readable, + and − visible), no sideways scroll.
+- `php artisan test`: 157 passed (2107 assertions). `npm run build`: passed. Views and cache cleared.
+- Not checked: scroll-driven garden motion on a real phone; English pages; CliQ.
+
+### For the next shop's migration
+- When a background sits behind the whole site, check `body` and `html` first: a body colour from a page-level rule (here `body.home`) covered the garden until it was set transparent with `!important`.
+- Scan for light surfaces with a script (computed background luminance) rather than by eye.

@@ -4,7 +4,7 @@
     $searchText = mb_strtolower(implode(' ', [$product->name_ar, $product->name_en, $product->description_ar, $product->description_en, $category->name_ar, $category->name_en]));
     $orderable = $product->isOrderable();
 @endphp
-<article @class(['row', 'na' => ! $orderable]) data-id="{{ $product->id }}" data-search="{{ $searchText }}" data-price="{{ $product->unitPrice() }}">
+<article @class(['row', 'na' => ! $orderable]) data-id="{{ $product->id }}" data-search="{{ $searchText }}">
   <button class="row-open" type="button" data-open="{{ $product->id }}" @disabled(! $orderable) aria-label="{{ $product->tr('name') }}"></button>
   <div class="row-img"><img src="{{ $product->imageUrl() }}" alt="" loading="lazy" decoding="async" width="220" height="340">
     <span class="row-no" aria-hidden="true">{{ str_pad((string) ($position + 1), 2, '0', STR_PAD_LEFT) }}</span>

@@ -5,6 +5,7 @@
    is unchanged: only colours, fonts and shapes change here. */
 
 html:has(body.look){background:#0E130C}
+html body.look,html body.look.home,html body.look.page{background:transparent!important}
 
 body.look{
   --cream:#0E130C; --ink:#FFF1DF; --stone:#E9D8C4; --white:#FFF1DF;
@@ -17,10 +18,22 @@ body.look{
   background:transparent; color:var(--ink);
   text-shadow:0 1px 10px rgba(0,0,0,.45);
 }
-body.look::before{
-  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:linear-gradient(rgba(8,12,7,.55),rgba(8,12,7,.84)),url("/img/ui/garden.webp") center/cover no-repeat;
+/* The 8101 garden, behind every page: the same photo and darkening as its .site-garden; garden.js moves it with the scroll */
+body.look .site-garden{
+  position:fixed; inset:-13vh 0; z-index:-1; pointer-events:none;
+  background:linear-gradient(#00000080,#00000090), url("/img/ui/garden.webp") center/cover no-repeat;
 }
+/* the sections and the wrappers stay see-through, so the garden shows through them */
+body.look .hs,body.look .teaser,body.look .banners,body.look .cats-sec,body.look .order-ways,body.look .reviews,
+body.look .hs.alt,body.look .static .scene.studio,body.look .static .scene,body.look .mp,body.look main{background:transparent}
+body.look .mp-list,body.look .lv{background:transparent}
+/* surfaces that were light: dark glass, with the light text */
+body.look{--surface:#151B12}
+body.look .proto-flag,body.look .table-bar,body.look .closed-bar{background:rgba(10,15,9,.82);color:var(--ink);border-color:rgba(255,184,156,.6)}
+body.look .sheet-x,body.look .msec-h .chev,body.look .cat-arrow,body.look .bn-arrow,body.look .add-btn-light{background:rgba(255,241,223,.14);color:var(--ink)}
+body.look .msec-h:hover .chev{background:rgba(255,241,223,.24)}
+body.look .en-chip,body.look .occ span,body.look .pg-photo figcaption{background:rgba(10,15,9,.82);color:var(--ink)}
+body.look .rv-lux-empty,body.look .rv-empty{background:rgba(20,26,18,.86);color:var(--ink)}
 body.look .d-xl,body.look .d-l,body.look .d-m,body.look h1,body.look h2,body.look h3{color:var(--ink)}
 body.look .muted,body.look .hs-sub,body.look .lv-h{color:var(--stone)}
 body.look .mp-eyebrow,body.look .kicker{color:#FFB89C}
@@ -52,13 +65,6 @@ body.look .cat-bar{background:rgba(10,15,9,.72)}
 body.look .cat-tab{color:var(--ink)}
 body.look .cat-tab.on{background:#FFB89C;color:#182014;box-shadow:none}
 body.look .cat-arrow{color:var(--ink)}
-body.look .pf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;margin:18px 0 0;padding:0;border:0;min-width:0}
-body.look .pf-t{float:inline-start;width:100%;font-size:14px;color:var(--stone);margin-bottom:2px;padding:0}
-body.look .pf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--stone)}
-body.look .pf input{width:128px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,241,223,.08);color:var(--ink);font:inherit;outline:0}
-body.look .pf input:focus-visible{border-color:#FFB89C;box-shadow:0 0 0 3px rgba(255,184,156,.3)}
-body.look .pf-clear{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:14px}
-body.look .pf-clear:hover{background:rgba(255,241,223,.12)}
 
 /* product photos: arches, as in the package's menu */
 body.look .row-img{aspect-ratio:.87;border-radius:50% 50% 0 0 / 42% 42% 0 0;background:rgba(10,15,9,.6)}
@@ -84,30 +90,6 @@ body.look .lv-grid .occ{border-radius:18px}
 body.look .sheet{background:#151B12;color:var(--ink)}
 body.look .sheet .search{background:rgba(255,241,223,.08)}
 body.look .cart-bar{background:#FFB89C;color:#182014;text-shadow:none}
-
-/* «لكل مناسبة وردها» */
-body.look .lo-sec{padding:clamp(56px,7vw,120px) 0}
-body.look .lo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6vw}
-body.look .lo-copy{text-align:start}
-body.look .lo-copy .d-m{margin-bottom:28px}
-body.look .lo-list{border-top:1px solid rgba(255,241,223,.5)}
-body.look .lo-list a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid rgba(255,241,223,.5);font:clamp(24px,2.2vw,40px)/1.25 var(--f-display);color:var(--ink);text-decoration:none;transition:color .25s,padding .3s}
-body.look .lo-list a.on,body.look .lo-list a:hover,body.look .lo-list a:focus-visible{color:#FFB89C;padding-inline:10px}
-body.look .lo-list svg{width:1em;height:1em;flex-shrink:0}
-html[dir=rtl] body.look .lo-list svg{transform:scaleX(-1)}
-body.look .lo-art{position:relative;width:82%;max-width:520px;justify-self:center;aspect-ratio:4/5;border-radius:50% 50% 0 0 / 38% 38% 0 0;overflow:hidden;outline:1px solid rgba(255,241,223,.7);outline-offset:10px;background:rgba(10,15,9,.6)}
-body.look .lo-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .6s,transform .9s}
-body.look .lo-art img.on{opacity:1;transform:scale(1)}
-@media (max-width:760px){
-  body.look .lo-grid{grid-template-columns:minmax(0,1fr);gap:32px}
-  body.look .lo-copy{text-align:center}
-  body.look .lo-copy .d-m{margin-bottom:20px}
-  body.look .lo-art{order:-1;width:min(62vw,280px)}
-  body.look .pf input{width:calc(50% - 14px)}
-}
-@media (prefers-reduced-motion:reduce){
-  body.look .lo-art img,body.look .lo-list a{transition:none}
-}
 
 /* content pages (about, contact, terms, privacy) */
 body.look .pg-hero{background:transparent}

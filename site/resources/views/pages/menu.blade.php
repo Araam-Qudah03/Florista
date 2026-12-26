@@ -18,12 +18,6 @@
         <input id="search" name="q" type="search" value="{{ request('q') }}" placeholder="{{ __('shop.search_ph') }}" autocomplete="off">
         <button class="btn primary xs" type="submit">{{ __('shop.search_btn') }}</button>
       </form>
-      <fieldset class="pf" id="priceFilter">
-        <legend class="pf-t">{{ __('shop.pf_title') }}</legend>
-        <label><span>{{ __('shop.pf_min') }}</span><input id="pfMin" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"></label>
-        <label><span>{{ __('shop.pf_max') }}</span><input id="pfMax" type="number" inputmode="decimal" min="0" step="0.5" placeholder="∞"></label>
-        <button class="pf-clear" type="button" id="pfClear">{{ __('shop.pf_clear') }}</button>
-      </fieldset>
     </div>
   </div>
 
