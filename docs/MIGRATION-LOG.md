@@ -3435,3 +3435,60 @@ Read first: CLAUDE.md, this log (Steps 1–5) and the Step 4a entry of baianati-
 - Ask whether the UI package has videos before planning the video step. This one has none; check the folder first.
 - Port the choreography from the package into code once, and keep texts, images and buttons in the data file. Keep the old entrance as a fallback until the new one is approved.
 - Check which package sections are real for this shop before porting them (here: the package's store and checkout were demo code, and were skipped).
+
+## New UI — old scroll entry restored (home story)
+
+- Date: 2026-12-25
+- The new story design is unchanged. The pinned story is now one screen tall on desktop and mobile (`site/resources/js/story.js`: end = one `innerHeight`), so the whole build-up plays within one screen.
+- The old entrance glide is back (`site/resources/js/home.js`): the first wheel, swipe or down-arrow glides to the products (`#occasions`/`#cats`), and scrolling back up re-arms it. The glide is 2.6 s for the story (old glide: 0.8–1.3 s), so the build-up is not rushed.
+- Checked in the browser: one wheel-down from the top reaches the products; bouquet, caption and bow play across the one-screen pin on desktop (scroll positions 150–650 px) and on a 375 px phone (250–650 px); no sideways scroll on the phone.
+- Not changed: the welcome text, the description, the old entrance design, the bouquet 23 photo (all stay removed), the menu, products, cart, checkout, orders, admin and the Flutter app.
+- Tests: `npm run build` passed; `php artisan test` passed (157 tests).
+- Not verified: the glide's frame rate on real devices (the test pane renders few frames, so the timing was checked at fixed scroll points, not frame by frame).
+
+## Step 9b — Old UX back on the home page, new UI look kept
+
+**Date:** 2026-12-26
+
+### The prompt (in full)
+> كنت عاملة UX مرتب بالموقع، وبعد ما دمجنا الـ UI الجديد تغيّر كله. بدي نفس الـ UX القديم، بس بشكل الـ UI الجديد.
+>
+> 1. اقرأ CLAUDE.md وdocs/MIGRATION-LOG.md وbaianati-reference/platform-ux.md.
+> 2. احفظ الوضع الحالي بـ git قبل أي تعديل، ولا تحذف أي شغل ولا ترجّع المشروع كله لورا.
+> 3. لاقي بـ git آخر نسخة قبل دمج الـ UI الجديد، وقارنها بالوضع الحالي. إذا ما لقيتها، احكيلي قبل ما تكمل.
+> 4. اكتبلي بالعربي البسيط قائمة: شو تغيّر بالـ UX بكل صفحة (الرئيسية، المنيو، نافذة الصنف، السلة، التشيك اوت)، وشو بتقترح نرجّعه. واستنى موافقتي.
+> 5. بعد موافقتي، رجّع الـ UX القديم وخلّي ألوان وخطوط وصور ومشاهد الـ UI الجديد. لا تغيّر المنتجات ولا الأسعار ولا الطلبات المحفوظة ولا لوحة التحكم ولا التطبيق.
+> 6. جرّب الموقع على مقاس الموبايل والكمبيوتر: السكرول، التنقل بين الأقسام، زر + و−، السلة، وطلب تجريبي على جهازي بس.
+> 7. افتحلي الموقع عشان أشوفه، ولا ترفع إشي على الموقع المباشر.
+
+### Steps 1–4: comparison (no file changed)
+- Snapshot before any change: tag `backup-before-ux-restore` (on `b2431e7`), and the uncommitted work saved as a ref `refs/backup/before-ux-restore-20261226-1118`.
+- Last version before the new UI: `bbf9206` (`refs/backup/before-new-ui`).
+- Between `bbf9206` and the Step 9 commit, only the home page changed in `site/` (story partial, `story.js`, `shop.css` additions, `scenes.json`, one controller line). Menu, item sheet, cart and checkout views and scripts are unchanged.
+- `incoming-ui/Florista/` holds a separate React app with its own menu, filters, quick view and checkout. It is not served by the site.
+
+### What changed in this step
+| From | To | Why |
+|---|---|---|
+| The home-page story is pinned for 4 screens (desktop) and 2.55 (phone) | Pinned for one screen on all sizes | The first downward scroll glides to «أصناف» as before |
+| The story glide takes 2.6 s | The normal glide (0.8–1.3 s) | Same glide as the old entrance |
+| The glide lands on the first section after the entrance («ما هي المناسبة؟») | Lands on «أصناف» (`#cats`) | Step 4j's approved behaviour; the occasions section sits between them since Step 4r |
+| Comments in `story.js` and `home.js` said 4 screens | Updated | Stale comments |
+
+Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; item sheet; cart; checkout; products, prices, saved orders, dashboard and app.
+
+### Checks
+- Built with `npm run build` (the bundle has no errors). The tree shows only `home.js`, `story.js` and this log changed.
+- Desktop 1024 × 768 (browser pane): one wheel turn from the top glides to «أصناف», landing 1583 px down under the header.
+- Phone 375 px: one wheel turn from the top glides to «أصناف» (2033 px). Scrolling back to the top re-arms the glide. No sideways scrolling, no console errors.
+- Not yet checked: real touch swipe on a phone, trackpad momentum, reduced motion, and the English page.
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| A synthetic wheel event does not move the page, so a test "scroll up" looked broken | Tests scroll to the top with `scrollTo` and then send the wheel event |
+| The first phone test started from a position restored by the browser | Tests now start with `scrollTo(0)` |
+
+### For the next shop's migration
+- Name the scroll target in the code (`#cats`), not "the next section". A new section placed after the entrance quietly changes where the glide lands.
+- When a new UI package replaces a page section, keep the old scroll behaviour as its own check (glide lands on the approved section, re-arms at the top) and test it on both sizes.

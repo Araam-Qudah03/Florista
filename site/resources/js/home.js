@@ -13,13 +13,14 @@ import "./story.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// The story («.fl-story») has its own pinned motion in story.js; the glide below is for the older entrance only
-const ent = $("#entrance:not(.fl-story)");
+// The entrance (the story «.fl-story» in story.js) glides to «أصناف» on the first down-scroll, as before
+const ent = $("#entrance");
 const hdrH = () => ($("#hdr") || {}).offsetHeight || 0;
 
 /* ---------- the glide: entrance → the next section ---------- */
 if (ent) {
-  const next = () => { let el = ent.nextElementSibling; while (el && (el.hidden || el.tagName !== "SECTION")) el = el.nextElementSibling; return el; };
+  // the glide lands on «أصناف» (#cats), as approved in Step 4j; the first section after the entrance is «ما هي المناسبة؟»
+  const next = () => { const cats = $("#cats"); if (cats && !cats.hidden) return cats; let el = ent.nextElementSibling; while (el && (el.hidden || el.tagName !== "SECTION")) el = el.nextElementSibling; return el; };
   const target = () => { const n = next(); return n ? Math.round(n.getBoundingClientRect().top + scrollY - hdrH()) : 0; };
   const onEntrance = () => scrollY < target() - 4;
   const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
