@@ -200,4 +200,9 @@ return [
 
     'attributes' => [],
 
+    'custom' => [
+        'name_ar' => ['unique' => 'This Arabic name is already used by another category.'],
+        'name_en' => ['unique' => 'This English name is already used by another category.'],
+        'slug' => ['unique' => 'This slug is already used by another category.'],
+    ],
 ];

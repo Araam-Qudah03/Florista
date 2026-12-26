@@ -139,6 +139,7 @@ return [
         'image_tab' => 'Tab icon',
         'products_count' => 'Products',
         'has_products' => 'A category with products cannot be deleted. Move its products or hide it.',
+        'sort_help' => 'Leave empty to put the category last on the menu.',
     ],
 
     'product' => [

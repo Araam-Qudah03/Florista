@@ -230,3 +230,34 @@ class TodayData {
   final int open;
   final double sales;
 }
+
+/// A menu category as the owner's admin screen shows it (GET /categories, owner only).
+class ShopCategory {
+  ShopCategory.fromJson(Map<String, dynamic> json)
+    : id = (json['id'] as num).toInt(),
+      slug = json['slug'] as String? ?? '',
+      nameAr = json['name_ar'] as String? ?? '',
+      nameEn = json['name_en'] as String? ?? '',
+      visible = json['visible'] == true,
+      sort = (json['sort'] as num?)?.toInt() ?? 0,
+      homeSort = (json['home_sort'] as num?)?.toInt(),
+      productsCount = (json['products_count'] as num?)?.toInt() ?? 0,
+      imageUrl = json['image_url'] as String?,
+      imageTabUrl = json['image_tab_url'] as String?,
+      canDelete = json['can_delete'] == true;
+
+  final int id;
+  final String slug;
+  final String nameAr;
+  final String nameEn;
+  final bool visible;
+  final int sort;
+  final int? homeSort;
+  final int productsCount;
+  final String? imageUrl;
+  final String? imageTabUrl;
+  final bool canDelete;
+
+  /// The name in the language the screen uses, for the name of a new item in another list.
+  String name(String locale) => locale == 'en' && nameEn.isNotEmpty ? nameEn : nameAr;
+}

@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/order_card.dart';
 import '../widgets/shop_status.dart';
 import 'admin_panel_screen.dart';
+import 'admin_tab.dart';
 import 'order_screen.dart';
 import 'today_tab.dart';
 
@@ -51,6 +52,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final owner = state.user?.isOwner ?? false;
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -91,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else if (!state.push.permitted)
             _Banner(tr(context, 'notif_denied'), Brand.roseInk),
           Expanded(
-            child: IndexedStack(index: _tab, children: const [_LiveTab(), TodayTab()]),
+            child: IndexedStack(index: _tab, children: [const _LiveTab(), const TodayTab(), if (owner) const AdminTab()]),
           ),
         ],
       ),
@@ -108,6 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
             label: tr(context, 'tab_live'),
           ),
           NavigationDestination(icon: const Icon(Icons.today), label: tr(context, 'tab_today')),
+          if (owner) NavigationDestination(icon: const Icon(Icons.admin_panel_settings_outlined), label: tr(context, 'tab_admin')),
         ],
       ),
     );

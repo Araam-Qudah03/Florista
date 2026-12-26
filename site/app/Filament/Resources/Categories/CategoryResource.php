@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Categories;
 
 use App\Filament\Resources\Categories\Pages\ManageCategories;
 use App\Models\Category;
+use App\Shop\CategoryForm;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -48,11 +49,15 @@ class CategoryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            TextInput::make('name_ar')->label(__('admin.common.name_ar'))->required()->maxLength(255),
-            TextInput::make('name_en')->label(__('admin.common.name_en'))->required()->maxLength(255),
-            TextInput::make('slug')->label(__('admin.category.slug'))->required()->maxLength(255)->alphaDash()->unique(ignoreRecord: true),
+            TextInput::make('name_ar')->label(__('admin.common.name_ar'))->required()->maxLength(255)
+                ->rules(fn (?Category $record): array => CategoryForm::fieldRules('name_ar', $record?->id)),
+            TextInput::make('name_en')->label(__('admin.common.name_en'))->required()->maxLength(255)
+                ->rules(fn (?Category $record): array => CategoryForm::fieldRules('name_en', $record?->id)),
+            TextInput::make('slug')->label(__('admin.category.slug'))->required()->maxLength(255)->alphaDash()
+                ->rules(fn (?Category $record): array => CategoryForm::fieldRules('slug', $record?->id)),
             Toggle::make('visible')->label(__('admin.category.visible'))->helperText(__('admin.category.visible_help'))->default(true)->inline(false),
-            TextInput::make('sort')->label(__('admin.common.sort'))->integer()->minValue(0)->maxValue(65535),
+            TextInput::make('sort')->label(__('admin.common.sort'))->integer()->minValue(0)->maxValue(65535)
+                ->placeholder(fn (): string => (string) CategoryForm::nextSort())->helperText(__('admin.category.sort_help')),
             TextInput::make('home_sort')->label(__('admin.category.home_sort'))->integer()->minValue(0)->maxValue(65535),
             FileUpload::make('image')->label(__('admin.common.image'))
                 ->disk('site_images')->directory('images/uploads/categories')->visibility('public')

@@ -58,6 +58,34 @@ class ApiClient {
 
   Future<TeamUser> me() async => TeamUser.fromJson((await _send(() => _dio.get('/me')))['data']);
 
+  /// Menu categories, in menu order (owner only).
+  Future<List<ShopCategory>> categories() async => [
+    for (final json in (await _send(() => _dio.get('/categories')))['data'] as List) ShopCategory.fromJson(Map<String, dynamic>.from(json as Map)),
+  ];
+
+  /// Creates a category (no id) or updates one (with id). Returns the saved category.
+  Future<ShopCategory> saveCategory(Map<String, dynamic> data, {int? id}) async {
+    final response = await _send(() => id == null ? _dio.post('/categories', data: data) : _dio.put('/categories/$id', data: data));
+
+    return ShopCategory.fromJson(Map<String, dynamic>.from(response['data'] as Map));
+  }
+
+  Future<void> setCategoryVisible(int id, bool visible) => _send(() => _dio.put('/categories/$id/visibility', data: {'visible': visible}));
+
+  /// Uploads the menu picture and/or the tab icon, from the camera or the gallery (files already resized on the phone).
+  Future<ShopCategory> uploadCategoryImages(int id, {String? imagePath, String? tabPath}) async {
+    final form = FormData.fromMap({
+      if (imagePath != null) 'image': await MultipartFile.fromFile(imagePath, filename: 'category.jpg'),
+      if (tabPath != null) 'image_tab': await MultipartFile.fromFile(tabPath, filename: 'tab.jpg'),
+    });
+    final response = await _send(() => _dio.post('/categories/$id/images', data: form));
+
+    return ShopCategory.fromJson(Map<String, dynamic>.from(response['data'] as Map));
+  }
+
+  /// Refused with 409 and a message when the category still has products.
+  Future<void> deleteCategory(int id) => _send(() => _dio.delete('/categories/$id'));
+
   /// A single-use link into the web admin (owner only, 60 seconds). It is not the API token and is never logged.
   Future<Uri> adminLoginLink() async => Uri.parse((await _send(() => _dio.post('/admin/login-link')))['url'] as String);
 

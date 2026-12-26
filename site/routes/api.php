@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AdminLoginLinkController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -37,6 +38,15 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::put('/settings/receiving', [ReceivingController::class, 'update'])->name('receiving.update');
         Route::get('/settings/shop-status', [ShopStatusController::class, 'show'])->name('shop-status.show');
         Route::put('/settings/shop-status', [ShopStatusController::class, 'update'])->name('shop-status.update');
+
+        Route::middleware('owner')->prefix('categories')->name('categories.')->group(function (): void {
+            Route::get('/', [CategoryController::class, 'index'])->name('index');
+            Route::post('/', [CategoryController::class, 'store'])->name('store');
+            Route::put('/{category}', [CategoryController::class, 'update'])->name('update');
+            Route::put('/{category}/visibility', [CategoryController::class, 'visibility'])->name('visibility');
+            Route::post('/{category}/images', [CategoryController::class, 'images'])->name('images');
+            Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
+        });
 
         Route::get('/waiter-calls', [WaiterCallController::class, 'index'])->name('waiter-calls.index');
         Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');

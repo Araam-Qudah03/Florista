@@ -333,6 +333,35 @@ No body. Owner only: a staff token gets `403`. Rate limit: 6 a minute per token 
 
 ---
 
+## Menu categories (owner only)
+
+All routes sit under `/api/v1` with Sanctum (`Authorization: Bearer <token>`). Staff get `403` on every route; no token gets `401`. The rules and the policy are shared with the web admin's category form (`App\Shop\CategoryForm`, `CategoryPolicy`), so both refuse the same things.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/categories` | All categories in menu order (`sort`, then `id`) |
+| POST | `/categories` | Create. `201` |
+| PUT | `/categories/{id}` | Update names, slug, order, home order, visibility |
+| PUT | `/categories/{id}/visibility` | Body `{"visible": true|false}` only |
+| POST | `/categories/{id}/images` | Multipart `image` (menu picture) and/or `image_tab` (tab icon) |
+| DELETE | `/categories/{id}` | Delete. `409` if the category has products |
+
+Fields in each category: `id`, `slug`, `name_ar`, `name_en`, `visible`, `sort`, `home_sort`, `products_count`, `image_url`, `image_tab_url`, `can_delete`.
+
+**Create/update body** (`name_ar`, `name_en`, `slug` required):
+- `name_ar`, `name_en`: up to 255 characters, **unique** across categories. A duplicate gives `422` with the Arabic message «اسم التصنيف بالعربي مستخدم من قبل. اختر اسماً آخر.» (or the English-name message).
+- `slug`: up to 255 characters, letters, digits, `-` and `_` only, unique. The app fills it from the English name; the owner may change it.
+- `visible`: boolean, default `true`.
+- `sort`, `home_sort`: optional whole numbers 0 to 65535. On create, an empty `sort` puts the category **last** (highest + 1). An update keeps `sort` when it is not sent.
+
+**Delete:** a category with products is refused with `409` and the message «لا يمكن حذف تصنيف فيه منتجات. انقل منتجاته أو أخفِه.». Use visibility to hide it instead.
+
+**Images:** at least one of `image` or `image_tab` is required. Types: jpg, jpeg, png, webp. Limits: `image` 4 MB, `image_tab` 2 MB. The app resizes on the phone first (640 px and 160 px). Files are stored on the `site_images` disk under `images/uploads/categories/`.
+
+**Menu:** a visible category with at least one visible product appears on `/menu` and in the storefront at once; the storefront reads the database on each request, so there is no cache to clear.
+
+---
+
 ## Pushes
 
 The site sends a Firebase Cloud Messaging push to every device saved with `POST /devices` whose account is on

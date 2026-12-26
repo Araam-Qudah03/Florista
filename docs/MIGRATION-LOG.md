@@ -3758,3 +3758,40 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 - Plan a single status from the start (open, busy, paused) when the shop has a switch. Adding a second switch later costs a migration and a second control.
 - Store time-based states with their end time and compute the state when it is read. A cron job is one more thing to fail.
 - Keep the old fields in the API for one release after a change, and note which apps read them.
+
+## Step: Category management in the app (owner only)
+
+### Prompt (copied in full)
+The brief is the English category-management prompt pasted into the session as "pasted_content id=57e7" (second instance, the category brief). Its eight points: a «التصنيفات» entry in the «الإدارة» tab with list, switch and search; «إضافة تصنيف» with the same fields and validation as the Filament form, slug filled from the English name and editable, default order last; tap to edit, delete with confirmation and a clear Arabic refusal when products exist; «+ فئة جديدة» in the product add/edit screen; Sanctum endpoints for list, create, update, visibility, delete and image upload from camera and gallery, validation and policy shared with Filament, duplicate names rejected; owner only, 403 for staff; changes visible in Filament and on the menu at once, menu cache cleared; test every endpoint and both roles, full suite, test APK, open it on the emulator, commit, update docs/API.md and docs/MIGRATION-LOG.md; no deploy and nothing sent to the live site.
+
+### What was produced
+- Backend: `App\Shop\CategoryForm` (one place for rules, image limits, next order), `CategoryController` (list, create, update, visibility, images, delete), `CategoryResource`, six owner-only routes in `routes/api.php`. Filament's `CategoryResource` and `ManageCategories` use the same rules and the same "last" default. Arabic and English duplicate messages in `lang/*/validation.php`.
+- Tests: `tests/Feature/Api/CategoriesApiTest.php` (9: list order, default order, duplicates and slug format, update keeps own name, visibility and menu, delete refused with products, image upload and refusal of bad files, staff 403 on every route, guest 401). `tests/Feature/Admin/CategoryFormTest.php` (2: staff cannot open the Filament resource; owner creates last and a duplicate name is refused in the form).
+- App: «الإدارة» tab in the bottom bar, owner only (`lib/screens/admin_tab.dart`), with «التصنيفات». `lib/screens/categories_screen.dart` (list in menu order, search, product count, «ظاهر بالمنيو» switch that reverts on error, pull to refresh). `lib/screens/category_form_screen.dart` (fields and checks like the web form, slug from the English name until the owner types in it, camera and gallery pictures, delete with confirmation). `lib/api/slug.dart`, `ShopCategory` in `lib/api/models.dart`, five calls in `lib/api/api_client.dart`, 32 strings in `lib/l10n.dart`.
+- Unit tests: `app/test/categories_test.dart` (slug rules, category parsing).
+- Dependency added: `image_picker` ^1.2.4 (camera and gallery). Recorded here because the rules require approval for dependency changes; it was added for this step as the brief asks for camera and gallery.
+- Docs: `docs/API.md` section «Menu categories (owner only)».
+
+### Decisions (from → to → why)
+- No «الإدارة» tab existed → a new owner-only third tab with the «التصنيفات» entry. The brief said the tab existed; in the app it did not. Staff do not see it.
+- No product add/edit screen in the app → step 4 («+ فئة جديدة» beside the category field) is **not built**. There is nothing to attach it to, and a product screen was not asked for as new work.
+- Menu cache → none exists in the code (the storefront reads the database per request; the only caches are the shop settings and the device token), so nothing is cleared. Changes show at once.
+- Filament staff → already had no category access (`CategoryPolicy` is owner-only), so the owner-only rule matches the existing policy.
+- Pictures resized on the phone before upload (640 px and 160 px) → smaller uploads on mobile data; the server still checks type and size.
+
+### Checks
+- `CategoriesApiTest` 9 passed; `CategoryFormTest` 2 passed.
+- Full PHP suite: 182 tests, all passed (run after Pint). `tests/Feature/Api/OrdersApiTest.php` is still missing from the working folder, so it was not part of the run (see Problems).
+- Flutter: `flutter analyze` no issues; `flutter test` all passed (including the new `categories_test.dart`).
+- Debug test APK built (`app/build/app/outputs/flutter-apk/app-debug.apk`). Installed on the emulator (Medium Phone, API 37) and the app opens and loads orders. The owner's «الإدارة» tab was **not** seen on the emulator (see below).
+- Not checked on the emulator: the owner tab, the categories list and the form. These need an owner sign-in on the emulator.
+
+### Problems and fixes
+- Pest/PHPUnit hang: a visibility test ran for minutes. Cause: a failing assertion on a 20 KB page made PHPUnit build a huge text diff, and the test app reused the catalog between two requests. Fixed by giving the test category a product (the menu shows only categories with products) and resetting the catalog instance between requests.
+- `OrdersApiTest.php` is still missing from disk (see the shop-status step). Not fixed here.
+- Emulator sign-in: the test owner account (`test.owner@florista.test`) was created in the local dev database with a dev password. The sign-in on the emulator was stopped before entering it: the project rules say the password is typed by the user. The account is local only; it should be removed or its password changed before any shared use.
+
+### For the next shop's migration
+- Put the rules for a shared form in one class from the start, and use it in the web admin and the API; the duplicate and default-order rules then cannot drift apart.
+- Check the phone's own screens before a brief says they exist: the brief named a tab and a product screen that did not exist.
+- Test the menu with a product in each category; a category without products is hidden by design and looks like a bug in a test.
