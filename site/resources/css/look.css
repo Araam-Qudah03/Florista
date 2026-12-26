@@ -150,3 +150,7 @@ body.look .trk-steps li.on .dot{background:#FFB89C;color:#182014}
 body.look .trk-line .q{color:#FFB89C}
 body.look .trk-facts dt,body.look .trk-line small,body.look .trk-steps li{color:var(--stone)}
 body.look .trk-facts,body.look .trk-line{border-color:var(--line)}
+
+/* menu: the large faded bouquet at the top is not shown (its file stays in public/images/site) */
+body.look .mp-hero-img{display:none}
+body.look .mp-hero{grid-template-columns:minmax(0,1fr)}

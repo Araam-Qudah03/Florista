@@ -3605,3 +3605,10 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 ### For the next shop's migration
 - When a background sits behind the whole site, check `body` and `html` first: a body colour from a page-level rule (here `body.home`) covered the garden until it was set transparent with `!important`.
 - Scan for light surfaces with a script (computed background luminance) rather than by eye.
+
+## Menu page: remove the large bouquet in the hero
+
+- Date: 2026-12-26. Branch `site-ui-restyle`.
+- Prompt (summary, Arabic): remove the large faded bouquet on the top-start side of /menu on phone and desktop; keep the garden visible where it was; keep the title and search box in place with no odd gap; hide it only, do not delete the file or change product images; tell where else it appears; then send screenshots.
+- Done: `body.look .mp-hero-img{display:none}` and a one-column `.mp-hero` in `look.css`. The file `public/images/site/menu-hero.webp` is kept. It is used only on /menu (checked with grep in resources, app and config).
+- Checked in the browser at desktop and 375 px: title and search in place, no empty column, no sideways scroll.
