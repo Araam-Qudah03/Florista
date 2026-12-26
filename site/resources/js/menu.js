@@ -36,13 +36,21 @@ function onRoute() {
 addEventListener("hashchange", onRoute);
 
 /* ---------- search (filters rows inside the sections; platform data-search-text) ---------- */
+function priceRange() {
+  const min = parseFloat($("#pfMin").value), max = parseFloat($("#pfMax").value);
+  return { min: Number.isFinite(min) ? min : 0, max: Number.isFinite(max) ? max : Infinity };
+}
 function applySearch() {
   let shown = 0;
-  const one = !query && route.cat;
+  const one = !query && route.cat, range = priceRange();
   cats.forEach(({ id, el: sec }) => {
     if (one && id !== route.cat) { sec.hidden = true; return; }
     let n = 0;
-    $$(".row", sec).forEach(r => { const ok = !query || r.dataset.search.includes(query); r.hidden = !ok; if (ok) n++; });
+    $$(".row", sec).forEach(r => {
+      const price = +r.dataset.price, inRange = price >= range.min && price <= range.max;
+      const ok = (!query || r.dataset.search.includes(query)) && inRange;
+      r.hidden = !ok; if (ok) n++;
+    });
     const g = $(".na-group", sec);
     if (g) { g.hidden = !$$(".na-list .row", g).some(r => !r.hidden); if (query && !g.hidden) g.classList.add("open"); }
     sec.hidden = !n; shown += n;
@@ -53,7 +61,9 @@ function applySearch() {
 let searchTimer = 0;
 const search = $("#search");
 search.addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { query = e.target.value.trim().toLowerCase(); renderLevels(); }, 200); });
-$("#searchForm").addEventListener("submit", e => { e.preventDefault(); query = search.value.trim().toLowerCase(); renderLevels(); if (query) scrollToKey("all"); });
+["#pfMin", "#pfMax"].forEach(s => $(s).addEventListener("input", () => renderLevels()));
+$("#pfClear").addEventListener("click", () => { $("#pfMin").value = ""; $("#pfMax").value = ""; renderLevels(); });
+$("#searchForm").addEventListener("submit",e => { e.preventDefault(); query = search.value.trim().toLowerCase(); renderLevels(); if (query) scrollToKey("all"); });
 // The header search opens /menu?q=TEXT; on this page it filters in place
 document.addEventListener("submit", e => {
   const f = e.target.closest(".hdr-search, .nd-search"); if (!f) return;

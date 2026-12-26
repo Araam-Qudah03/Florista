@@ -3492,3 +3492,61 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 ### For the next shop's migration
 - Name the scroll target in the code (`#cats`), not "the next section". A new section placed after the entrance quietly changes where the glide lands.
 - When a new UI package replaces a page section, keep the old scroll behaviour as its own check (glide lands on the approved section, re-arms at the top) and test it on both sizes.
+
+## Florista UI look on the real site — home and menu (first part)
+
+- Date: 2026-12-26. Branch `site-ui-restyle`; checkpoint commit `417923f` on `main` (empty, marks the state before this work).
+
+### The prompt (in full)
+> بدي ألبّس موقع Laravel الحقيقي (http://127.0.0.1:8000/home) نفس شكل الـ UI الجديد (http://127.0.0.1:8101/#/home)، ويضل الـ UX تبع 8000 زي ما هو. الشغل كله بفولدر site. نسخة 8101 مرجع للشكل بس، لا تعدّل عليها.
+>
+> قبل ما تبلّش:
+> 1. اقرأ CLAUDE.md وdocs/MIGRATION-LOG.md وbaianati-reference/platform-ux.md، وافتح الموقعين وقارنهم على مقاس الموبايل والكمبيوتر.
+> 2. احفظ الوضع الحالي بـ git commit، واشتغل على branch جديد.
+>
+> من 8101 خذ الشكل، وطبّقه على كل الصفحات: خلفية الحديقة الغامقة، الأزرار الخوخي، الفراشة، صور المنتجات على شكل قوس، الخطوط والحركات. وضيف قسم "لكل مناسبة وردها" بالرئيسية، والفلترة حسب السعر بالمنيو.
+>
+> من 8000 خلّي الـ UX زي ما هو:
+> - الرئيسية: نفس الأقسام وترتيبها.
+> - القائمة: الأصناف بصورها وعدد منتجاتها، مع البحث.
+> - المنيو: شريط الأصناف ظاهر فوق وبيتغير مع السكرول.
+> - المنتج: بيفتح من تحت والزبون بمكانه، وزر + على الصورة.
+> - السلة: شريط "عرض السلة" تحت، وبعده خطوتين وملخص.
+> - زر الواتساب ظاهر دايماً.
+>
+> لا تغيّر أسماء المنتجات ولا الأسعار ولا الطلبات ولا لوحة التحكم ولا التطبيق، ولا تنقل المنتجات التجريبية من 8101. النصوص بالنسخة العربية كلها عربي ما عدا اسم Florista، والكتابة والأسعار لازم تنقرأ بوضوح على الخلفية الغامقة.
+>
+> خلّص الرئيسية والمنيو أول، وافتحلي إياهم واستنى موافقتي. بعدها كمّل باقي الصفحات، وافحص السكرول والسلة وطلب تجريبي على جهازي بس، وشغّل الاختبارات. لا ترفع إشي على الموقع المباشر.
+
+### What was produced (home and menu only)
+- `site/resources/css/look.css` (new), imported last in `app.css`: dark garden background (`site/public/img/ui/garden.webp`, from the package), peach pill buttons and price badges, Bodoni Moda / Amiri / IBM Plex Sans Arabic, arched product photos, dark header, search and tabs, dark sheets and cart bar. Everything is scoped to `body.look`, which the layout adds only on the home and menu pages, so checkout, orders and the other pages keep their current look until they are done.
+- Home: new section «لكل مناسبة وردها» (`pages/home.blade.php`, placed after the entrance and before «ما هي المناسبة؟»): five occasions from the existing `$occasions` data, a photo that follows the list (pointer and focus, `home.js`).
+- Menu: price filter («فلترة حسب السعر», lowest and highest price, clear) under the search; each row carries `data-price`; `menu.js` hides rows outside the range and updates the section counts.
+- Menu texts added in both languages (`lang/ar|en/shop.php`).
+
+### Decisions (from / to / why)
+| From | To | Why |
+|---|---|---|
+| Light blush page | Dark garden page, scoped to home and menu | Prompt asks for the 8101 look on every page; only home and menu are done in this step, so the scope is limited to them |
+| Round product photos | Arched photos | Prompt: arches |
+| Price filter in a sheet (8101) | Inline fields under the search | Keeps the 8000 menu flow: the search and filter are visible without an extra tap |
+| Occasions list with 4 items (8101) | 5 items, as the existing occasion data (includes «حب») | Same data source as the existing occasions section, no new data |
+| Placement of the new section | After the entrance, before «ما هي المناسبة؟» | Prompt does not say where; existing sections keep their order |
+
+### Checks
+- `php artisan test --filter="Menu|Home|Page"`: 31 passed (1293 assertions). `npm run build`: passed.
+- Browser, desktop: home section renders with arch photo and list; menu hero, filter fields, tabs, product cards with arches, + button and prices readable on the dark background.
+- Price filter: max 100 → 330 visible products, all at or below 100 (JS check).
+- Phone 375 px: no sideways scroll on the menu; header search tinted.
+- Not yet checked: the whole home page on phone, item sheet and cart bar in the new look, English text on the new section, the rest of the pages (next step).
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| Product photos looked empty right after opening a category | They were still loading (lazy); checked after the load, all 480 px images present |
+| Number badge on each photo was a pale oval | Dark badge with a light border |
+| Header search field was white on phone | Tinted to the dark look |
+
+### For the next shop's migration
+- Scope a new look to the pages it is approved for (a body class), so the other pages do not change by accident.
+- Keep a price filter as visible inline fields when the menu already has a search: it needs no extra sheet.

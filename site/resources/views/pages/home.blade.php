@@ -46,6 +46,31 @@
   </section>
   @endif
 
+  {{-- «لكل مناسبة وردها»: the look of the Florista UI package; the same occasion categories as below --}}
+  @if ($occasions->isNotEmpty())
+  <section class="hs lo-sec" id="every-occasion" aria-labelledby="loTitle">
+    <div class="wrap lo-grid">
+      <div class="lo-copy">
+        <p class="mp-eyebrow">{{ __('shop.oc_eyebrow') }}</p>
+        <h2 class="d-m" id="loTitle">{{ __('shop.every_occ_h') }}</h2>
+        <nav class="lo-list" aria-label="{{ __('shop.every_occ_h') }}">
+          @foreach ($occasions as $index => $occasion)
+            <a class="{{ $index === 0 ? 'on' : '' }}" href="{{ route('menu') }}#cat-{{ $occasion['category']->id }}">
+              <span>{{ __('shop.oc.'.$occasion['key']) }}</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          @endforeach
+        </nav>
+      </div>
+      <div class="lo-art" aria-hidden="true">
+        @foreach ($occasions as $index => $occasion)
+          <img class="{{ $index === 0 ? 'on' : '' }}" src="{{ $occasion['photo']->imageUrl() }}" alt="" loading="lazy" decoding="async" width="300" height="375">
+        @endforeach
+      </div>
+    </div>
+  </section>
+  @endif
+
   {{-- «ما هي المناسبة؟»: occasions the shop's own categories cover (Step 4r) --}}
   @if ($occasions->isNotEmpty())
   <section class="hs pc-sec oc-sec" id="occasions" aria-labelledby="ocTitle">

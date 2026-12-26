@@ -27,7 +27,7 @@
 <link rel="icon" href="{{ asset('favicon.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Bodoni+Moda:ital,wght@0,400;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 {{-- The shop config and the page scripts load in <head>: modules are deferred, so they still run after the page is
      parsed, and they are fetched before the long menu body. --}}
 @php
@@ -56,7 +56,7 @@
 @stack('head')
 @livewireStyles
 </head>
-<body @class([$page, 'page' => $page !== 'home']) data-page="{{ $page }}">
+<body @class([$page, 'page' => $page !== 'home', 'look' => in_array($page, ['home', 'menu'], true)]) data-page="{{ $page }}">
 @yield('skip')
 
 @if (app()->environment('local'))

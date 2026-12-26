@@ -11,6 +11,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { $, $$, reduced, openSheet, onCart } from "./shop.js";
 import "./story.js";
 
+/* ---------- «لكل مناسبة وردها»: the photo follows the occasion under the pointer or focus ---------- */
+document.querySelectorAll(".lo-list a").forEach((link, index, links) => {
+  const show = () => {
+    links.forEach(other => other.classList.toggle("on", other === link));
+    document.querySelectorAll(".lo-art img").forEach((img, i) => img.classList.toggle("on", i === index));
+  };
+  link.addEventListener("pointerenter", show);
+  link.addEventListener("focus", show);
+});
+
 gsap.registerPlugin(ScrollTrigger);
 
 // The entrance (the story «.fl-story» in story.js) glides to «أصناف» on the first down-scroll, as before
