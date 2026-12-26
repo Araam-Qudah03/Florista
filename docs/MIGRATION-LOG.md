@@ -3627,7 +3627,7 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
   - Visual check in the browser: the whole bouquet shows, colours are unchanged.
 - Product audit (sharpness and brightness as a rough proxy, measured on the originals in `assets/products/`; no visual review of each photo):
   - Size: all originals are at least 695x1134. Only 2712 (695x1159) is below 700 px wide.
-  - Soft or low-detail photos (lowest sharpness, mostly in مسكة عروس, بوكس ورد and فازة ورد): 3010, 3021, 3023, 3024, 3018, 3022, 3026, 3027, 3028, 3029, 3002, 3005, 3038 range; full list in the scratch audit at `C:/Users/User/AppData/Local/Temp/claude/s/673997885622/scratchpad/audit.txt`.
+  - Soft or low-detail photos (lowest sharpness, mostly in مسكة عروس, بوكس ورد and فازة ورد): 3010, 3021, 3023, 3024, 3018, 3022, 3026, 3027, 3028, 3029, 3002, 3005; full list in the scratch audit at `C:/Users/User/AppData/Local/Temp/claude/s/673997885622/scratchpad/audit.txt`.
   - Duplicate: 2824 is named «سلة قش ورد (مكرر #2771)» and has the same photo size as 2771. Names were not changed.
 - Not checked: a visual review of every photo; real phone scrolling.
 
