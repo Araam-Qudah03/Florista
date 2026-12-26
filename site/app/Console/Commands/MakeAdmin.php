@@ -31,13 +31,9 @@ class MakeAdmin extends Command
             return self::FAILURE;
         }
 
-        $password = (string) $this->secret('Password (hidden, at least '.self::MIN_PASSWORD.' characters)');
-        $again = (string) $this->secret('The same password again');
-
-        $validator = Validator::make(['email' => $email, 'name' => $name, 'password' => $password, 'password_confirmation' => $again], [
+        $validator = Validator::make(['email' => $email, 'name' => $name], [
             'email' => ['required', 'email', 'max:255'],
             'name' => ['required', 'string', 'max:80'],
-            'password' => ['required', 'string', 'min:'.self::MIN_PASSWORD, 'max:255', 'confirmed'],
         ]);
 
         if ($validator->fails()) {
@@ -48,10 +44,44 @@ class MakeAdmin extends Command
             return self::FAILURE;
         }
 
+        $password = $this->askPassword();
+
+        if ($password === null) {
+            $this->error('No account was created or changed.');
+
+            return self::FAILURE;
+        }
+
         $admin = $existing ?? new User(['email' => $email, 'name' => $name]);
         $admin->forceFill(['password' => $password, 'role' => UserRole::Owner, 'disabled_at' => null])->save();
         $this->info("Admin ready: {$admin->email}");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Asks until the password is long enough and typed the same twice, up to five times. Says only how many
+     * characters arrived, because nothing shows while typing.
+     */
+    private function askPassword(): ?string
+    {
+        for ($try = 1; $try <= 5; $try++) {
+            $password = (string) $this->secret('Password (hidden, at least '.self::MIN_PASSWORD.' characters)');
+            $length = mb_strlen($password);
+
+            if ($length < self::MIN_PASSWORD || $length > 255) {
+                $this->error("Got {$length} characters; ".self::MIN_PASSWORD.' or more are needed. Try again.');
+
+                continue;
+            }
+
+            if (hash_equals($password, (string) $this->secret('The same password again'))) {
+                return $password;
+            }
+
+            $this->error('The two passwords are not the same. Try again.');
+        }
+
+        return null;
     }
 }

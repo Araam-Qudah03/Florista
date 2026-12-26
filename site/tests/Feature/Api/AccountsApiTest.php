@@ -176,12 +176,10 @@ class AccountsApiTest extends TestCase
         $this->artisan('shop:admin', ['email' => 'boss@florista.test'])
             ->expectsQuestion('Name', 'Boss')
             ->expectsQuestion('Password (hidden, at least 12 characters)', 'short')
-            ->expectsQuestion('The same password again', 'short')
-            ->assertFailed();
-        $this->assertDatabaseMissing('users', ['email' => 'boss@florista.test']);
-
-        $this->artisan('shop:admin', ['email' => 'boss@florista.test'])
-            ->expectsQuestion('Name', 'Boss')
+            ->expectsOutputToContain('Got 5 characters')
+            ->expectsQuestion('Password (hidden, at least 12 characters)', self::NEW_PASSWORD)
+            ->expectsQuestion('The same password again', 'another-long-password')
+            ->expectsOutputToContain('not the same')
             ->expectsQuestion('Password (hidden, at least 12 characters)', self::NEW_PASSWORD)
             ->expectsQuestion('The same password again', self::NEW_PASSWORD)
             ->doesntExpectOutputToContain(self::NEW_PASSWORD)
