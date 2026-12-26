@@ -2,15 +2,18 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Enums\Permission;
 use App\Enums\UserRole;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -18,7 +21,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Team accounts with two roles: owner (everything) and staff (orders and the live screen only).
+ * Team accounts with two roles: owner (everything) and staff (what their permissions allow).
  * The same accounts sign in to the live orders screen and the dashboard app.
  */
 class UserResource extends Resource
@@ -53,17 +56,20 @@ class UserResource extends Resource
             TextInput::make('name')->label(__('admin.user.name'))->required()->maxLength(80),
             TextInput::make('email')->label(__('admin.user.email'))->email()->required()->maxLength(255)->unique(ignoreRecord: true),
             Select::make('role')->label(__('admin.user.role'))->helperText(fn (?User $record): string => self::locksRole($record) ? __('admin.user.self') : __('admin.user.role_help'))
-                ->options(UserRole::class)->required()->default(UserRole::Staff->value)->selectablePlaceholder(false)
+                ->options(UserRole::class)->required()->live()->default(UserRole::Staff->value)->selectablePlaceholder(false)
                 ->disabled(fn (?User $record): bool => self::locksRole($record)),
             Select::make('locale')->label(__('admin.user.locale'))
                 ->options(['ar' => 'العربية', 'en' => 'English'])->default('ar')->required()->selectablePlaceholder(false),
             TextInput::make('password')->label(__('admin.user.password'))
                 ->password()->revealable()
                 ->required(fn (?User $record): bool => $record === null)
-                ->minLength(10)->maxLength(255)
+                ->minLength(12)->maxLength(255)
                 ->dehydrated(fn (?string $state): bool => filled($state))
                 ->helperText(__('admin.user.password_help'))
                 ->columnSpanFull(),
+            CheckboxList::make('permissions')->label(__('admin.user.permissions'))->helperText(__('admin.user.permissions_help'))
+                ->options(Permission::options())->columns(2)->columnSpanFull()
+                ->visible(fn (Get $get): bool => ! in_array($get('role'), [UserRole::Owner, UserRole::Owner->value], true)),
         ]);
     }
 
@@ -100,6 +106,6 @@ class UserResource extends Resource
         }
 
         return $record->is(auth()->user())
-            || ($record->role === UserRole::Owner && User::where('role', UserRole::Owner)->count() <= 1);
+            || $record->isLastOwner();
     }
 }

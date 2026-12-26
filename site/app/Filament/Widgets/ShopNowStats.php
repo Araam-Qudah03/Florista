@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
+use App\Enums\Permission;
 use App\Filament\Pages\ShopStatusPage;
 use App\Models\Order;
 use App\Shop\Money;
@@ -19,6 +20,11 @@ class ShopNowStats extends StatsOverviewWidget
     protected static ?int $sort = 1;
 
     protected ?string $pollingInterval = '15s';
+
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->allows(Permission::OrdersView);
+    }
 
     protected function getStats(): array
     {
@@ -39,7 +45,7 @@ class ShopNowStats extends StatsOverviewWidget
                     ShopStatus::BUSY => 'warning',
                     default => 'danger',
                 })
-                ->url(ShopStatusPage::getUrl()),
+                ->url(ShopStatusPage::canAccess() ? ShopStatusPage::getUrl() : null),
             Stat::make(__('admin.reports.pending_now'), Order::where('status', OrderStatus::Pending)->count())
                 ->color('warning')
                 ->url(route('ops.board'), shouldOpenInNewTab: true),

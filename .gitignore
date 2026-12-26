@@ -18,3 +18,6 @@ Thumbs.db
 .claude/settings.local.json
 .idea/
 .vscode/
+
+# Build output that Gradle leaves outside app/build
+/app/android/build/

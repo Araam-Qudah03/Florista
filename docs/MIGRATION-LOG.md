@@ -3795,3 +3795,124 @@ The brief is the English category-management prompt pasted into the session as "
 - Put the rules for a shared form in one class from the start, and use it in the web admin and the API; the duplicate and default-order rules then cannot drift apart.
 - Check the phone's own screens before a brief says they exist: the brief named a tab and a product screen that did not exist.
 - Test the menu with a product in each category; a category without products is hidden by design and looks like a bug in a test.
+
+## Step: Management and admin in the phone app
+
+### Prompt (copied in full)
+
+> Phone app: add management and admin to the Florista Flutter app in app/.
+> Read CLAUDE.md, docs/MIGRATION-LOG.md, docs/BRIEF.md, docs/API.md and
+> app/README.md first.
+>
+> Scope: the phone app, plus only the API, database and permission changes in
+> site/ that it needs. Do not change the public website's design or rebuild the
+> /admin panel. Check that git is clean and what already exists (roles, product
+> fields, reviews, change log), then show me a short plan in simple Arabic and
+> wait for my OK. Work on a new branch, app-admin, from the current branch.
+>
+> 1. Navigation
+> - Bottom bar: add a "الإدارة" tab. It shows only what this account is allowed
+> to use, and is hidden if nothing is allowed.
+> - Top three-dot menu: add "لوحة الأدمن", for admin accounts only. Opening it
+> asks for the admin's email and password again, and it locks after 10 minutes
+> without use.
+> - Keep the orders screens, pushes and sound exactly as they work now.
+>
+> 2. Accounts. Reuse the owner role as admin and the staff role as management.
+> - Login by email and password. Limit failed attempts, use one general error
+> message, keep the token in the phone's secure storage, never save the password.
+> - Create an artisan command that I run myself in a terminal to create or
+> reset the admin, with a hidden password of at least 12 characters. Never put
+> a real password in code, logs, docs, git or this chat.
+>
+> 3. Admin area: full access. Accounts (add, edit, disable, reset password),
+> permissions, products, prices, stock, categories, reviews, orders and sales.
+> - One Arabic switch per permission: see orders; change status; cancel orders;
+> see products; add products; edit names, descriptions and pictures; change
+> prices; change stock; hide products; manage reviews; see sales.
+> - Existing staff keep what they have now. New accounts start with nothing.
+> - Only an admin manages accounts and permissions. The last admin cannot be
+> disabled or downgraded. Changes take effect at once, and a disabled account
+> is signed out and gets no more pushes.
+>
+> 4. Products in the app
+> - Name and description in Arabic and English, all four required to publish.
+> - Category, price, optional old price, and stock. Stock by colour and size
+> only for products that already have those options.
+> - Several pictures from the camera or gallery: main picture, order, link to a
+> colour (only if the product has colours), delete. Show upload progress and
+> allow retry. Accept JPG, PNG and WebP only; the server checks the real type
+> and size and makes the web sizes.
+> - Save as draft, preview in both languages, publish, hide. Never really
+> delete a product that is in old orders.
+> - Without the price or stock permission those fields are read only, and a new
+> product can only be saved as a draft.
+> - If the connection drops, keep what was typed and never add it twice.
+>
+> 5. Reviews in the app: list with stars, text, customer, product and status;
+> approve, hide and reply. Nobody can create a review or change a customer's
+> words or stars. If the site has no real review system, add only the table and
+> API, show an empty list, and tell me. Never add sample reviews.
+>
+> 6. The server checks every permission on every API request, not only the app.
+> Keep the current API fields working for older builds. Record who changed what
+> and when in the existing change log, never passwords.
+>
+> 7. Design: Arabic RTL, the app's current colours and logo, large buttons, and
+> a clear message for no permission, no internet and failed save. Ask for camera
+> or photo access only when the user adds a picture.
+>
+> 8. Test on the test database: admin, limited account and account with no
+> permissions, also by calling the API directly; no self-promotion; last admin
+> protected; disabled account signed out. Run all older site and app tests.
+> Then build a debug APK and guide me on my real Android phone, one check at a
+> time: both logins, a product in both languages with pictures that appears on
+> the local site, changing a permission, and a new order that still arrives
+> with sound while the app is closed.
+>
+> 9. Commit, and update docs/API.md, docs/BRIEF.md and docs/MIGRATION-LOG.md.
+> Do not merge until I approve. Do not deploy anything, and never send anything
+> to the live site.
+>
+> At the end, tell me in simple Arabic what is done, what is not, the command
+> for creating the admin, and how to try each account.
+
+### What was produced
+- Branch `app-admin`, from `site-ui-restyle`. Not merged, not deployed.
+- Database: `users.permissions` and `disabled_at`; `change_logs`; `products.draft`, `created_by`, `client_key`; `product_images`; `option_values.stock_qty`; `reviews.product_id`, `hidden_at`, `reply`, `replied_at`, `replied_by`.
+- Server: `App\Enums\Permission` (11), `EnsurePermission`, `App\Shop\AdminLock` with `EnsureAdminUnlocked`, `ProductEditor`, `ProductPictures`, `LogsChanges`, and the API in docs/API.md. The same permissions apply to `/ops` and the web admin.
+- `php artisan shop:admin`: creates the admin or resets the password, at a hidden prompt, 12 characters or more, asked twice.
+- App: «الإدارة» shows only what is allowed; «لوحة الأدمن» in the three-dot menu with its lock; accounts, permissions, products, pictures, preview, reviews, sales and change log.
+
+### Decisions (from → to → why)
+- Existing staff → keep see orders, change status, cancel and see sales: that is what they could do.
+- Shop status and waiter calls → follow `orders.status`: they are part of working the orders.
+- Categories → stay with the admin: not among the 11 switches.
+- Permissions in the API only → also in `/ops` and `/admin`: otherwise the website is a way around them.
+- One-time web panel link → needs the unlocked admin panel: otherwise it skips the second sign-in. An app build from before this step gets `423` there and must be updated; its other calls work as before.
+- «لوحة الإدارة» in the three-dot menu → «لوحة الأدمن», with the web panel inside it.
+- `403` signed the app out → only `401` does: a missing permission is now a normal answer.
+- Web admin passwords of 10 characters → 12, the same as the app.
+- The four texts → checked when publishing. Of 364 products, 337 have no Arabic and 349 no English description; they stay published.
+- Accounts → disabled, not deleted, in the app: the histories keep their names.
+- Stock → saved and shown; orders do not reduce it, as before.
+- Site design → unchanged. It shows the main picture only, and no replies.
+
+### Checks
+- PHP: 243 tests, all pass; every endpoint is called directly without the permission, with every other permission, and with it.
+- Flutter: `flutter analyze` clean, 20 tests, including a lost connection, a restart, the lock, and every admin screen at 360 px.
+- Not checked yet when this was written: the real phone (camera, upload over Wi-Fi, push while closed).
+
+### Problems and fixes
+- `OrdersApiTest.php` could not be created again (Windows refuses that name): restored unchanged as `OrderEndpointsTest.php`.
+- The app's draft file broke when two saves ran at once: writes now take turns. A test found it.
+- The product tests once hung before starting, then ran in 10 seconds without a change. The likely cause is OneDrive or Avast holding the test picture folder; not proven.
+- Dates with `intl` failed for the change log and reviews without locale data: replaced with a plain function.
+- `CatalogSeeder` deleted every product missing from the platform's file: it now leaves products added in the app. It still overwrites edits to the platform's own products, so do not run it after the team starts editing.
+- Real reviews exist as a table and a form, about the shop and not a product; there are none today. The list is empty and no sample was added.
+
+### For the next shop's migration
+- Build permissions, disabled accounts and the change log with the first API, before the first staff account.
+- Give every "add" a client key from the start.
+- Make the app treat `403` as a message and `401` as the end of the session.
+- Let the menu import own only what it imported.

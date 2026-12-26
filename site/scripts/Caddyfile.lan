@@ -1,6 +1,6 @@
 # Florista site (Baianati): the local site plus the dashboard app's API on this computer's Wi-Fi address, for
 # testing the app on a real phone on the same network (Step 9). Started by: serve-windows.ps1 -Lan
-# Only /api/* is served on the network address: the storefront, /ops, /admin and the local dev sign-in stay on
+# Only /api/* and /images/* are served on the network address: the storefront, /ops, /admin and the local dev sign-in stay on
 # 127.0.0.1. One more path, /florista-dashboard.apk, hands the phone build of the dashboard app to a phone on the
 # same Wi-Fi (no cable needed). FLORISTA_LAN_IP and FLORISTA_APK_DIR are set by serve-windows.ps1.
 import Caddyfile
@@ -11,6 +11,11 @@ http://{$FLORISTA_LAN_IP}:8000 {
 	handle @api {
 		root * {$FLORISTA_PUBLIC}
 		php_fastcgi 127.0.0.1:9123
+	}
+	# The shop's pictures, so the app can show them on the phone
+	handle /images/* {
+		root * {$FLORISTA_PUBLIC}
+		file_server
 	}
 	handle /florista-dashboard.apk {
 		root * {$FLORISTA_APK_DIR}

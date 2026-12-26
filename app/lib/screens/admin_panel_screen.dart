@@ -57,7 +57,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       });
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _phase = e.offline ? _Phase.offline : (e.unauthorized ? _Phase.expired : _Phase.failed));
+      setState(() => _phase = e.offline ? _Phase.offline : (e.unauthorized || e.forbidden ? _Phase.expired : _Phase.failed));
     }
   }
 
@@ -101,7 +101,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(tr(context, 'admin_panel')),
+          title: Text(tr(context, 'web_panel'), style: const TextStyle(fontSize: 17)),
           leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _back),
           actions: [
             if (_phase == _Phase.ready)

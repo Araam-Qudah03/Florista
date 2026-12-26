@@ -31,7 +31,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => __('ops.login_throttled', ['s' => RateLimiter::availableIn($key)])])->status(429);
         }
 
-        $user = User::where('email', $data['email'])->whereNotNull('role')->first();
+        $user = User::where('email', $data['email'])->whereNotNull('role')->whereNull('disabled_at')->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             RateLimiter::hit($key, 60);

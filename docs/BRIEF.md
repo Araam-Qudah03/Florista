@@ -358,3 +358,10 @@ Homepage: entrance → «ما هي المناسبة؟» (wedding 140, graduation
 
 ### 8.14 Final homepage adjustments (added 2026-12-22, Step 4s, Baianati's request)
 Homepage: entrance (no buttons) → «ما هي المناسبة؟» (… «حب» 144) → «أصناف» → «الأكثر مبيعاً» → «مختارات فلوريستا» → «شو بيحكوا زبائننا؟» (3 approved reviews at most) → «طرق الطلب». «مجموعاتنا» is not on the homepage.
+
+### 8.15 Management and admin in the phone app (added 2026-12-26, Baianati's request)
+From: two roles, staff for the orders and the owner for everything, with products managed on the web only. To: the owner is the admin; each staff account ("management") has 11 switches; products, pictures, reviews and sales are managed in the app; accounts, permissions and the change log are in «لوحة الأدمن», which asks for the password again and locks after 10 idle minutes. Why: Baianati's request.
+- Existing staff keep what they had; a new account starts with nothing. The last admin cannot be disabled or downgraded.
+- A new product is a draft until both names, both descriptions and a price exist. A product in an order is hidden, never deleted.
+- Reviews can be approved, hidden and answered, never written or changed. There are none today.
+- Unchanged on the website: the design, one picture a product, no replies, and stock that does not stop sales.

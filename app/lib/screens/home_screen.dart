@@ -6,7 +6,9 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/order_card.dart';
 import '../widgets/shop_status.dart';
-import 'admin_panel_screen.dart';
+import '../api/admin_models.dart';
+import 'admin/admin_area_screen.dart';
+import 'admin/admin_guard.dart';
 import 'admin_tab.dart';
 import 'order_screen.dart';
 import 'today_tab.dart';
@@ -21,7 +23,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _tab = 0;
+  /// The tab by name: the tabs change when the admin changes this account's permissions.
+  String _tab = 'live';
 
   @override
   void initState() {
@@ -52,7 +55,27 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final owner = state.user?.isOwner ?? false;
+    final user = state.user;
+    final orders = user?.can(Can.ordersView) ?? false;
+    final tabs = <String, ({Widget body, NavigationDestination button})>{
+      if (orders)
+        'live': (
+          body: const _LiveTab(),
+          button: NavigationDestination(
+            icon: Badge(isLabelVisible: state.pendingCount > 0, label: Text('${state.pendingCount}'), child: const Icon(Icons.receipt_long)),
+            label: tr(context, 'tab_live'),
+          ),
+        ),
+      if (orders)
+        'today': (body: const TodayTab(), button: NavigationDestination(icon: const Icon(Icons.today), label: tr(context, 'tab_today'))),
+      if (AdminTab.showsFor(user))
+        'admin': (
+          body: const AdminTab(),
+          button: NavigationDestination(icon: const Icon(Icons.admin_panel_settings_outlined), label: tr(context, 'tab_admin')),
+        ),
+    };
+    final names = tabs.keys.toList();
+    final selected = names.contains(_tab) ? names.indexOf(_tab) : 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -74,11 +97,11 @@ class _HomeScreenState extends State<HomeScreen> {
             color: Brand.field,
             onSelected: (value) => switch (value) {
               'lang' => state.setLocale(state.locale == 'ar' ? 'en' : 'ar'),
-              'admin' => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminPanelScreen())),
+              'admin' => Navigator.of(context).push(adminRoute((_) => const AdminAreaScreen())),
               _ => state.signOut(),
             },
             itemBuilder: (context) => [
-              if (state.user?.isOwner ?? false) PopupMenuItem(value: 'admin', child: Text(tr(context, 'admin_panel'))),
+              if (state.user?.isOwner ?? false) PopupMenuItem(value: 'admin', child: Text(tr(context, 'admin_area'))),
               PopupMenuItem(value: 'lang', child: Text(tr(context, 'language'))),
               PopupMenuItem(value: 'out', child: Text(tr(context, 'sign_out'))),
             ],
@@ -87,33 +110,30 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          ShopStatusBar(status: state.live?.shopStatus, onTap: () => showShopStatusSheet(context)),
+          ShopStatusBar(status: state.live?.shopStatus, onTap: (user?.can(Can.ordersStatus) ?? false) ? () => showShopStatusSheet(context) : null),
           if (state.offline) _Banner(tr(context, 'offline'), Brand.red),
           if (!state.push.available)
             _Banner(tr(context, 'push_off'), Brand.stone)
           else if (!state.push.permitted)
             _Banner(tr(context, 'notif_denied'), Brand.roseInk),
           Expanded(
-            child: IndexedStack(index: _tab, children: [const _LiveTab(), const TodayTab(), if (owner) const AdminTab()]),
+            child: tabs.isEmpty
+                ? const NothingAllowed()
+                : IndexedStack(
+                    index: selected,
+                    children: [for (final name in names) KeyedSubtree(key: ValueKey(name), child: tabs[name]!.body)],
+                  ),
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: state.pendingCount > 0,
-              label: Text('${state.pendingCount}'),
-              child: const Icon(Icons.receipt_long),
+      // A bar needs two places to go
+      bottomNavigationBar: names.length < 2
+          ? null
+          : NavigationBar(
+              selectedIndex: selected,
+              onDestinationSelected: (i) => setState(() => _tab = names[i]),
+              destinations: [for (final name in names) tabs[name]!.button],
             ),
-            label: tr(context, 'tab_live'),
-          ),
-          NavigationDestination(icon: const Icon(Icons.today), label: tr(context, 'tab_today')),
-          if (owner) NavigationDestination(icon: const Icon(Icons.admin_panel_settings_outlined), label: tr(context, 'tab_admin')),
-        ],
-      ),
     );
   }
 }

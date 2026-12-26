@@ -1,7 +1,7 @@
 # florista_dashboard
 
-أزهار فلوريستا shop dashboard (Baianati): the team's Android app for live orders, waiter calls, today's orders and
-the receiving switch. It talks to the site only through the API in `docs/API.md`.
+أزهار فلوريستا shop dashboard (Baianati): the team's Android app for live orders, today's orders, the
+shop status, products, reviews, sales and accounts. It talks to the site only through the API in `docs/API.md`.
 
 ## Build
 
@@ -20,3 +20,14 @@ On this Windows PC Avast scans HTTPS, so Gradle needs Windows' certificate store
 
 `android/app/google-services.json` (Firebase) is never committed. Without it the app builds and works on polling
 only, and shows the "push off" banner.
+
+## Accounts
+
+- **Admin** (role `owner`): everything. Created or reset in `site/` with `php artisan shop:admin`; the password is typed
+  at a hidden prompt.
+- **Management** (role `staff`): what the admin turns on in «لوحة الأدمن» > «الحسابات والصلاحيات».
+
+«الإدارة» in the bottom bar lists only what the account may use. «لوحة الأدمن» in the three-dot menu asks for the admin's
+email and password again and locks after 10 minutes without use. The site checks every request itself.
+
+A new product that is not fully on the site is kept in the app's private folder (`lib/services/product_draft_store.dart`).

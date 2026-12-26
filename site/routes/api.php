@@ -1,18 +1,26 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AccountController;
+use App\Http\Controllers\Api\V1\Admin\ChangeLogController;
+use App\Http\Controllers\Api\V1\Admin\UnlockController;
 use App\Http\Controllers\Api\V1\AdminLoginLinkController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\ProductImageController;
 use App\Http\Controllers\Api\V1\ReceivingController;
+use App\Http\Controllers\Api\V1\ReviewController;
+use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\ShopStatusController;
 use App\Http\Controllers\Api\V1\WaiterCallController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| API for the shop's dashboard app (Flutter, Android first). Sanctum bearer tokens; team accounts only.
+| API for the shop's dashboard app (Flutter, Android first). Sanctum bearer tokens; active team accounts only.
+| Every route names the permission it needs (App\Enums\Permission); the owner (admin) has them all.
 | Documented in docs/API.md.
 */
 Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (): void {
@@ -23,21 +31,27 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::get('/me', [AuthController::class, 'me'])->name('me');
 
         Route::post('/admin/login-link', [AdminLoginLinkController::class, 'store'])
-            ->middleware(['owner', 'throttle:6,1'])->name('admin.login-link');
+            ->middleware(['owner', 'admin.unlocked', 'throttle:6,1'])->name('admin.login-link');
 
         Route::get('/live', LiveController::class)->name('live');
 
-        Route::get('/orders/today', [OrderController::class, 'today'])->name('orders.today');
-        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-        Route::post('/orders/{order}/accept', [OrderController::class, 'accept'])->name('orders.accept');
-        Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
-        Route::post('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
-        Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+        Route::middleware('permission:orders.view')->group(function (): void {
+            Route::get('/orders/today', [OrderController::class, 'today'])->name('orders.today');
+            Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+            Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+            Route::get('/waiter-calls', [WaiterCallController::class, 'index'])->name('waiter-calls.index');
+        });
+        Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('permission:orders.cancel')->name('orders.cancel');
+        Route::middleware('permission:orders.status')->group(function (): void {
+            Route::post('/orders/{order}/accept', [OrderController::class, 'accept'])->name('orders.accept');
+            Route::post('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
+            Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');
+            Route::put('/settings/receiving', [ReceivingController::class, 'update'])->name('receiving.update');
+            Route::put('/settings/shop-status', [ShopStatusController::class, 'update'])->name('shop-status.update');
+        });
 
         Route::get('/settings/receiving', [ReceivingController::class, 'show'])->name('receiving.show');
-        Route::put('/settings/receiving', [ReceivingController::class, 'update'])->name('receiving.update');
         Route::get('/settings/shop-status', [ShopStatusController::class, 'show'])->name('shop-status.show');
-        Route::put('/settings/shop-status', [ShopStatusController::class, 'update'])->name('shop-status.update');
 
         Route::middleware('owner')->prefix('categories')->name('categories.')->group(function (): void {
             Route::get('/', [CategoryController::class, 'index'])->name('index');
@@ -48,8 +62,44 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
         });
 
-        Route::get('/waiter-calls', [WaiterCallController::class, 'index'])->name('waiter-calls.index');
-        Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');
+        Route::middleware('permission:products.view')->prefix('products')->name('products.')->group(function (): void {
+            Route::get('/', [ProductController::class, 'index'])->name('index');
+            Route::get('/categories', [ProductController::class, 'categories'])->name('categories');
+            Route::post('/', [ProductController::class, 'store'])->middleware('permission:products.add')->name('store');
+            Route::get('/{product}', [ProductController::class, 'show'])->whereNumber('product')->name('show');
+            Route::put('/{product}', [ProductController::class, 'update'])->name('update');
+            Route::post('/{product}/publish', [ProductController::class, 'publish'])->name('publish');
+            Route::put('/{product}/visibility', [ProductController::class, 'visibility'])->middleware('permission:products.hide')->name('visibility');
+            Route::delete('/{product}', [ProductController::class, 'destroy'])->middleware('owner')->name('destroy');
+            Route::post('/{product}/images', [ProductImageController::class, 'store'])->name('images.store');
+            Route::put('/{product}/images', [ProductImageController::class, 'update'])->name('images.update');
+            Route::delete('/{product}/images/{image}', [ProductImageController::class, 'destroy'])->name('images.destroy');
+        });
+
+        Route::middleware('permission:reviews.manage')->prefix('reviews')->name('reviews.')->group(function (): void {
+            Route::get('/', [ReviewController::class, 'index'])->name('index');
+            Route::post('/{review}/approve', [ReviewController::class, 'approve'])->name('approve');
+            Route::post('/{review}/hide', [ReviewController::class, 'hide'])->name('hide');
+            Route::put('/{review}/reply', [ReviewController::class, 'reply'])->name('reply');
+        });
+
+        Route::get('/sales', SalesController::class)->middleware('permission:sales.view')->name('sales');
+
+        // «لوحة الأدمن»: the owner, after typing the password again (App\Shop\AdminLock)
+        Route::middleware('owner')->prefix('admin')->name('admin.')->group(function (): void {
+            Route::post('/unlock', [UnlockController::class, 'store'])->middleware('throttle:10,1')->name('unlock');
+            Route::delete('/unlock', [UnlockController::class, 'destroy'])->name('lock');
+
+            Route::middleware('admin.unlocked')->group(function (): void {
+                Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+                Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+                Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update');
+                Route::put('/accounts/{account}/password', [AccountController::class, 'password'])->name('accounts.password');
+                Route::post('/accounts/{account}/disable', [AccountController::class, 'disable'])->name('accounts.disable');
+                Route::post('/accounts/{account}/enable', [AccountController::class, 'enable'])->name('accounts.enable');
+                Route::get('/changes', ChangeLogController::class)->name('changes');
+            });
+        });
 
         Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
         Route::delete('/devices', [DeviceController::class, 'destroy'])->name('devices.destroy');

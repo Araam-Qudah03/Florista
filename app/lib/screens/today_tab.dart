@@ -61,8 +61,7 @@ class _TodayTabState extends State<TodayTab> {
           Row(
             children: [
               _Stat(tr(context, 'orders_count'), '${data.count}'),
-              const SizedBox(width: 10),
-              _Stat(tr(context, 'sales'), money(context, data.sales), highlight: true),
+              if (!data.salesHidden) ...[const SizedBox(width: 10), _Stat(tr(context, 'sales'), money(context, data.sales), highlight: true)],
             ],
           ),
           const SizedBox(height: 10),

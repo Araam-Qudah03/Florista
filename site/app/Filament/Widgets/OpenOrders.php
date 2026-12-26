@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\Permission;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use App\Shop\Money;
@@ -17,6 +18,11 @@ class OpenOrders extends TableWidget
     protected static ?int $sort = 2;
 
     protected int|string|array $columnSpan = 'full';
+
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->allows(Permission::OrdersView);
+    }
 
     public function table(Table $table): Table
     {

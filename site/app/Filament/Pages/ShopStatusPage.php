@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\Permission;
 use App\Shop\ShopStatus;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -39,7 +40,7 @@ class ShopStatusPage extends Page
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->isStaff();
+        return (bool) auth()->user()?->allows(Permission::OrdersStatus);
     }
 
     public static function getNavigationGroup(): string

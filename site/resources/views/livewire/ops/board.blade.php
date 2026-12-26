@@ -18,6 +18,7 @@
           <span>+{{ $shop['extra_minutes'] }} {{ __('ops.min') }} · {{ $shop['ends_at'] ? __('ops.time_left', ['m' => (int) ceil($shop['ends_in_seconds'] / 60)]) : __('ops.until_off') }}</span>
         @endif
       </div>
+      @if ($canMove)
       <div class="ops-status-btns">
         <button type="button" wire:click="setOpen" @class(['on' => $shop['status'] === 'open'])>{{ __('ops.status_open') }}</button>
         <button type="button" wire:click="setBusy" @class(['on' => $shop['status'] === 'busy'])>{{ __('ops.status_busy') }}</button>
@@ -41,6 +42,7 @@
         </label>
         <button type="button" class="ops-status-set" wire:click="setBusy">{{ __('ops.busy_set') }}</button>
       </div>
+      @endif
       @if ($shop['changed_by'])
         <small class="ops-status-by">{{ __('ops.last_change', ['who' => $shop['changed_by'], 'when' => \Illuminate\Support\Carbon::parse($shop['changed_at'])->timezone(config('app.timezone'))->format('H:i')]) }}</small>
       @endif
@@ -49,7 +51,7 @@
       <span>{{ __('ops.new') }} <b>{{ $pending->count() }}</b></span>
       <span>{{ __('ops.working') }} <b>{{ $working->count() }}</b></span>
       <span>{{ __('ops.done_today') }} <b>{{ $completedToday }}</b></span>
-      <span>{{ __('ops.sales_today') }} <b>{{ Money::format($salesToday) }}</b></span>
+      @if ($salesToday !== null)<span>{{ __('ops.sales_today') }} <b>{{ Money::format($salesToday) }}</b></span>@endif
     </div>
   </div>
   <p class="ops-sound-hint" id="soundHint">{{ __('ops.sound_hint') }}</p>
@@ -63,7 +65,7 @@
           <b>{{ $call->salesUnit->label() }}</b>
           <small>{{ $age($call->created_at) }}</small>
           @if ($call->note)<span class="note">{{ $call->note }}</span>@endif
-          <button type="button" class="btn primary xs" wire:click="handleCall({{ $call->id }})">{{ __('ops.call_done') }}</button>
+          @if ($canMove)<button type="button" class="btn primary xs" wire:click="handleCall({{ $call->id }})">{{ __('ops.call_done') }}</button>@endif
         </div>
       @endforeach
     </section>
@@ -95,12 +97,12 @@
             @if ($o->notes)<p class="note">📝 {{ $o->notes }}</p>@endif
             <p class="tot">{{ Money::format((float) $o->total) }}</p>
             <footer>
-              @if ($o->status === OrderStatus::Pending)
+              @if ($canMove && $o->status === OrderStatus::Pending)
                 <button type="button" class="btn primary sm" wire:click="accept({{ $o->id }})">{{ __('ops.accept') }}</button>
-              @elseif ($next)
+              @elseif ($canMove && $next)
                 <button type="button" class="btn primary sm" wire:click="advance({{ $o->id }})">{{ __('ops.next.'.$next->value) }}</button>
               @endif
-              <button type="button" class="btn outline sm" wire:click="openCancel({{ $o->id }})">{{ __('ops.cancel') }}</button>
+              @if ($canCancel)<button type="button" class="btn outline sm" wire:click="openCancel({{ $o->id }})">{{ __('ops.cancel') }}</button>@endif
               <button type="button" class="btn ghost sm" wire:click="showDetails({{ $o->id }})">{{ __('ops.details') }}</button>
             </footer>
           </article>

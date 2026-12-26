@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-class OrdersApiTest extends TestCase
+class OrderEndpointsTest extends TestCase
 {
     use RefreshDatabase;
 

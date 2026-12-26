@@ -6,6 +6,7 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'admin/admin_guard.dart';
 import 'category_form_screen.dart';
 
 /// The menu categories in menu order: Arabic and English names, product count and the "ظاهر بالمنيو" switch.
@@ -46,7 +47,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   Future<void> _open([ShopCategory? category]) async {
-    final result = await Navigator.of(context).push<Object?>(MaterialPageRoute(builder: (_) => CategoryFormScreen(category: category)));
+    final result = await Navigator.of(context).push<Object?>(AdminGuard.routeFrom(context, (_) => CategoryFormScreen(category: category)));
     if (!mounted) return;
     if (result is ShopCategory) toast(context, tr(context, 'cat_saved'));
     if (result == 'deleted') toast(context, tr(context, 'cat_deleted'));

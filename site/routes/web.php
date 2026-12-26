@@ -76,11 +76,11 @@ Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function ():
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
     Route::middleware(['auth', 'staff'])->group(function (): void {
-        Route::livewire('/', Board::class)->name('board');
+        Route::livewire('/', Board::class)->middleware('permission:orders.view')->name('board');
         Route::get('/qr', [QrController::class, 'index'])->name('qr');
         Route::get('/qr/{salesUnit}.svg', [QrController::class, 'download'])->name('qr.download');
-        Route::get('/orders/{order}/receipt', ReceiptController::class)->name('receipt');
-        Route::get('/orders/{order}/print', PrintOrderController::class)->name('print');
+        Route::get('/orders/{order}/receipt', ReceiptController::class)->middleware('permission:orders.view')->name('receipt');
+        Route::get('/orders/{order}/print', PrintOrderController::class)->middleware('permission:orders.view')->name('print');
     });
 });
 

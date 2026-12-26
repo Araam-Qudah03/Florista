@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\AdminLoginLink;
 use App\Models\User;
+use App\Shop\AdminLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -16,6 +17,7 @@ class AdminLoginLinkApiTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $token = $owner->createToken('phone')->plainTextToken;
+        $this->unlock($owner, $token);
 
         $response = $this->withToken($token)->postJson('/api/v1/admin/login-link')->assertCreated()
             ->assertJsonPath('expires_in', 60)
@@ -48,6 +50,7 @@ class AdminLoginLinkApiTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $token = $owner->createToken('phone')->plainTextToken;
+        $this->unlock($owner, $token);
         $url = $this->withToken($token)->postJson('/api/v1/admin/login-link')->json('url');
 
         $this->freshBrowser();
@@ -74,6 +77,7 @@ class AdminLoginLinkApiTest extends TestCase
         Carbon::setTestNow('2026-12-26 12:00:00');
         $owner = User::factory()->owner()->create();
         $token = $owner->createToken('phone')->plainTextToken;
+        $this->unlock($owner, $token);
         $url = $this->withToken($token)->postJson('/api/v1/admin/login-link')->json('url');
 
         Carbon::setTestNow('2026-12-26 12:01:01');
@@ -88,8 +92,10 @@ class AdminLoginLinkApiTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $token = $owner->createToken('phone')->plainTextToken;
+        $this->unlock($owner, $token);
         $url = $this->withToken($token)->postJson('/api/v1/admin/login-link')->json('url');
 
+        User::factory()->owner()->create();
         $owner->update(['role' => 'staff']);
 
         $this->freshBrowser();
@@ -101,6 +107,7 @@ class AdminLoginLinkApiTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $token = $owner->createToken('phone')->plainTextToken;
+        $this->unlock($owner, $token);
 
         $this->withToken($token)->postJson('/api/v1/admin/login-link')->assertCreated();
         $this->withToken($token)->postJson('/api/v1/admin/login-link')->assertCreated();
@@ -112,11 +119,28 @@ class AdminLoginLinkApiTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $token = $owner->createToken('phone')->plainTextToken;
+        $this->unlock($owner, $token);
         $url = $this->withToken($token)->postJson('/api/v1/admin/login-link')->json('url');
         $secret = basename($url);
 
         $this->assertDatabaseMissing('admin_login_links', ['token_hash' => $secret]);
         $this->assertDatabaseHas('admin_login_links', ['token_hash' => AdminLoginLink::hashOf($secret)]);
+    }
+
+    public function test_a_locked_admin_panel_gives_no_link(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $token = $owner->createToken('phone')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/v1/admin/login-link')->assertStatus(423)->assertJsonPath('code', 'admin_locked');
+        $this->assertDatabaseCount('admin_login_links', 0);
+    }
+
+    /** The admin types the password again, as in the app. */
+    private function unlock(User $owner, string $token): void
+    {
+        $secret = $this->withToken($token)->postJson('/api/v1/admin/unlock', ['email' => $owner->email, 'password' => 'password'])->assertCreated()->json('unlock');
+        $this->withHeader(AdminLock::HEADER, $secret);
     }
 
     /** A new browser: no session and no signed-in user. */

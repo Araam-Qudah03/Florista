@@ -13,7 +13,7 @@ Color shopStatusColor(ShopStatus status) => switch (status.status) {
   _ => Brand.sage,
 };
 
-/// The shop status on top of the live screen. Tap to change it; owner and staff both can.
+/// The shop status on top of the live screen. Tap to change it, when the account may.
 class ShopStatusBar extends StatelessWidget {
   const ShopStatusBar({super.key, required this.status, required this.onTap});
 
@@ -41,7 +41,7 @@ class ShopStatusBar extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color),
                 ),
               ),
-              if (shown != null) Icon(Icons.tune, color: color, size: 20),
+              if (shown != null && onTap != null) Icon(Icons.tune, color: color, size: 20),
             ],
           ),
         ),

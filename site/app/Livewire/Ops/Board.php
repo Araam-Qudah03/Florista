@@ -3,6 +3,7 @@
 namespace App\Livewire\Ops;
 
 use App\Enums\OrderStatus;
+use App\Enums\Permission;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WaiterCall;
@@ -58,7 +59,7 @@ class Board extends Component
 
     public function openCancel(int $id): void
     {
-        $this->staff();
+        $this->staff(Permission::OrdersCancel);
         $this->resetValidation();
         $this->cancelReason = '';
         $this->cancelId = $id;
@@ -116,7 +117,7 @@ class Board extends Component
         $call = WaiterCall::find($id);
 
         if ($call) {
-            LiveOrders::handleCall($call, $this->staff());
+            LiveOrders::handleCall($call, $this->staff(Permission::OrdersStatus));
         }
     }
 
@@ -130,7 +131,7 @@ class Board extends Component
 
     public function render(): View
     {
-        $this->staff();
+        $user = $this->staff();
         unset($this->details);
 
         ['pending' => $pending, 'working' => $working, 'calls' => $calls] = LiveOrders::now();
@@ -142,7 +143,9 @@ class Board extends Component
             'calls' => $calls,
             'shop' => ShopStatus::payload(),
             'completedToday' => (clone $today)->count(),
-            'salesToday' => (float) (clone $today)->sum('total'),
+            'salesToday' => $user->allows(Permission::SalesView) ? (float) (clone $today)->sum('total') : null,
+            'canMove' => $user->allows(Permission::OrdersStatus),
+            'canCancel' => $user->allows(Permission::OrdersCancel),
             'ring' => $pending->count() + $calls->count(),
             'latestKey' => $pending->max('id').'-'.$calls->max('id'),
         ])->extends('layouts.ops', ['title' => __('ops.title')])->section('content');
@@ -150,25 +153,26 @@ class Board extends Component
 
     private function changeStatus(string $status, ?int $extraMinutes = null, ?int $durationMinutes = null): void
     {
-        ShopStatus::change($status, $extraMinutes, $durationMinutes, $this->staff(), 'ops');
+        ShopStatus::change($status, $extraMinutes, $durationMinutes, $this->staff(Permission::OrdersStatus), 'ops');
     }
 
     private function move(int $id, OrderStatus $to, ?string $reason = null): void
     {
+        $user = $this->staff($to === OrderStatus::Cancelled ? Permission::OrdersCancel : Permission::OrdersStatus);
         $order = Order::findOrFail($id);
 
         try {
-            $order->moveTo($to, $this->staff(), $reason);
+            $order->moveTo($to, $user, $reason);
             $this->flash = '';
         } catch (InvalidArgumentException) {
             $this->flash = __('ops.stale', ['n' => $order->number]);
         }
     }
 
-    private function staff(): User
+    private function staff(Permission $permission = Permission::OrdersView): User
     {
         $user = auth()->user();
-        abort_unless($user instanceof User && $user->isStaff(), 403);
+        abort_unless($user instanceof User && $user->allows($permission), 403, __('admin.no_permission'));
 
         return $user;
     }

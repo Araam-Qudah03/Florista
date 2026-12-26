@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\UserRole;
 use App\Models\User;
 
 /**
@@ -18,7 +17,7 @@ class UserPolicy
     {
         return $this->ownerDelete($user, $account)
             && ! $account->is($user)
-            && ! ($account->role === UserRole::Owner && User::where('role', UserRole::Owner)->count() <= 1);
+            && ! $account->isLastOwner();
     }
 
     public function deleteAny(User $user): bool

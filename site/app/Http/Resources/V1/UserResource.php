@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role?->value,
             'role_label' => $this->role?->label(),
+            'permissions' => $this->allowed(),
             'locale' => $this->locale,
         ];
     }

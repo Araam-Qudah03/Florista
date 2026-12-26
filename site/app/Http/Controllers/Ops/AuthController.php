@@ -42,7 +42,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => __('ops.login_throttled', ['s' => RateLimiter::availableIn($key)])]);
         }
 
-        if (! Auth::attempt($credentials + [fn (Builder $query) => $query->whereNotNull('role')], $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials + [fn (Builder $query) => $query->whereNotNull('role')->whereNull('disabled_at')], $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
             throw ValidationException::withMessages(['email' => __('ops.login_failed')]);
         }
@@ -60,7 +60,7 @@ class AuthController extends Controller
     {
         abort_unless(app()->environment('local'), 404);
 
-        $user = User::where('email', DevStaffSeeder::EMAIL)->whereNotNull('role')->first();
+        $user = User::where('email', DevStaffSeeder::EMAIL)->whereNotNull('role')->whereNull('disabled_at')->first();
         abort_unless($user, 404);
 
         Auth::login($user);

@@ -13,7 +13,7 @@ class EnsureOwner
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->isOwner(), 403);
+        abort_unless($request->user()?->isOwner(), 403, __('admin.no_permission'));
 
         return $next($request);
     }

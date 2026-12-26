@@ -87,7 +87,8 @@ class CatalogSeeder extends Seeder
             $this->seedOptions($item['id'], $item['options']);
         }
 
-        Product::whereNotIn('id', array_column($products, 'id'))->delete();
+        // Products added in the app are the shop's own (they carry a client key): the file never removes them
+        Product::whereNotIn('id', array_column($products, 'id'))->whereNull('client_key')->delete();
     }
 
     /**
@@ -151,6 +152,6 @@ class CatalogSeeder extends Seeder
             Product::find($item['id'])->categories()->sync($links);
         }
 
-        Category::whereNotIn('id', array_column($categories, 'id'))->delete();
+        Category::whereNotIn('id', array_column($categories, 'id'))->whereNotIn('id', Product::select('category_id'))->delete();
     }
 }

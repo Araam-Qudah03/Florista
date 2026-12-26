@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n_admin.dart';
 import 'state/app_state.dart';
 
 /// App texts in Arabic (default) and English. Labels that come from the site (statuses, channels, payment)
@@ -137,6 +138,10 @@ const _strings = <String, Map<String, String>>{
 
 String tr(BuildContext context, String key) => trFor(AppScope.of(context).locale, key);
 
-String trFor(String locale, String key) => _strings[key]?[locale] ?? _strings[key]?['ar'] ?? key;
+String trFor(String locale, String key) {
+  final text = _strings[key] ?? adminStrings[key];
+
+  return text?[locale] ?? text?['ar'] ?? key;
+}
 
 String money(BuildContext context, double value) => '${value.toStringAsFixed(2)} ${tr(context, 'jod')}';

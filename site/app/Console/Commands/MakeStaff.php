@@ -44,8 +44,18 @@ class MakeStaff extends Command
             return self::FAILURE;
         }
 
+        if ($role === UserRole::Owner && mb_strlen($password) < 12) {
+            $this->error('An owner needs a password of at least 12 characters. Use shop:admin.');
+
+            return self::FAILURE;
+        }
+
         $user = User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => $password, 'role' => $role]);
         $this->info("Team account ready: {$user->email} ({$role->value})");
+
+        if ($role === UserRole::Staff && $user->allowed() === []) {
+            $this->warn('It has no permissions yet. The admin turns them on in the app: لوحة الأدمن > الحسابات.');
+        }
 
         return self::SUCCESS;
     }

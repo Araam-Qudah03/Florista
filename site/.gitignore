@@ -29,3 +29,6 @@ Thumbs.db
 /public/css/filament
 /public/fonts/filament
 /public/js/filament
+
+# Pictures uploaded from the app (the shop's own data, not code)
+/public/images/products-full/up-*

@@ -55,7 +55,7 @@ final class OrderActions
             ->icon(Heroicon::OutlinedXCircle)
             ->color('danger')
             ->visible(fn (Order $record): bool => $record->status->isOpen())
-            ->authorize(fn (Order $record): bool => self::user()->can('work', $record))
+            ->authorize(fn (Order $record): bool => self::user()->can('cancel', $record))
             ->modalHeading(fn (Order $record): string => __('admin.order.cancel').' #'.$record->number)
             ->schema([
                 Textarea::make('reason')->label(__('admin.order.cancel_reason'))->required()->minLength(3)->maxLength(300),

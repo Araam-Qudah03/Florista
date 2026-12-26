@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Permission;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -45,11 +46,24 @@ class UserFactory extends Factory
     }
 
     /**
-     * A shop team account that opens the live orders screen.
+     * A staff account from before permissions existed: it works the orders and sees the day's sales.
      */
     public function staff(): static
     {
-        return $this->state(['role' => UserRole::Staff]);
+        return $this->allowedTo(...Permission::existingStaff());
+    }
+
+    /**
+     * A staff account with exactly these permissions; none means a new account.
+     */
+    public function allowedTo(Permission ...$permissions): static
+    {
+        return $this->state(['role' => UserRole::Staff, 'permissions' => array_column($permissions, 'value')]);
+    }
+
+    public function disabled(): static
+    {
+        return $this->state(['disabled_at' => now()]);
     }
 
     public function owner(): static

@@ -5,6 +5,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../api/admin_models.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../services/alarm.dart';
@@ -13,11 +14,13 @@ import '../services/push.dart';
 /// Everything the screens share: the signed-in account, the language, the live orders (polled every few seconds,
 /// refreshed at once on a push) and the alarm.
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState({required this.navigatorKey});
+  AppState({required this.navigatorKey, ApiClient? api}) : api = api ?? ApiClient() {
+    this.api.onLocked = () => lockAdmin(tellSite: false);
+  }
 
   final GlobalKey<NavigatorState> navigatorKey;
-  final api = ApiClient();
-  final alarm = Alarm();
+  final ApiClient api;
+  late final alarm = Alarm();
   final push = Push();
   final _storage = const FlutterSecureStorage();
 
@@ -33,6 +36,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Set when a notification was tapped: the home screen opens this order.
   String? openOrderRequest;
+
+  /// «لوحة الأدمن» is open: the admin typed the password again less than 10 idle minutes ago.
+  bool adminUnlocked = false;
+  static const adminIdle = Duration(minutes: 10);
+  DateTime _adminUsedAt = DateTime.now();
+  Timer? _adminTimer;
 
   Timer? _timer;
   bool _refreshing = false;
@@ -63,7 +72,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
           await _clearSession();
         } else {
           // Offline at start: keep the saved session and keep trying.
-          user = TeamUser(name: '', email: '', role: 'staff', roleLabel: '', locale: locale);
+          user = TeamUser(name: '', email: '', role: 'staff', roleLabel: '', locale: locale, permissions: {...Can.oldStaff});
         }
       }
       // The live screen shows at once; the first refresh and the push registration follow.
@@ -82,6 +91,44 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  Future<void> unlockAdmin(String email, String password) async {
+    await api.unlockAdmin(email.trim(), password);
+    _adminUsedAt = DateTime.now();
+    adminUnlocked = true;
+    _adminTimer?.cancel();
+    _adminTimer = Timer.periodic(const Duration(seconds: 10), (_) => _checkAdminIdle());
+    notifyListeners();
+  }
+
+  /// Any touch inside the admin panel starts its 10 minutes again.
+  void touchAdmin() {
+    _checkAdminIdle();
+    if (adminUnlocked) _adminUsedAt = DateTime.now();
+  }
+
+  void _checkAdminIdle() {
+    if (adminUnlocked && DateTime.now().difference(_adminUsedAt) >= adminIdle) lockAdmin();
+  }
+
+  /// Locks the admin panel and ends the web panel's session, which lives in the WebView's cookies.
+  void lockAdmin({bool tellSite = true}) {
+    if (!adminUnlocked) return;
+    adminUnlocked = false;
+    _adminTimer?.cancel();
+    api.unlock = null;
+    if (tellSite) unawaited(api.lockAdmin().catchError((_) {}));
+    unawaited(_clearWebPanel());
+    notifyListeners();
+  }
+
+  Future<void> _clearWebPanel() async {
+    try {
+      await CookieManager.instance().deleteAllCookies();
+    } catch (_) {
+      // The web panel was never opened.
+    }
+  }
+
   Future<void> signOut() async {
     final token = push.token;
     try {
@@ -91,7 +138,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       // Sign out on the phone even when the server cannot be reached.
     }
     // The web admin's session lives in the WebView's cookies: clear them with the sign-out.
-    await CookieManager.instance().deleteAllCookies();
+    await _clearWebPanel();
     await _clearSession();
   }
 
@@ -121,6 +168,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await alarm.update(shouldRing: false);
     await _storage.delete(key: 'token');
     api.token = null;
+    api.unlock = null;
+    adminUnlocked = false;
+    _adminTimer?.cancel();
+    // Screens opened over the home screen belong to the account that left
+    navigatorKey.currentState?.popUntil((route) => route.isFirst);
     user = null;
     live = null;
     notifyListeners();
@@ -138,6 +190,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       final data = await api.live();
       if (live == null || live!.pollSeconds != data.pollSeconds) _startPolling(data.pollSeconds);
       live = data;
+      if (data.user != null) user = data.user;
+      if (!(user?.isOwner ?? false)) lockAdmin(tellSite: false);
       offline = false;
       updatedAt = DateTime.now();
     } on ApiException catch (e) {
@@ -190,13 +244,17 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) refreshLive();
+    if (state == AppLifecycleState.resumed) {
+      _checkAdminIdle();
+      refreshLive();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _adminTimer?.cancel();
     alarm.dispose();
     super.dispose();
   }

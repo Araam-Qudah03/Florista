@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\OrderStatus;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\OrderResource;
 use App\Models\Order;
@@ -22,18 +23,21 @@ class OrderController extends Controller
     /**
      * Today's orders (shop time), newest first, every status, with the day's count and sales.
      */
-    public function today(): JsonResponse
+    public function today(Request $request): JsonResponse
     {
+        $seesSales = $request->user()->allows(Permission::SalesView);
         $orders = Order::with(['lines', 'salesUnit'])->where('created_at', '>=', today())->latest('id')->get();
         $kept = $orders->where('status', '!=', OrderStatus::Cancelled);
 
         return response()->json([
             'date' => today()->toDateString(),
+            'sales_hidden' => ! $seesSales,
             'summary' => [
                 'orders' => $kept->count(),
                 'cancelled' => $orders->count() - $kept->count(),
                 'open' => $orders->filter(fn (Order $order): bool => $order->status->isOpen())->count(),
-                'sales' => round((float) $kept->sum('total'), 2),
+                // Older builds need a number here; "sales_hidden" tells the app not to show it
+                'sales' => $seesSales ? round((float) $kept->sum('total'), 2) : 0,
             ],
             'data' => OrderResource::collection($orders),
         ]);

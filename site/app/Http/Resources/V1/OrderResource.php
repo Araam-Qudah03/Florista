@@ -3,6 +3,7 @@
 namespace App\Http\Resources\V1;
 
 use App\Enums\OrderChannel;
+use App\Enums\Permission;
 use App\Models\Order;
 use App\Models\OrderStatusChange;
 use Illuminate\Http\Request;
@@ -38,7 +39,9 @@ class OrderResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $next = $this->status->next($this->channel);
+        // Without the permission there is no next step and no cancel, so older builds hide the buttons too
+        $moves = $request->user()?->allows(Permission::OrdersStatus) ?? false;
+        $next = $moves ? $this->status->next($this->channel) : null;
 
         return [
             'id' => $this->id,
@@ -50,7 +53,7 @@ class OrderResource extends JsonResource
             'status_label' => $this->status->label(),
             'next_status' => $this->status->isOpen() && $next ? $next->value : null,
             'next_label' => $this->status->isOpen() && $next ? __('admin.order.next.'.$next->value) : null,
-            'can_cancel' => $this->status->isOpen(),
+            'can_cancel' => $this->status->isOpen() && ($request->user()?->allows(Permission::OrdersCancel) ?? false),
             'channel' => $this->channel->value,
             'channel_label' => $this->channel->label(),
             'place' => $this->channel === OrderChannel::Pickup ? null : $this->placeLabel(),

@@ -1,6 +1,8 @@
 /// Plain models for the JSON in docs/API.md.
 library;
 
+import 'admin_models.dart';
+
 double _num(dynamic value) => value is num ? value.toDouble() : double.tryParse('$value') ?? 0;
 
 /// A time from the API, or null when it is missing or unreadable.
@@ -19,7 +21,7 @@ int _newerFirst(Order a, Order b) {
 }
 
 class TeamUser {
-  TeamUser({required this.name, required this.email, required this.role, required this.roleLabel, required this.locale});
+  TeamUser({required this.name, required this.email, required this.role, required this.roleLabel, required this.locale, this.permissions = const {}});
 
   factory TeamUser.fromJson(Map<String, dynamic> json) => TeamUser(
     name: json['name'] ?? '',
@@ -27,6 +29,10 @@ class TeamUser {
     role: json['role'] ?? 'staff',
     roleLabel: json['role_label'] ?? '',
     locale: json['locale'] ?? 'ar',
+    // A site from before permissions sends none: everyone keeps what their role could do then
+    permissions: json['permissions'] is List
+        ? {for (final key in json['permissions'] as List) '$key'}
+        : {...(json['role'] == 'owner' ? Can.all : Can.oldStaff)},
   );
 
   final String name;
@@ -34,7 +40,11 @@ class TeamUser {
   final String role;
   final String roleLabel;
 
+  /// What the site allows this account now; it checks every request again itself.
+  final Set<String> permissions;
+
   bool get isOwner => role == 'owner';
+  bool can(String permission) => permissions.contains(permission);
   final String locale;
 }
 
@@ -206,6 +216,7 @@ class LiveData {
       pending = newestFirst(((json['pending'] as List?) ?? []).map((o) => Order.fromJson(o))),
       working = newestFirst(((json['working'] as List?) ?? []).map((o) => Order.fromJson(o))),
       calls = ((json['waiter_calls'] as List?) ?? []).map((c) => WaiterCall.fromJson(c)).toList(),
+      user = json['user'] is Map ? TeamUser.fromJson(Map<String, dynamic>.from(json['user'] as Map)) : null,
       pollSeconds = json['poll_seconds'] ?? 5;
 
   final bool receiving;
@@ -213,6 +224,9 @@ class LiveData {
   final List<Order> pending;
   final List<Order> working;
   final List<WaiterCall> calls;
+
+  /// The account with its present permissions, so a change by the admin shows at once.
+  final TeamUser? user;
   final int pollSeconds;
 }
 
@@ -222,13 +236,15 @@ class TodayData {
       count = json['summary']?['orders'] ?? 0,
       cancelled = json['summary']?['cancelled'] ?? 0,
       open = json['summary']?['open'] ?? 0,
-      sales = _num(json['summary']?['sales']);
+      sales = _num(json['summary']?['sales']),
+      salesHidden = json['sales_hidden'] == true;
 
   final List<Order> orders;
   final int count;
   final int cancelled;
   final int open;
   final double sales;
+  final bool salesHidden;
 }
 
 /// A menu category as the owner's admin screen shows it (GET /categories, owner only).

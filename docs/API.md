@@ -6,9 +6,10 @@ screen (`/ops`) does, plus saving the phone's push token.
 - Base URL: `https://<shop domain>/api/v1`. Locally: `http://127.0.0.1:8000/api/v1`.
 - Format: JSON. Send `Accept: application/json` on every request.
 - Language: labels (`*_label`, item names, messages) are Arabic. Send `Accept-Language: en` for English.
+- Permissions: every route needs one permission (see Accounts and permissions). The owner (admin) has them all.
 - Auth: Laravel Sanctum bearer tokens, one token per device: `Authorization: Bearer <token>`.
   Only team accounts (role `owner` or `staff`) can sign in. Tokens do not expire; they end on logout, or when the
-  owner deletes the account in the web admin.
+  account is disabled, deleted or gets a new password.
 - Rate limits: sign-in allows 10 requests a minute per IP, and 5 wrong passwords a minute per email + IP
   (then `429`). Signed-in calls allow 120 a minute per token.
 - Times are ISO 8601 in Asia/Amman (`2026-12-23T18:42:05+03:00`). Money is a number in JOD with up to 2 decimals.
@@ -18,10 +19,11 @@ screen (`/ops`) does, plus saving the phone's push token.
 | Status | When | Body |
 |---|---|---|
 | 401 | No token, or the token was revoked | `{"message": "Unauthenticated."}` |
-| 403 | The account is no longer on the team | `{"message": "..."}` |
+| 403 | The account may not do this. The session goes on: do not sign out | `{"message": "..."}` |
 | 404 | Unknown order or waiter call | `{"message": "..."}` |
 | 409 | The order changed on another device (already accepted, already moved, or closed) | `{"message": "...", "order": {Order}}` |
 | 422 | Validation | `{"message": "...", "errors": {"field": ["..."]}}` |
+| 423 | «لوحة الأدمن» is locked: ask for the email and password again | `{"message": "...", "code": "admin_locked"}` |
 | 429 | Too many requests | `{"message": "..."}` |
 
 On `409`, show the message and replace the card with the `order` returned. This is the same rule as the web
@@ -61,6 +63,9 @@ Revokes this device's token only. `204`. Call `DELETE /devices` first, so the ph
 ### GET /me
 
 `200`: `{ "data": {User} }`. Use it at app start to check the saved token.
+
+`{User}` also has `permissions`: the list of what this account may do now (every one for the owner). `GET /live`
+carries the same `{User}` in `user`, so a change by the admin reaches the app within one poll.
 
 ---
 
@@ -170,7 +175,8 @@ Every order since midnight (shop time), newest first, all statuses, for the "Tod
 }
 ```
 
-`orders` and `sales` leave out cancelled orders.
+`orders` and `sales` leave out cancelled orders. Without `sales.view`, `sales` is `0` and `sales_hidden` (next to
+`summary`) is `true`: do not show the number.
 
 ### GET /orders/{order}
 
@@ -312,7 +318,7 @@ Removes the token from this account. `204`.
 
 ### POST /admin/login-link
 
-No body. Owner only: a staff token gets `403`. Rate limit: 6 a minute per token (then `429`).
+No body. Owner only: a staff token gets `403`. The admin panel must be unlocked (`X-Admin-Unlock`), else `423`. Rate limit: 6 a minute per token (then `429`).
 
 `201`:
 
@@ -362,10 +368,81 @@ Fields in each category: `id`, `slug`, `name_ar`, `name_en`, `visible`, `sort`, 
 
 ---
 
+## Accounts and permissions
+
+| Permission | Allows |
+|---|---|
+| `orders.view` | `/live` orders and calls, `/orders/*`, `/waiter-calls`, pushes |
+| `orders.status` | accept, status, waiter call done, shop status and receiving |
+| `orders.cancel` | cancel an order |
+| `products.view` | list and open products |
+| `products.add` | add a draft, and finish or add pictures to one's own draft |
+| `products.edit` | names, descriptions, category, pictures of any product |
+| `products.price` | `price`, `old_price` |
+| `products.stock` | `stock_qty`, `available`, `option_stock` |
+| `products.hide` | hide and show a published product |
+| `reviews.manage` | reviews |
+| `sales.view` | `/sales`, and the day's sales in `/orders/today` |
+
+A permission brings the one it needs (`orders.view` or `products.view`). Categories, accounts and the change log are
+the owner's only. The same permissions apply to `/ops` and the web admin. An order's `next_status` is `null` and
+`can_cancel` is `false` for an account that may not use them, so older builds hide the buttons.
+
+### POST /admin/unlock, DELETE /admin/unlock
+
+Owner only. `{ "email": "…", "password": "…" }` of the signed-in owner → `201 { "unlock": "<secret>", "minutes": 10 }`.
+Send the secret as `X-Admin-Unlock` on the routes below. It works for this token only and ends after 10 minutes
+without a request, on `DELETE`, or with a new password. Five wrong tries a minute, then `429`. Keep it in memory only.
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/admin/accounts` | `data` (accounts) and `permissions` (`key`, `label`, `needs`) |
+| POST | `/admin/accounts` | `name`, `email`, `role` (`owner`/`staff`), `password` (12+), `permissions` (default none) |
+| PUT | `/admin/accounts/{id}` | the same without `password` |
+| PUT | `/admin/accounts/{id}/password` | `password`; signs the account out everywhere |
+| POST | `/admin/accounts/{id}/disable`, `/enable` | disabling signs out at once and stops pushes |
+| GET | `/admin/changes?page=` | who changed what and when; a password is only ever "changed" |
+
+The last active owner cannot be disabled, downgraded or deleted, and nobody disables or downgrades themselves (`422`).
+
+## Products
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/products?search=&state=&category_id=&page=` | 30 a page; `state` is `draft`, `published` or `hidden` |
+| GET | `/products/categories` | the categories for the form |
+| GET | `/products/{id}` | one product with `images`, `options`, `missing` and `can` |
+| POST | `/products` | adds a **draft**. `client_key` (UUID) is required |
+| PUT | `/products/{id}` | only the fields sent change; a field without its permission → `403`, nothing saved |
+| POST | `/products/{id}/publish` | needs content, price and stock permissions; `422` lists what is missing |
+| PUT | `/products/{id}/visibility` | `{ "shown": false }` |
+| DELETE | `/products/{id}` | owner only; `409` when it is in any order |
+| POST | `/products/{id}/images` | multipart: `image`, `client_key`, optional `colour_id` |
+| PUT | `/products/{id}/images` | `images: [{id, colour_id}]`, every picture in order; the first is the main one |
+| DELETE | `/products/{id}/images/{imageId}` | the next picture becomes the main one |
+
+- `price` is what the customer pays, `old_price` the struck-through one (optional, must be higher).
+- Publishing needs both names, both descriptions and a price. Products published before this rule stay published.
+- Repeating an add with the same `client_key` answers `200` with the first one: nothing is added twice.
+- Pictures: JPG, PNG or WebP up to 12 MB and 40 megapixels, 12 a product. The content is checked, not the name; the
+  site saves its own WebP sizes (640 and 1400 px), without the photo's hidden data.
+- `option_stock: [{id, stock_qty}]` works only for colours and sizes the product already has. Orders do not reduce stock.
+
+## Reviews and sales
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/reviews?status=&page=` | `status` is `pending`, `approved` or `hidden`; `product` is `null` for a review of the shop |
+| POST | `/reviews/{id}/approve`, `/hide` | shows it on the site, or not |
+| PUT | `/reviews/{id}/reply` | `{ "reply": "…" }`; empty removes it. The site does not show replies yet |
+| GET | `/sales?days=1` | `1`, `7` or `30`: summary, daily, channels, best sellers. No margins or customers |
+
+No route adds a review or changes its words or stars.
+
 ## Pushes
 
-The site sends a Firebase Cloud Messaging push to every device saved with `POST /devices` whose account is on
-the team, after the customer's response:
+The site sends a Firebase Cloud Messaging push to every device saved with `POST /devices` whose account is active
+and has `orders.view`, after the customer's response:
 
 | `data.type` | When | Other `data` keys | Notification |
 |---|---|---|---|

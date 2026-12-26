@@ -2,6 +2,7 @@
 
 namespace App\Shop\Push;
 
+use App\Enums\Permission;
 use App\Models\DeviceToken;
 use App\Models\Order;
 use App\Models\WaiterCall;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Pushes to every team device: a new order and a waiter call. Sent after the response, so the customer never
+ * Pushes to the devices of every active account that sees the orders: a new order and a waiter call. Sent after the response, so the customer never
  * waits for Firebase. On Android they use the app's own channel with the shop's loud alarm.
  */
 class StaffPush
@@ -78,7 +79,8 @@ class StaffPush
         }
 
         $sent = 0;
-        $devices = DeviceToken::with('user')->whereHas('user', fn ($query) => $query->whereNotNull('role'))->get();
+        $devices = DeviceToken::with('user')->get()
+            ->filter(fn (DeviceToken $device): bool => (bool) $device->user?->allows(Permission::OrdersView));
 
         foreach ($devices as $device) {
             [$title, $body] = $text($device->user->locale === 'en' ? 'en' : 'ar');

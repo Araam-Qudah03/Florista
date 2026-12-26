@@ -43,6 +43,10 @@ class StatusChip extends StatelessWidget {
 String clock(DateTime? time) =>
     time == null ? '' : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
+/// 2026-12-26
+String day(DateTime? time) =>
+    time == null ? '' : '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')}';
+
 String waited(DateTime? since, String locale) {
   if (since == null) return '';
   final minutes = DateTime.now().difference(since).inMinutes;
@@ -55,4 +59,37 @@ void toast(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// One choice from a few, in a row that scrolls.
+class FilterChips<T> extends StatelessWidget {
+  const FilterChips({super.key, required this.options, required this.selected, required this.onChanged});
+
+  final Map<T, String> options;
+  final T selected;
+  final void Function(T value) onChanged;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    child: Row(
+      children: [
+        for (final option in options.entries)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: ChoiceChip(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              label: Text(option.value),
+              selected: option.key == selected,
+              showCheckmark: false,
+              selectedColor: Brand.rose,
+              backgroundColor: Brand.card,
+              labelStyle: TextStyle(color: option.key == selected ? Brand.onRose : Brand.ink, fontSize: 15, fontWeight: FontWeight.w700),
+              onSelected: (_) => onChanged(option.key),
+            ),
+          ),
+      ],
+    ),
+  );
 }

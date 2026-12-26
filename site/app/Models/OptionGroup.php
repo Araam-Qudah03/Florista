@@ -44,6 +44,18 @@ class OptionGroup extends Model
         return $this->hasMany(OptionValue::class)->orderBy('sort')->orderBy('id');
     }
 
+    /** "colour", "size" or null, by the group's name. */
+    public function kind(): ?string
+    {
+        $name = $this->name_ar.' '.$this->name_en;
+
+        return match (true) {
+            (bool) preg_match('/لون|ألوان|الوان|colou?r/iu', $name) => 'colour',
+            (bool) preg_match('/مقاس|حجم|قياس|size/iu', $name) => 'size',
+            default => null,
+        };
+    }
+
     public function isSingleChoice(): bool
     {
         return $this->type !== self::TYPE_MULTIPLE;

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use App\Models\Concerns\LogsChanges;
 use Database\Factories\OptionValueFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,14 +12,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OptionValue extends Model
 {
     /** @use HasFactory<OptionValueFactory> */
-    use HasFactory, HasTranslations;
+    use HasFactory, HasTranslations, LogsChanges;
 
-    protected $fillable = ['id', 'option_group_id', 'name_ar', 'name_en', 'price', 'sort'];
+    protected $fillable = ['id', 'option_group_id', 'name_ar', 'name_en', 'price', 'stock_qty', 'sort'];
 
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
+            'stock_qty' => 'integer',
             'sort' => 'integer',
         ];
     }
