@@ -3550,3 +3550,34 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 ### For the next shop's migration
 - Scope a new look to the pages it is approved for (a body class), so the other pages do not change by accident.
 - Keep a price filter as visible inline fields when the menu already has a search: it needs no extra sheet.
+
+## Florista UI look — all storefront pages (second part)
+
+- Date: 2026-12-26. Branch `site-ui-restyle`. Approved by Baianati after the home and menu part.
+
+### The prompt (in full)
+> أكمل الباقي
+
+### What was produced
+- `body.look` now on every storefront page (`layouts/shop.blade.php`). The ops screens use their own layout and are unchanged.
+- `resources/css/look.css`: content pages (about, contact, terms, privacy), forms and the sign-in sheet, dropdowns and drawer, checkout (step bar, delivery and payment cards, cart lines, summary), order tracking and «طلباتي», item sheet close button. All still scoped to `body.look`.
+- Nothing in products, prices, orders, the dashboard or the app was touched.
+
+### Checks
+- Pages checked in the browser (desktop): home, menu, about, contact, checkout (empty and with a product), sign-in sheet, item sheet, order tracking, footer.
+- Phone 375 px: home (story and new section), no sideways scroll.
+- Test order on this PC only (localhost): one product, sign-in with a local test name and phone, pickup, cash. Order **#1009** was saved in the local database and shows as «قيد الانتظار» on its tracking page. It did not reach the live shop.
+- `php artisan test`: 157 passed. `npm run build`: passed.
+- Not checked: English pages, the scroll glide with real touch on a phone, the cart bar on a phone during a table session, and CliQ (needs a receipt file).
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| About and checkout cards were light boxes with light text | Dark card surfaces under `body.look` |
+| Checkout step bar, delivery and payment choices were white | Same fix |
+| Item sheet close button was a white disc | Translucent disc with light icon |
+| One click during testing landed on the 8101 reference page (its front tab) | It only changed that page's browser storage in the test pane; no file of 8101 was changed |
+
+### For the next shop's migration
+- Read which browser tab is in front before clicking in a multi-tab session; a click can land on the reference page.
+- When one look covers every page, check each form, sheet and card for hard-coded white backgrounds; a token change alone misses them.

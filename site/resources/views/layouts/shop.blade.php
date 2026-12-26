@@ -56,7 +56,7 @@
 @stack('head')
 @livewireStyles
 </head>
-<body @class([$page, 'page' => $page !== 'home', 'look' => in_array($page, ['home', 'menu'], true)]) data-page="{{ $page }}">
+<body @class([$page, 'page' => $page !== 'home', 'look' => true]) data-page="{{ $page }}">
 @yield('skip')
 
 @if (app()->environment('local'))

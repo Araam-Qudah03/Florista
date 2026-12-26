@@ -108,3 +108,63 @@ body.look .lo-art img.on{opacity:1;transform:scale(1)}
 @media (prefers-reduced-motion:reduce){
   body.look .lo-art img,body.look .lo-list a{transition:none}
 }
+
+/* content pages (about, contact, terms, privacy) */
+body.look .pg-hero{background:transparent}
+body.look .pg-hero::before{background:linear-gradient(rgba(8,12,7,.35),rgba(8,12,7,.88))}
+body.look .pg-card,body.look .co-box{background:rgba(20,26,18,.86);border-color:var(--line);box-shadow:var(--shadow)}
+body.look .pg-card-h{color:#FFB89C}
+body.look .pg-card p,body.look .pg-line span,body.look .pg-k,body.look .lead{color:var(--stone)}
+body.look .pg-photo figcaption{background:rgba(10,15,9,.85)}
+body.look .pg-photo figcaption b{color:#FFB89C}
+body.look .pg-social a{color:#FFB89C}
+
+/* forms, dropdowns and sheets */
+body.look input:not([type=checkbox]):not([type=radio]),body.look select,body.look textarea{background:rgba(255,241,223,.08);color:var(--ink);border-color:var(--line)}
+body.look input::placeholder,body.look textarea::placeholder{color:rgba(255,241,223,.6)}
+body.look select option{background:#151B12;color:var(--ink)}
+body.look .hc-drop,body.look .nv-drawer,body.look .nd-panel{background:#131910;color:var(--ink)}
+body.look .sheet .sh-foot{background:#151B12}
+body.look .sheet .way{background:rgba(255,241,223,.06)}
+body.look .stepper{background:rgba(255,241,223,.08);border-color:var(--line)}
+body.look .steps li{background:rgba(20,26,18,.86);border-color:var(--line);color:var(--stone)}
+body.look .steps li span{background:rgba(255,241,223,.12);color:var(--ink)}
+body.look .steps li.on{border-color:#FFB89C;color:var(--ink)}
+body.look .steps li.on span{background:#FFB89C;color:#182014}
+body.look .steps li.done span{background:var(--sage);color:#0E130C}
+body.look .sheet .ghost{background:rgba(255,241,223,.14);color:var(--ink)}
+body.look .sheet .ghost:hover{background:rgba(255,241,223,.24)}
+
+/* checkout: cart lines, summary and boxes */
+body.look .cline,body.look .sum-card{background:rgba(20,26,18,.86);border-color:var(--line);box-shadow:var(--shadow)}
+body.look .cl-price b,body.look .sum.total span:last-child{color:#FFB89C}
+body.look .cl-del:hover{background:rgba(255,241,223,.12);color:#FFB89C}
+body.look .sum{color:var(--stone)}
+body.look .sum b,body.look .sum span:last-child{color:var(--ink)}
+body.look .cline img{background:rgba(255,241,223,.1)}
+body.look .co-h2,body.look .co-h3,body.look .sh-h{color:var(--ink)}
+body.look .way,body.look .opt{background:rgba(20,26,18,.86);color:var(--ink);border-color:var(--line)}
+body.look .way:hover,body.look .way[aria-pressed=true],body.look .opt[aria-pressed=true]{border-color:#FFB89C}
+body.look .way svg,body.look .way .arr{color:#FFB89C}
+body.look .way small,body.look .opt .pr,body.look .addr-row small{color:var(--stone)}
+body.look .addr-row{background:rgba(255,241,223,.08);border-color:#FFB89C}
+body.look .rcard{background:rgba(20,26,18,.86);border-color:var(--line);color:var(--ink)}
+body.look .rcard.sel{border-color:#FFB89C}
+body.look .rcard.off{opacity:.55}
+body.look .field label,body.look .field span{color:var(--stone)}
+body.look .field input,body.look .field textarea,body.look .field select{background:rgba(255,241,223,.08)}
+body.look .field .err,body.look .field-err{color:#FFB4A0}
+body.look .coupon .btn,body.look .co .hint{color:var(--stone)}
+body.look .hint,body.look .dist,body.look .dev-note{color:var(--stone)}
+body.look .pill-n{background:#FFB89C;color:#182014}
+body.look .map-ph{background:rgba(255,241,223,.08);color:var(--stone)}
+
+/* order tracking and my orders */
+body.look .trk-card,body.look .co-box,body.look .ord-card,body.look .ord-list > *{background:rgba(20,26,18,.86);border-color:var(--line);color:var(--ink)}
+body.look .trk-steps .dot{background:rgba(255,241,223,.12);color:var(--ink)}
+body.look .trk-steps li.done .dot{background:var(--sage);color:#0E130C}
+body.look .trk-steps li.done,body.look .trk-steps li.on{color:var(--ink)}
+body.look .trk-steps li.on .dot{background:#FFB89C;color:#182014}
+body.look .trk-line .q{color:#FFB89C}
+body.look .trk-facts dt,body.look .trk-line small,body.look .trk-steps li{color:var(--stone)}
+body.look .trk-facts,body.look .trk-line{border-color:var(--line)}
