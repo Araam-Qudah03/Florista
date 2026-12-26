@@ -5,7 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\DeviceToken;
 use App\Models\User;
 use App\Models\WaiterCall;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -30,7 +30,7 @@ class ShopApiTest extends TestCase
         $this->getJson('/api/v1/settings/receiving')->assertOk()->assertJson(['receiving' => true]);
 
         $this->putJson('/api/v1/settings/receiving', ['receiving' => false])->assertOk()->assertJson(['receiving' => false]);
-        $this->assertFalse(ShopSettings::receivingOrders());
+        $this->assertFalse(ShopStatus::acceptsOrders());
         $this->get('/menu')->assertSee('class="closed-bar"', false);
 
         $this->putJson('/api/v1/settings/receiving', ['receiving' => true])->assertJson(['receiving' => true]);

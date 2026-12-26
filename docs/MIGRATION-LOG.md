@@ -3692,3 +3692,69 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 - Plan the phone checks for every platform feature (camera, downloads, print, back button) before the build. A WebView needs a device or emulator to prove them.
 - Check the plugin's build file against the Android Gradle Plugin version the project uses before adding it.
 - The test APK points at `10.0.2.2` (the emulator) by default. A phone needs `--dart-define=API_BASE=http://<PC address>:8000` and the full site reachable on the network; the current `-Lan` mode serves only `/api`, which is not enough for the admin panel.
+
+## Shop status: open, busy, paused
+
+- Date: 2026-12-26. Branch `site-ui-restyle`.
+- Prompt (copied in full):
+
+> Add a "busy" state for the shop. Read CLAUDE.md, docs/MIGRATION-LOG.md
+> and docs/API.md first, then find how the receiving-orders switch works
+> now and extend it. Do not build a second, separate switch.
+> 1. One shop status with three values: open, busy, paused. Paused behaves
+> exactly like the switch being off today. Migrate the current value.
+> 2. Busy: customers can still order. Staff pick the extra delay (10, 20,
+> 30 or 45 minutes) and when it ends (30 min, 1 hour, 2 hours, or until I
+> turn it off). When it expires the status returns to open by itself,
+> computed from the saved end time so it does not depend on a cron job.
+> 3. Storefront: a clear Arabic/English notice with the extra delay on the
+> menu, cart and checkout pages. Add the delay to any preparation time
+> already shown. Check the status again on the server at checkout.
+> 4. Control it from the Flutter app, /ops and the Filament admin, for both
+> owner and staff. Show the current status in colour with the time left,
+> and refresh it on other devices the way live orders already refresh.
+> 5. API: return status, extra minutes and end time. Keep the old
+> receiving-orders endpoint working so installed APKs do not break. Update
+> docs/API.md.
+> 6. Record who changed the status and when.
+> 7. Test all three states, expiry, both roles, and a change from one
+> device showing on another. Run the full test suite, build a new test APK,
+> commit, and update docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### What was produced
+- **One setting, not two switches.** The shop status is stored under the existing `shop_settings` key `shop_status` (open, busy or paused, with the extra minutes, the end time and who changed it). The old `receiving_orders` row is removed by the migration. `ShopStatus` (app/Shop) is the only place that reads or writes it.
+- **Migration** `2026_12_26_140000_create_shop_status_changes_table`: the current value moves over (on → open, off → paused), and the history table `shop_status_changes` starts with that change (source `migration`). The migration can be reversed.
+- **Busy expiry** is computed on read: when `ends_at` has passed, the status reads as open. Nothing runs in the background. Busy without an end lasts until someone sets another status.
+- **Preparation time:** the busy minutes are added to the item sheet (`catalog.busy_minutes` in the storefront script), to the checkout time, and to the order's saved `prep_minutes`.
+- **Storefront:** a notice bar on every shop page: «المحل مشغول الآن — وقت التحضير يزيد 20 دقيقة» (Arabic) or the English line. The checkout re-checks the status on the server (`PlaceOrder`): paused refuses the order.
+- **Ops board (/ops):** the old switch is now the status control: Open, Busy (with the delay and duration selects), Paused, and the current status in colour with the time left. It refreshes with the board's existing polling.
+- **Filament admin:** a new page «حالة المحل» (`/admin/shop-status`) for owner and staff, and the status as the first dashboard card.
+- **Flutter app:** the switch on the live screen is now a status bar in colour (sage open, amber busy, red paused) with the time left. Tap it for a sheet to choose open, busy (delay and duration) or paused. Pausing asks first. The app reads `shop_status` from `GET /live` on its existing poll.
+- **API:** `GET` and `PUT /settings/shop-status` (owner and staff). `GET /live` has `shop_status`. The old `/settings/receiving` still works: `false` sets paused, `true` sets open, and its answer keeps `receiving`. Documented in docs/API.md.
+- **History:** every change records the user, the time, the status, the extra minutes, the end time and the source (`api`, `ops`, `admin` or `migration`).
+
+### Decisions (from → to → why)
+- A second switch → one status in the existing setting: the request said not to build a second switch.
+- Busy end by cron → end time read on each request: the request asked for no cron job, and the status must be correct the moment the time passes.
+- Busy's extra minutes stored on each order (`prep_minutes`): an order keeps the time it was promised, even after the busy period ends.
+- `receiving` kept in the APIs next to `shop_status`: installed APKs read that field.
+- Duration choices 30 min, 1 h, 2 h, or until off; delay choices 10, 20, 30, 45 min: as the request says.
+- Old `/settings/receiving` with `true` sets open: it cannot tell busy from open, and an old app only knows the two switch positions.
+
+### Checks
+- Tests: `ShopStatusTest` (15): open, busy and paused as customers see them; a busy order's preparation time; a paused checkout refused; busy ends by itself after 30 minutes and never ends without an end time; busy validation; owner and staff can both set it, guests cannot; each change keeps who, when and from where; the Filament page for staff; a change from one device showing on another (API, /live, storefront and ops board); the old endpoint; the migration. Existing tests for the board, checkout and the API were updated to the new status.
+- Full PHP suite: 171 tests, 170 passed. The one failure, `TableWaiterCallTest::test_the_cooldown_is_kept_across_a_sign_in`, is a timing assertion (299 s instead of 300 s after a second boundary). It is not part of this change; it passed on a rerun. Not fixed here.
+- Flutter: `flutter analyze` no issues; `flutter test`: 5 new unit tests in `test/shop_status_test.dart` plus the existing ones pass. Debug test APK built.
+- Browser (phone width 375 px): the menu shows the busy notice; the Filament shop status page shows the current state and the form.
+- Not checked: the ops board and the app on a real phone or in the emulator; the time-left countdown in the app is checked by unit tests only.
+
+### Problems and fixes
+- Dart: the analyzer also checked the vendored plugin in `app/third_party/`; excluded in `analysis_options.yaml`.
+- Dart: an empty "until I turn it off" choice did not reach the component as null (the select sends an empty string). The ops duration became a string property and the empty value means open-ended. A test covers it.
+- Test: PHP's `false` and `true` as array keys become 0 and 1, which broke the migration test. Fixed with a list of pairs.
+
+### For the next shop's migration
+- Plan a single status from the start (open, busy, paused) when the shop has a switch. Adding a second switch later costs a migration and a second control.
+- Store time-based states with their end time and compute the state when it is read. A cron job is one more thing to fail.
+- Keep the old fields in the API for one release after a change, and note which apps read them.

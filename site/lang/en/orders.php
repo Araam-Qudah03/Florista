@@ -29,6 +29,7 @@ return [
 
     'closed' => 'The shop is not taking orders right now. Please try again shortly or call us.',
     'closed_bar' => 'The shop is not taking orders right now',
+    'busy_bar' => 'The shop is busy right now — preparation takes :m extra minutes',
 
     'placed_title' => 'We got your order!',
     'placed_l' => 'Your order reached the shop. We start on it as soon as it is confirmed.',

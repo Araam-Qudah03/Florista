@@ -43,7 +43,7 @@ class PlaceOrder
         if ($lines->isEmpty()) {
             throw ValidationException::withMessages(['cart' => __('checkout.cart_empty')]);
         }
-        if (! ShopSettings::receivingOrders()) {
+        if (! ShopStatus::acceptsOrders()) {
             throw ValidationException::withMessages(['closed' => __('orders.closed')]);
         }
 
@@ -82,7 +82,7 @@ class PlaceOrder
                 'payment_status' => $payment->initialPaymentStatus(),
                 'receipt_path' => $receiptPath,
                 'notes' => filled($notes) ? $notes : null,
-                'prep_minutes' => $this->cart->prepMinutes(),
+                'prep_minutes' => $this->cart->prepMinutes() + ShopStatus::extraMinutes(),
                 'status' => OrderStatus::Pending,
                 'locale' => app()->getLocale(),
             ]);

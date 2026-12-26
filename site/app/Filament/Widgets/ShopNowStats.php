@@ -3,9 +3,11 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
+use App\Filament\Pages\ShopStatusPage;
 use App\Models\Order;
 use App\Shop\Money;
 use App\Shop\SalesReport;
+use App\Shop\ShopStatus;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -20,7 +22,24 @@ class ShopNowStats extends StatsOverviewWidget
 
     protected function getStats(): array
     {
+        $shop = ShopStatus::state();
+        $shopLabel = __('admin.shop_status.'.$shop['status']);
+
+        if ($shop['status'] === ShopStatus::BUSY) {
+            $shopLabel .= ' · +'.$shop['extra_minutes'].' '.__('ops.min');
+            $shopLabel .= $shop['ends_at']
+                ? ' · '.__('admin.shop_status.time_left', ['m' => (int) ceil(($shop['ends_at']->getTimestamp() - now()->getTimestamp()) / 60)])
+                : ' · '.__('admin.shop_status.until_off');
+        }
+
         $stats = [
+            Stat::make(__('admin.shop_status.title'), $shopLabel)
+                ->color(match ($shop['status']) {
+                    ShopStatus::OPEN => 'success',
+                    ShopStatus::BUSY => 'warning',
+                    default => 'danger',
+                })
+                ->url(ShopStatusPage::getUrl()),
             Stat::make(__('admin.reports.pending_now'), Order::where('status', OrderStatus::Pending)->count())
                 ->color('warning')
                 ->url(route('ops.board'), shouldOpenInNewTab: true),

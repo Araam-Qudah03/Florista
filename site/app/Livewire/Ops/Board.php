@@ -7,16 +7,18 @@ use App\Models\Order;
 use App\Models\User;
 use App\Models\WaiterCall;
 use App\Shop\LiveOrders;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
  * The shop team's live orders screen, as Baianati Platform's operations screen ("إدارة العمليات"): new orders arrive
- * with a loud bell, Accept sets Confirmed, Cancel asks a reason, status buttons move an order on, the "receiving
- * orders" switch closes ordering on the site, and waiter calls from table sessions show at the top.
+ * with a loud bell, Accept sets Confirmed, Cancel asks a reason, status buttons move an order on, the shop status
+ * (open, busy with extra preparation time, or paused) sets how the site takes orders, and waiter calls from table
+ * sessions show at the top.
  *
  * The board checks for changes every few seconds (config shop.orders.board_poll_seconds); the Android app gets push
  * notifications in a later step.
@@ -30,6 +32,11 @@ class Board extends Component
     public string $cancelReason = '';
 
     public string $flash = '';
+
+    public int $busyExtra = 20;
+
+    /** The busy length as the select sends it: "30", "60", "120", or "" for until it is turned off. */
+    public string $busyDuration = '30';
 
     public function accept(int $id): void
     {
@@ -82,10 +89,26 @@ class Board extends Component
         $this->detailsId = null;
     }
 
-    public function toggleReceiving(): void
+    public function setOpen(): void
     {
-        $this->staff();
-        ShopSettings::set(ShopSettings::RECEIVING_ORDERS, ! ShopSettings::receivingOrders());
+        $this->changeStatus(ShopStatus::OPEN);
+    }
+
+    public function setPaused(): void
+    {
+        $this->changeStatus(ShopStatus::PAUSED);
+    }
+
+    public function setBusy(): void
+    {
+        $this->validate([
+            'busyExtra' => ['required', Rule::in(ShopStatus::EXTRA_MINUTES)],
+            'busyDuration' => ['nullable', Rule::in(ShopStatus::DURATION_MINUTES)],
+        ]);
+
+        $duration = $this->busyDuration === '' ? null : (int) $this->busyDuration;
+
+        $this->changeStatus(ShopStatus::BUSY, $this->busyExtra, $duration);
     }
 
     public function handleCall(int $id): void
@@ -117,12 +140,17 @@ class Board extends Component
             'pending' => $pending,
             'working' => $working,
             'calls' => $calls,
-            'receiving' => ShopSettings::receivingOrders(),
+            'shop' => ShopStatus::payload(),
             'completedToday' => (clone $today)->count(),
             'salesToday' => (float) (clone $today)->sum('total'),
             'ring' => $pending->count() + $calls->count(),
             'latestKey' => $pending->max('id').'-'.$calls->max('id'),
         ])->extends('layouts.ops', ['title' => __('ops.title')])->section('content');
+    }
+
+    private function changeStatus(string $status, ?int $extraMinutes = null, ?int $durationMinutes = null): void
+    {
+        ShopStatus::change($status, $extraMinutes, $durationMinutes, $this->staff(), 'ops');
     }
 
     private function move(int $id, OrderStatus $to, ?string $reason = null): void

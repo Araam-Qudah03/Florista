@@ -74,6 +74,7 @@ A push for a new order triggers an early refresh.
 ```json
 {
   "receiving": true,
+  "shop_status": { "status": "busy", "receiving": true, "extra_minutes": 20, "ends_at": "2026-12-26T19:30:00+03:00", "ends_in_seconds": 1500, "changed_at": "2026-12-26T19:00:00+03:00", "changed_by": "Layla", "server_time": "2026-12-26T19:05:00+03:00" },
   "counts": { "pending": 1, "working": 2, "waiter_calls": 1 },
   "pending": [ {Order} ],
   "working": [ {Order} ],
@@ -82,6 +83,8 @@ A push for a new order triggers an early refresh.
   "server_time": "2026-12-23T18:42:05+03:00"
 }
 ```
+
+`shop_status` is the shop status (see "Shop status" below). `receiving` stays for apps installed before it.
 
 `pending` lists orders waiting to be accepted, oldest first: play the loud sound while it is not empty.
 `working` lists the other open orders (confirmed → on the way), oldest first.
@@ -202,11 +205,61 @@ The CliQ receipt file (JPEG, PNG, WebP or PDF), with the bearer token. `404` whe
 
 ---
 
-## Receiving orders switch
+## Shop status
+
+The shop has one status: `open`, `busy` or `paused`. It replaces the old "receiving orders" switch, which
+moved over as follows: on became `open`, off became `paused`.
+
+- `open`: takes orders as usual.
+- `busy`: takes orders, and every order adds `extra_minutes` to its preparation time (the item sheet, the checkout
+  time and the saved order's `prep_minutes` all include it). The busy period can end by itself: `ends_at` is saved, and
+  after that time the status reads as `open` (no cron job). Without an end it lasts until someone sets another status.
+- `paused`: takes no orders on the site (the old switch off): customers see the closed bar and checkout refuses the order.
+
+Owner and staff can both change it. Every change is kept with who made it, when and from where (`source`: `api`,
+`ops`, `admin` or `migration`).
+
+### GET /settings/shop-status
+
+`200`:
+
+```json
+{
+  "status": "busy",
+  "receiving": true,
+  "extra_minutes": 20,
+  "ends_at": "2026-12-26T19:30:00+03:00",
+  "ends_in_seconds": 1500,
+  "changed_at": "2026-12-26T19:00:00+03:00",
+  "changed_by": "Layla",
+  "server_time": "2026-12-26T19:05:00+03:00"
+}
+```
+
+- `receiving`: `false` only when paused.
+- `extra_minutes`: `null` unless busy. Allowed values: `10`, `20`, `30`, `45`.
+- `ends_at` and `ends_in_seconds`: `null` when busy until someone turns it off, or not busy. Count the time left from
+  `ends_in_seconds` when the response arrives, so the phone's clock does not matter.
+- `changed_at` and `changed_by`: the last change.
+
+### PUT /settings/shop-status
+
+```json
+{ "status": "busy", "extra_minutes": 20, "duration_minutes": 60 }
+```
+
+- `status`: required. `open`, `busy` or `paused`.
+- For `busy`: `extra_minutes` is required (10, 20, 30 or 45). `duration_minutes` must be present: `30`, `60`, `120`,
+  or `null` for until it is turned off.
+- For `open` and `paused` the extra fields are ignored.
+
+`422` for a wrong value. `200`: the same body as GET.
+
+### Receiving orders switch (kept for installed apps)
 
 ### GET /settings/receiving
 
-`200`: `{ "receiving": true }`.
+`200`: `{ "receiving": true, "status": "open", … }`, with the same fields as `GET /settings/shop-status`.
 
 ### PUT /settings/receiving
 
@@ -214,8 +267,8 @@ The CliQ receipt file (JPEG, PNG, WebP or PDF), with the bearer token. `404` whe
 { "receiving": false }
 ```
 
-`false` closes ordering on the site: customers see the closed bar and checkout is refused. Both roles can use it,
-as on the web live screen. `200`: `{ "receiving": false }`.
+`false` sets the status to `paused`; `true` sets it to `open`. `200`: the same body as GET, so `receiving` is `false`.
+Apps that send this request keep working, but a busy status is cleared by `true`.
 
 ---
 
@@ -303,5 +356,6 @@ the project folder); when it is empty, no pushes are sent and everything else wo
 3. Buttons: accept, `status` with `next_status`, or cancel with a reason. On `409`, show the message and use the
    returned order.
 4. Waiter call: `POST /waiter-calls/{id}/handle`.
-5. Switch: `PUT /settings/receiving`.
+5. Shop status: `PUT /settings/shop-status` (open, busy with its extra minutes and duration, or paused). Read the new
+   status from `shop_status` in `GET /live`.
 6. Sign out: `DELETE /devices`, then `POST /auth/logout`.

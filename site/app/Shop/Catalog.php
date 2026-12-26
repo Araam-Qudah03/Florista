@@ -46,11 +46,12 @@ class Catalog
     /**
      * What the storefront scripts need (item sheet, story buttons, prices), in the current language.
      *
-     * @return array{categories: list<array<string, mixed>>, products: list<array<string, mixed>>}
+     * @return array{categories: list<array<string, mixed>>, products: list<array<string, mixed>>, busy_minutes: int}
      */
     public function forScript(): array
     {
         return [
+            'busy_minutes' => ShopStatus::extraMinutes(),
             'categories' => $this->sections()->map(fn (Category $category): array => [
                 'id' => $category->id,
                 'name' => $category->tr('name'),

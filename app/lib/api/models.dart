@@ -165,15 +165,51 @@ class WaiterCall {
   final DateTime? createdAt;
 }
 
+/// The shop status: open, busy (extra preparation minutes, optional end) or paused. Time left is counted from the
+/// moment this was read, so the phone's clock does not matter.
+class ShopStatus {
+  ShopStatus.fromJson(Map<String, dynamic> json, {bool receiving = true})
+    : status = json['status'] is String ? json['status'] as String : (receiving ? 'open' : 'paused'),
+      extraMinutes = (json['extra_minutes'] as num?)?.toInt(),
+      endsInSeconds = (json['ends_in_seconds'] as num?)?.toInt(),
+      changedBy = json['changed_by'] as String?,
+      changedAt = _time(json['changed_at']),
+      fetchedAt = DateTime.now();
+
+  final String status;
+  final int? extraMinutes;
+  final int? endsInSeconds;
+  final String? changedBy;
+  final DateTime? changedAt;
+  final DateTime fetchedAt;
+
+  bool get busy => status == 'busy';
+  bool get paused => status == 'paused';
+  bool get receiving => !paused;
+
+  /// Time left of a busy period with an end; null when busy until someone turns it off, or not busy.
+  Duration? get timeLeft {
+    if (!busy || endsInSeconds == null) return null;
+    final left = Duration(seconds: endsInSeconds!) - DateTime.now().difference(fetchedAt);
+
+    return left.isNegative ? Duration.zero : left;
+  }
+}
+
 class LiveData {
   LiveData.fromJson(Map<String, dynamic> json)
     : receiving = json['receiving'] == true,
+      shopStatus = ShopStatus.fromJson(
+        json['shop_status'] is Map ? Map<String, dynamic>.from(json['shop_status'] as Map) : const {},
+        receiving: json['receiving'] == true,
+      ),
       pending = newestFirst(((json['pending'] as List?) ?? []).map((o) => Order.fromJson(o))),
       working = newestFirst(((json['working'] as List?) ?? []).map((o) => Order.fromJson(o))),
       calls = ((json['waiter_calls'] as List?) ?? []).map((c) => WaiterCall.fromJson(c)).toList(),
       pollSeconds = json['poll_seconds'] ?? 5;
 
   final bool receiving;
+  final ShopStatus shopStatus;
   final List<Order> pending;
   final List<Order> working;
   final List<WaiterCall> calls;

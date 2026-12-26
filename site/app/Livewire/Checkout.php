@@ -9,7 +9,7 @@ use App\Shop\CustomerSession;
 use App\Shop\DeliveryPricing;
 use App\Shop\Money;
 use App\Shop\PlaceOrder;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use App\Shop\TableSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -210,7 +210,7 @@ class Checkout extends Component
             return;
         }
 
-        if (! ShopSettings::receivingOrders()) {
+        if (! ShopStatus::acceptsOrders()) {
             throw ValidationException::withMessages(['closed' => __('orders.closed')]);
         }
 
@@ -319,7 +319,7 @@ class Checkout extends Component
         }
 
         // Platform: shipping and time show "—" on the cart step; prep time shows only when above 0 (0 for every item today)
-        $prep = $cart->prepMinutes();
+        $prep = $cart->prepMinutes() + ShopStatus::extraMinutes();
         $eta = match (true) {
             $this->step === 1 => '—',
             $channel === 'delivery' && ! $this->savedAddress => __('checkout.eta_need_addr'),
@@ -367,7 +367,8 @@ class Checkout extends Component
             'methods' => $this->methods(),
             'unit' => TableSession::current(),
             'pricing' => app(DeliveryPricing::class),
-            'receiving' => ShopSettings::receivingOrders(),
+            'receiving' => ShopStatus::acceptsOrders(),
+            'busyMinutes' => ShopStatus::extraMinutes(),
         ])->extends('layouts.shop', ['title' => __('checkout.title'), 'page' => 'checkout'])->section('content');
     }
 

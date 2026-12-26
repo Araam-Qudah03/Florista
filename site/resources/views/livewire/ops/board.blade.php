@@ -11,10 +11,40 @@
 @endphp
 <main class="ops-board" wire:poll.{{ config('shop.orders.board_poll_seconds') }}s data-ring="{{ $ring }}" data-latest="{{ $latestKey }}">
   <div class="ops-bar">
-    <button type="button" role="switch" aria-checked="{{ $receiving ? 'true' : 'false' }}" @class(['ops-switch', 'on' => $receiving]) wire:click="toggleReceiving">
-      <span class="knob" aria-hidden="true"></span>
-      <span>{{ __('ops.receiving') }}: <b>{{ $receiving ? __('ops.receiving_on') : __('ops.receiving_off') }}</b></span>
-    </button>
+    <div class="ops-status ops-status-{{ $shop['status'] }}" role="group" aria-label="{{ __('ops.shop_status') }}">
+      <div class="ops-status-now">
+        <b>{{ __('ops.shop_status') }}: {{ __('ops.status_'.$shop['status']) }}</b>
+        @if ($shop['status'] === 'busy')
+          <span>+{{ $shop['extra_minutes'] }} {{ __('ops.min') }} · {{ $shop['ends_at'] ? __('ops.time_left', ['m' => (int) ceil($shop['ends_in_seconds'] / 60)]) : __('ops.until_off') }}</span>
+        @endif
+      </div>
+      <div class="ops-status-btns">
+        <button type="button" wire:click="setOpen" @class(['on' => $shop['status'] === 'open'])>{{ __('ops.status_open') }}</button>
+        <button type="button" wire:click="setBusy" @class(['on' => $shop['status'] === 'busy'])>{{ __('ops.status_busy') }}</button>
+        <button type="button" wire:click="setPaused" @class(['on' => $shop['status'] === 'paused'])>{{ __('ops.status_paused') }}</button>
+      </div>
+      <div class="ops-status-delay">
+        <label>{{ __('ops.busy_extra') }}
+          <select wire:model="busyExtra">
+            @foreach (\App\Shop\ShopStatus::EXTRA_MINUTES as $minutes)
+              <option value="{{ $minutes }}">+{{ $minutes }} {{ __('ops.min') }}</option>
+            @endforeach
+          </select>
+        </label>
+        <label>{{ __('ops.busy_for') }}
+          <select wire:model="busyDuration">
+            @foreach (\App\Shop\ShopStatus::DURATION_MINUTES as $minutes)
+              <option value="{{ $minutes }}">{{ $minutes >= 60 ? ($minutes / 60).' '.__('ops.hour') : $minutes.' '.__('ops.min') }}</option>
+            @endforeach
+            <option value="">{{ __('ops.until_off') }}</option>
+          </select>
+        </label>
+        <button type="button" class="ops-status-set" wire:click="setBusy">{{ __('ops.busy_set') }}</button>
+      </div>
+      @if ($shop['changed_by'])
+        <small class="ops-status-by">{{ __('ops.last_change', ['who' => $shop['changed_by'], 'when' => \Illuminate\Support\Carbon::parse($shop['changed_at'])->timezone(config('app.timezone'))->format('H:i')]) }}</small>
+      @endif
+    </div>
     <div class="ops-stats">
       <span>{{ __('ops.new') }} <b>{{ $pending->count() }}</b></span>
       <span>{{ __('ops.working') }} <b>{{ $working->count() }}</b></span>

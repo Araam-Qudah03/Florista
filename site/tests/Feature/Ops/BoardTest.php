@@ -9,7 +9,7 @@ use App\Models\OrderLine;
 use App\Models\SalesUnit;
 use App\Models\User;
 use App\Models\WaiterCall;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -114,15 +114,23 @@ class BoardTest extends TestCase
         $this->assertSame('Out of buns', $order->fresh()->cancelReason());
     }
 
-    public function test_the_receiving_switch_closes_and_opens_ordering(): void
+    public function test_the_shop_status_is_set_from_the_live_screen(): void
     {
         $this->actingAs(User::factory()->staff()->create());
 
-        Livewire::test(Board::class)->call('toggleReceiving')->assertSee(__('ops.receiving_off'));
-        $this->assertFalse(ShopSettings::receivingOrders());
+        Livewire::test(Board::class)->call('setPaused')->assertSee(__('ops.status_paused'));
+        $this->assertFalse(ShopStatus::acceptsOrders());
 
-        Livewire::test(Board::class)->call('toggleReceiving')->assertSee(__('ops.receiving_on'));
-        $this->assertTrue(ShopSettings::receivingOrders());
+        Livewire::test(Board::class)->call('setOpen')->assertSee(__('ops.status_open'));
+        $this->assertTrue(ShopStatus::acceptsOrders());
+
+        Livewire::test(Board::class)
+            ->set('busyExtra', 30)
+            ->set('busyDuration', 60)
+            ->call('setBusy')
+            ->assertSee(__('ops.status_busy'))
+            ->assertSee('+30 '.__('ops.min'));
+        $this->assertSame(30, ShopStatus::extraMinutes());
     }
 
     public function test_waiter_calls_show_until_done(): void

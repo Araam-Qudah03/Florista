@@ -13,7 +13,8 @@
     $showQrPopup = $unit && $unit->isTable() && $unit->fromQr && $popupTitle && ! session('qr_popup_seen');
     if ($showQrPopup) { session(['qr_popup_seen' => true]); }
     $shopName = config('shop.name.'.app()->getLocale());
-    $receiving = \App\Shop\ShopSettings::receivingOrders();
+    $shopStatus = \App\Shop\ShopStatus::payload();
+    $receiving = $shopStatus['receiving'];
 @endphp
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $isAr ? 'rtl' : 'ltr' }}" @class(['has-cats', 'has-table' => $unit, 'is-closed' => ! $receiving, 'has-cart' => $cart['count'] > 0 && $page !== 'checkout'])>
@@ -67,9 +68,14 @@
 @include('partials.header', ['page' => $page])
 
 @unless ($receiving)
-  {{-- The team switched «استقبال الطلبات» off on the live orders screen --}}
+  {{-- The team paused the shop on the live orders screen, the app or the admin --}}
   <p class="closed-bar" role="status">{{ __('orders.closed_bar') }}</p>
 @endunless
+
+@if ($shopStatus['status'] === \App\Shop\ShopStatus::BUSY)
+  {{-- Busy: orders are taken, with the extra preparation time already added to the times shown --}}
+  <p class="closed-bar busy-bar" role="status">{{ __('orders.busy_bar', ['m' => $shopStatus['extra_minutes']]) }}</p>
+@endif
 
 @if ($unit)
   <div class="table-bar" id="tableBar">

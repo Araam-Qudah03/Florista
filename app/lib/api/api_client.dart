@@ -75,8 +75,19 @@ class ApiClient {
   Future<Order> cancel(String reference, String reason) async =>
       Order.fromJson((await _send(() => _dio.post('/orders/$reference/cancel', data: {'reason': reason})))['data']);
 
-  Future<bool> setReceiving(bool receiving) async =>
-      (await _send(() => _dio.put('/settings/receiving', data: {'receiving': receiving})))['receiving'] == true;
+  /// Sets the shop status. Busy needs the extra minutes; a null duration means until it is turned off.
+  Future<ShopStatus> setShopStatus(String status, {int? extraMinutes, int? durationMinutes}) async => ShopStatus.fromJson(
+    await _send(
+      () => _dio.put(
+        '/settings/shop-status',
+        data: {
+          'status': status,
+          if (status == 'busy') 'extra_minutes': extraMinutes,
+          if (status == 'busy') 'duration_minutes': durationMinutes,
+        },
+      ),
+    ),
+  );
 
   Future<void> handleCall(int id) => _send(() => _dio.post('/waiter-calls/$id/handle'));
 

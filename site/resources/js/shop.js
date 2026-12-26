@@ -145,8 +145,9 @@ function itemUnit() {
 }
 function updItem() {
   const p = cur.p, u = itemUnit();
-  // Prep time shows only when above 0, as on the platform (0 for every item today)
-  $("#isPrice").innerHTML = `<span class="price-row">${priceHTML(p, u)}</span>${p.prep ? `<span class="prep">⏱ ${t("prep")}: ${p.prep} ${t("min")}</span>` : ""}`;
+  // Prep time shows only when above 0, as on the platform; while the shop is busy the extra minutes are added
+  const prep = (p.prep || 0) + (catalog.busy_minutes || 0);
+  $("#isPrice").innerHTML = `<span class="price-row">${priceHTML(p, u)}</span>${prep ? `<span class="prep">⏱ ${t("prep")}: ${prep} ${t("min")}</span>` : ""}`;
   $("#iQty").textContent = cur.qty;
   $("#iAdd").textContent = `${t("add_item")} • ${money(u * cur.qty)}`;
   $("#noteSum").textContent = cur.note;

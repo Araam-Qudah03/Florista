@@ -4,13 +4,13 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
-import '../widgets/common.dart';
 import '../widgets/order_card.dart';
+import '../widgets/shop_status.dart';
 import 'admin_panel_screen.dart';
 import 'order_screen.dart';
 import 'today_tab.dart';
 
-/// The live screen: new and in-progress orders and today's orders, with the receiving switch on top.
+/// The live screen: new and in-progress orders and today's orders, with the shop status on top.
 /// The shop does not use the waiter tab, so the app has none (Florista decision).
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,34 +48,9 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _toggleReceiving(bool value) async {
-    final state = AppScope.read(context);
-    if (!value) {
-      final sure = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: Brand.card,
-          content: Text(tr(context, 'receiving_off_confirm')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(tr(context, 'back'), style: const TextStyle(color: Brand.ink)),
-            ),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr(context, 'turn_off'))),
-          ],
-        ),
-      );
-      if (sure != true) return;
-    }
-    final error = await state.setReceiving(value);
-    if (error != null && mounted) toast(context, error);
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final receiving = state.live?.receiving ?? true;
-
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -109,17 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          Material(
-            color: receiving ? Brand.sage.withValues(alpha: .18) : Brand.red.withValues(alpha: .30),
-            child: SwitchListTile(
-              value: receiving,
-              onChanged: state.live == null ? null : _toggleReceiving,
-              title: Text(
-                tr(context, receiving ? 'receiving_on' : 'receiving_off'),
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-              ),
-            ),
-          ),
+          ShopStatusBar(status: state.live?.shopStatus, onTap: () => showShopStatusSheet(context)),
           if (state.offline) _Banner(tr(context, 'offline'), Brand.red),
           if (!state.push.available)
             _Banner(tr(context, 'push_off'), Brand.stone)

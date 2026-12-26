@@ -29,6 +29,7 @@ return [
 
     'closed' => 'المحل لا يستقبل طلبات الآن. حاول بعد قليل أو اتصل بنا.',
     'closed_bar' => 'المحل لا يستقبل طلبات الآن',
+    'busy_bar' => 'المحل مشغول الآن — وقت التحضير يزيد :m دقيقة',
 
     // success screen (platform: reference code, expected prep time, "Track orders")
     'placed_title' => 'تم استلام طلبك!',

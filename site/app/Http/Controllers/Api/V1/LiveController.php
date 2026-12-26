@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\OrderResource;
 use App\Http\Resources\V1\WaiterCallResource;
 use App\Shop\LiveOrders;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -19,7 +19,8 @@ class LiveController extends Controller
         ['pending' => $pending, 'working' => $working, 'calls' => $calls] = LiveOrders::now();
 
         return response()->json([
-            'receiving' => ShopSettings::receivingOrders(),
+            'receiving' => ShopStatus::acceptsOrders(),
+            'shop_status' => ShopStatus::payload(),
             'counts' => [
                 'pending' => $pending->count(),
                 'working' => $working->count(),

@@ -14,7 +14,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\SalesUnit;
 use App\Shop\Cart;
-use App\Shop\ShopSettings;
+use App\Shop\ShopStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -171,7 +171,7 @@ class CheckoutOrderTest extends TestCase
     public function test_no_order_is_taken_while_receiving_is_off(): void
     {
         session(['checkout.method' => 'pickup']);
-        ShopSettings::set(ShopSettings::RECEIVING_ORDERS, false);
+        ShopStatus::change(ShopStatus::PAUSED, null, null, null, 'test');
 
         $this->get('/menu')->assertSee('المحل لا يستقبل طلبات الآن');
         $this->signedIn()->assertSee('المحل لا يستقبل طلبات الآن')->call('placeOrder')->assertHasErrors('closed');
