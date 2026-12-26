@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdminLoginLinkController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
@@ -18,6 +19,9 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
     Route::middleware(['auth:sanctum', 'staff', 'throttle:120,1'])->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
+
+        Route::post('/admin/login-link', [AdminLoginLinkController::class, 'store'])
+            ->middleware(['owner', 'throttle:6,1'])->name('admin.login-link');
 
         Route::get('/live', LiveController::class)->name('live');
 

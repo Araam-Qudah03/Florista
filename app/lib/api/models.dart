@@ -33,6 +33,8 @@ class TeamUser {
   final String email;
   final String role;
   final String roleLabel;
+
+  bool get isOwner => role == 'owner';
   final String locale;
 }
 

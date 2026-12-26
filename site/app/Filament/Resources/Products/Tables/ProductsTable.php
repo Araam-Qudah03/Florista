@@ -25,12 +25,13 @@ class ProductsTable
                     ->state(fn (Product $record): string => $record->tr('name'))
                     ->description(fn (Product $record): string => '#'.$record->id.' · '.$record->category?->tr('name'))
                     ->searchable(['name_ar', 'name_en', 'slug'])
+                    ->extraCellAttributes(['style' => 'min-width: 11rem'])
                     ->wrap(),
                 TextColumn::make('price')->label(__('admin.product.price'))
                     ->formatStateUsing(fn ($state): string => Money::format((float) $state))
                     ->description(fn (Product $record): ?string => $record->sale_price !== null ? __('admin.product.sale_price').': '.Money::format((float) $record->sale_price) : null)
                     ->sortable(),
-                TextColumn::make('option_groups_count')->label(__('admin.product.options'))->counts('optionGroups')->toggleable(),
+                TextColumn::make('option_groups_count')->label(__('admin.product.options'))->counts('optionGroups')->toggleable()->visibleFrom('md'),
                 ToggleColumn::make('available')->label(__('admin.product.available')),
                 ToggleColumn::make('listed_on_menu')->label(__('admin.product.listed')),
             ])

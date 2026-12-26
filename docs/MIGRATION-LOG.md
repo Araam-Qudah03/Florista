@@ -3634,3 +3634,61 @@ Kept as they are: the story's colours, fonts, photos, texts and scenes; menu; it
 ### For the next shop's migration
 - Keep the full originals in a folder the site can serve from the start; the 480 px card copies are too small for a full-screen sheet.
 - A simple sharpness check on the originals finds soft photos quickly; then look at the flagged ones.
+
+## Admin panel inside the dashboard app
+
+- Date: 2026-12-26. Branch `site-ui-restyle`.
+- Prompt (copied in full):
+
+> Add an admin panel entry to the Flutter dashboard app. Read CLAUDE.md,
+> docs/MIGRATION-LOG.md and docs/API.md first.
+> 1. In the three-dot menu at the top of the app, add "لوحة الإدارة"
+> (English: "Admin panel"). Show it to the owner role only.
+> 2. It opens the existing Filament admin (/admin) in a full-screen WebView
+> inside the app. Do not rebuild admin pages in Flutter.
+> 3. Automatic sign-in: the app calls a new Sanctum endpoint that returns a
+> single-use login link, valid for 60 seconds, stored hashed, owner only and
+> rate limited. Opening it starts a normal web session for that same user
+> and redirects to /admin. Never put the API token in a URL or a log.
+> 4. The WebView may open only our own site's host. Other links open in the
+> phone's browser. Logging out of the app also clears the WebView cookies.
+> 5. Everything must work from the phone: editing prices and products,
+> uploading images from camera and gallery, saving forms, CSV export
+> downloads, and order printing through Android print. Android's back button
+> goes back inside the panel first, then returns to the app. Add loading,
+> no-internet and expired-session screens with a retry button.
+> 6. Check every admin page at phone width, in Arabic RTL, and fix tables,
+> forms or buttons that are cut off.
+> 7. Test: owner gets in; staff gets 403 from the endpoint even when calling
+> it directly; a used or expired link fails. Run the full test suite, build
+> a new test APK, commit, and update docs/API.md and docs/MIGRATION-LOG.md.
+> Do not deploy, and never send anything to the live site.
+
+### What was produced
+- **Server:** table `admin_login_links` (hash only, `expires_at`, `used_at`); model `AdminLoginLink` with factory; middleware `owner`; `POST /api/v1/admin/login-link` (Sanctum, owner only, 6 a minute); `GET /app-login/{token}` (10 a minute per IP, one transaction with a row lock, web guard, redirect to `/admin`). Unknown, used, expired or no-longer-owner links go to the admin sign-in page.
+- **App:** the three-dot menu shows «لوحة الإدارة» to owners only, above «English» and «تسجيل الخروج». `AdminPanelScreen` is a full-screen `flutter_inappwebview` view with: a loading state; no-internet, expired-session and failed states, each with a retry; host limit (only the shop's host stays in the app, others open in the phone's browser); back button goes back inside the panel first; print buttons (`window.print`) go to Android print; CSV downloads are fetched with the WebView's cookies and shared through the phone's share sheet (`lib/services/admin_downloads.dart`). Sign-out clears the WebView cookies.
+- **Admin on phone:** products table: product name gets room (min width); the options count is hidden below 768 px. Orders table: the payment column is hidden below 768 px. No page scrolls sideways at 375 px.
+- **Docs:** `docs/API.md` section «Web admin from the app (owner only)».
+
+### Decisions (from → to → why)
+- `webview_flutter` → `flutter_inappwebview` 6.1.5: needs downloads, Android print and file/camera upload from the WebView. `webview_flutter` does not offer downloads or print.
+- `share_plus` and `path_provider` added: to hand a downloaded CSV to the phone's share sheet.
+- Plugin build fix: `flutter_inappwebview_android` 1.1.3 uses `getDefaultProguardFile('proguard-android.txt')`, which Android Gradle Plugin 9.3.1 refuses. Copied the plugin into `app/third_party/` with one change (`proguard-android-optimize.txt`) and a `dependency_overrides` entry. Remove it when a newer plugin fixes it (see `app/third_party/README.md`).
+- Link secret: `Str::random(64)`, stored as SHA-256; old unused links of the same owner are deleted when a new one is issued.
+
+### Checks
+- `php artisan test`: 166 passed (2143 assertions), including 9 new tests in `tests/Feature/Api/AdminLoginLinkApiTest.php`: owner gets in; staff gets 403 from the endpoint; no token gets 401; a used link fails; an expired link fails; a link is valid 60 s; a no-longer-owner fails; a new link replaces the unused one; the database keeps only a hash; the API token is never in the URL.
+- Browser (desktop, phone width 375 px): a one-time link opened `/admin` signed in as the owner. Pages checked at 375 px: orders, products (list and create form), categories, delivery settings, reports. No sideways page scroll.
+- `flutter analyze`: no issues. `flutter test`: 3 passed. `flutter build apk --debug`: built.
+- Not checked on a phone: the camera and gallery upload, CSV download in the app, print, the back button, and the no-internet and expired screens in the app. There was no emulator or phone in this session.
+
+### Problems and fixes
+- The first Gradle build failed on the plugin's proguard line (see the decision above).
+- A test helper used `assertGuest()` and kept the signed-in user between requests. Fixed with a helper that starts a fresh browser (new session, guards forgotten).
+- `Auth::login()` failed with the default guard: it is `Auth::guard('web')` for the admin.
+- Writing one test file failed with an OneDrive permission error; the test is kept as `AdminLoginLinkApiTest.php`.
+
+### For the next shop's migration
+- Plan the phone checks for every platform feature (camera, downloads, print, back button) before the build. A WebView needs a device or emulator to prove them.
+- Check the plugin's build file against the Android Gradle Plugin version the project uses before adding it.
+- The test APK points at `10.0.2.2` (the emulator) by default. A phone needs `--dart-define=API_BASE=http://<PC address>:8000` and the full site reachable on the network; the current `-Lan` mode serves only `/api`, which is not enough for the admin panel.

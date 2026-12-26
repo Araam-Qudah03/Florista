@@ -56,6 +56,7 @@ class OrdersTable
                     ->toggleable(),
                 TextColumn::make('payment_method')
                     ->label(__('admin.order.payment'))
+                    ->visibleFrom('md')
                     ->description(fn (Order $record): ?string => $record->payment_status === PaymentStatus::Unpaid ? null : $record->payment_status->label()),
                 TextColumn::make('total')
                     ->label(__('admin.order.total'))

@@ -255,6 +255,31 @@ Removes the token from this account. `204`.
 
 ---
 
+## Web admin from the app (owner only)
+
+### POST /admin/login-link
+
+No body. Owner only: a staff token gets `403`. Rate limit: 6 a minute per token (then `429`).
+
+`201`:
+
+```json
+{
+  "url": "https://<shop domain>/app-login/<single-use secret>",
+  "expires_at": "2026-12-26T12:01:00+03:00",
+  "expires_in": 60
+}
+```
+
+- The link opens the web admin (`/admin`) already signed in as the same owner, then redirects there.
+- A link works **once** and for **60 seconds**. A new request replaces the owner's unused link.
+- The database keeps only a SHA-256 hash of the secret. The secret is never logged and is not the API token.
+- The app opens `url` in its full-screen WebView; links to other hosts open in the phone's browser.
+- A used, expired or revoked link (or an owner who is no longer owner) goes to the admin sign-in page: the app
+  shows the expired-session screen with a retry button, which asks for a new link.
+
+---
+
 ## Pushes
 
 The site sends a Firebase Cloud Messaging push to every device saved with `POST /devices` whose account is on

@@ -58,6 +58,9 @@ class ApiClient {
 
   Future<TeamUser> me() async => TeamUser.fromJson((await _send(() => _dio.get('/me')))['data']);
 
+  /// A single-use link into the web admin (owner only, 60 seconds). It is not the API token and is never logged.
+  Future<Uri> adminLoginLink() async => Uri.parse((await _send(() => _dio.post('/admin/login-link')))['url'] as String);
+
   Future<LiveData> live() async => LiveData.fromJson(await _send(() => _dio.get('/live')));
 
   Future<TodayData> today() async => TodayData.fromJson(await _send(() => _dio.get('/orders/today')));

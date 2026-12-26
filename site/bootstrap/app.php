@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ApiLocale;
 use App\Http\Middleware\CaptureSalesUnit;
+use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\EnsureStaff;
 use App\Http\Middleware\OpsArabic;
 use App\Http\Middleware\SetLocale;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->alias([
             'staff' => EnsureStaff::class,
+            'owner' => EnsureOwner::class,
             'ops.arabic' => OpsArabic::class,
             'api.locale' => ApiLocale::class,
         ]);

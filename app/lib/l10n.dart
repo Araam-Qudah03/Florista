@@ -83,6 +83,12 @@ const _strings = <String, Map<String, String>>{
   'channel_name': {'ar': 'طلبات أزهار فلوريستا', 'en': 'Florista Flowers orders'},
   'channel_desc': {'ar': 'طلبات جديدة واستدعاءات الجرسون، بصوت عالٍ', 'en': 'New orders and waiter calls, loud'},
   'error': {'ar': 'حدث خطأ', 'en': 'Something went wrong'},
+  'admin_panel': {'ar': 'لوحة الإدارة', 'en': 'Admin panel'},
+  'admin_offline': {'ar': 'لا يوجد اتصال بالإنترنت. تحقق من الشبكة ثم أعد المحاولة.', 'en': 'No internet connection. Check the network and try again.'},
+  'admin_expired': {'ar': 'انتهت صلاحية الدخول. أعد المحاولة لفتح لوحة الإدارة.', 'en': 'The sign-in expired. Try again to open the admin panel.'},
+  'admin_failed': {'ar': 'تعذّر فتح لوحة الإدارة الآن.', 'en': 'The admin panel could not be opened right now.'},
+  'retry': {'ar': 'أعد المحاولة', 'en': 'Try again'},
+  'download_failed': {'ar': 'تعذّر تحميل الملف.', 'en': 'The file could not be downloaded.'},
 };
 
 String tr(BuildContext context, String key) => trFor(AppScope.of(context).locale, key);

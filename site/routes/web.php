@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\LanguageController;
+use App\Http\Controllers\AdminAppLoginController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\LocaleController;
@@ -85,3 +86,6 @@ Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function ():
 
 // Web admin (Filament, /admin): Arabic / English switch from the user menu
 Route::get('/admin-language', LanguageController::class)->middleware(['auth', 'staff'])->name('admin.language');
+
+// One-time link from the dashboard app: 60 seconds, single use, owners only
+Route::get('/app-login/{token}', AdminAppLoginController::class)->middleware('throttle:10,1')->name('admin.app-login');

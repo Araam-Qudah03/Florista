@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/order_card.dart';
+import 'admin_panel_screen.dart';
 import 'order_screen.dart';
 import 'today_tab.dart';
 
@@ -93,8 +94,13 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           PopupMenuButton<String>(
             color: Brand.field,
-            onSelected: (value) => value == 'lang' ? state.setLocale(state.locale == 'ar' ? 'en' : 'ar') : state.signOut(),
+            onSelected: (value) => switch (value) {
+              'lang' => state.setLocale(state.locale == 'ar' ? 'en' : 'ar'),
+              'admin' => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminPanelScreen())),
+              _ => state.signOut(),
+            },
             itemBuilder: (context) => [
+              if (state.user?.isOwner ?? false) PopupMenuItem(value: 'admin', child: Text(tr(context, 'admin_panel'))),
               PopupMenuItem(value: 'lang', child: Text(tr(context, 'language'))),
               PopupMenuItem(value: 'out', child: Text(tr(context, 'sign_out'))),
             ],

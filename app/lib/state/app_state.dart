@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,6 +90,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {
       // Sign out on the phone even when the server cannot be reached.
     }
+    // The web admin's session lives in the WebView's cookies: clear them with the sign-out.
+    await CookieManager.instance().deleteAllCookies();
     await _clearSession();
   }
 
