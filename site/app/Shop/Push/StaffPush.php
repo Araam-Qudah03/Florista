@@ -3,6 +3,7 @@
 namespace App\Shop\Push;
 
 use App\Enums\Permission;
+use App\Models\Booking;
 use App\Models\DeviceToken;
 use App\Models\Order;
 use App\Models\WaiterCall;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Pushes to the devices of every active account that sees the orders: a new order and a waiter call. Sent after the response, so the customer never
+ * Pushes to the devices of every active account that sees the orders: a new order, a new booking and a waiter call. Sent after the response, so the customer never
  * waits for Firebase. On Android they use the app's own channel with the shop's loud alarm.
  */
 class StaffPush
@@ -25,6 +26,33 @@ class StaffPush
     public static function waiterCall(WaiterCall $call): void
     {
         dispatch(fn (StaffPush $push) => $push->sendWaiterCall($call->id))->afterResponse();
+    }
+
+    public static function newBooking(Booking $booking): void
+    {
+        dispatch(fn (StaffPush $push) => $push->sendNewBooking($booking->id))->afterResponse();
+    }
+
+    public function sendNewBooking(int $bookingId): int
+    {
+        $booking = Booking::find($bookingId);
+
+        if (! $booking) {
+            return 0;
+        }
+
+        return $this->toTeam(
+            type: 'new_booking',
+            data: ['booking' => $booking->reference],
+            text: fn (string $locale): array => [
+                __('app_push.new_booking.title', [], $locale),
+                __('app_push.new_booking.body', [
+                    'product' => $booking->productName($locale),
+                    'when' => $booking->whenLabel($locale),
+                    'name' => $booking->name,
+                ], $locale),
+            ],
+        );
     }
 
     public function sendNewOrder(int $orderId): int

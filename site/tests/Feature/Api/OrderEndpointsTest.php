@@ -54,7 +54,7 @@ class OrderEndpointsTest extends TestCase
             ->assertJsonPath('working.0.number', 1002)
             ->assertJsonPath('working.0.next_status', 'ready')
             ->assertJsonPath('waiter_calls.0.note', 'Bill please')
-            ->assertJsonPath('poll_seconds', 5)
+            ->assertJsonPath('poll_seconds', 2)
             ->assertJsonMissing(['number' => 1003]);
 
         // The app asks for English: the same order with English labels and names

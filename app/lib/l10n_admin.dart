@@ -2,9 +2,15 @@
 const adminStrings = <String, Map<String, String>>{
   'admin_area': {'ar': 'لوحة الأدمن', 'en': 'Admin panel'},
   'manage_hint': {'ar': 'تظهر هنا الأقسام المسموحة لحسابك فقط', 'en': 'Only what your account may use is shown here'},
-  'nothing_allowed': {'ar': 'لا توجد صلاحيات لحسابك بعد.\nاطلب من الأدمن تفعيلها.', 'en': 'Your account has no permissions yet.\nAsk the admin to turn them on.'},
+  'nothing_allowed': {
+    'ar': 'لا توجد صلاحيات لحسابك بعد.\nاطلب من الأدمن تفعيلها.',
+    'en': 'Your account has no permissions yet.\nAsk the admin to turn them on.',
+  },
   'no_permission': {'ar': 'ليس لديك صلاحية لهذا الإجراء.', 'en': 'You do not have permission for this.'},
-  'no_internet': {'ar': 'لا يوجد اتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.', 'en': 'No connection to the server. Check your internet and try again.'},
+  'no_internet': {
+    'ar': 'لا يوجد اتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.',
+    'en': 'No connection to the server. Check your internet and try again.',
+  },
   'save_failed': {'ar': 'لم يتم الحفظ. ما كتبته ما زال هنا.', 'en': 'Not saved. What you typed is still here.'},
   'saved': {'ar': 'تم الحفظ', 'en': 'Saved'},
   'save': {'ar': 'حفظ', 'en': 'Save'},
@@ -15,14 +21,19 @@ const adminStrings = <String, Map<String, String>>{
   'leave_go': {'ar': 'اخرج', 'en': 'Leave'},
   'stay': {'ar': 'ابقَ هنا', 'en': 'Stay'},
 
-  // Unlock
-  'unlock_title': {'ar': 'أدخل بريد الأدمن وكلمة المرور', 'en': 'Enter the admin email and password'},
-  'unlock_hint': {'ar': 'تُقفل لوحة الأدمن بعد 10 دقائق بدون استخدام.', 'en': 'The admin panel locks after 10 minutes without use.'},
-  'unlock_go': {'ar': 'افتح اللوحة', 'en': 'Open the panel'},
-  'lock_now': {'ar': 'قفل الآن', 'en': 'Lock now'},
-
   // Admin area
   'accounts': {'ar': 'الحسابات والصلاحيات', 'en': 'Accounts and permissions'},
+  'menu_team': {'ar': 'الفريق', 'en': 'Team'},
+  'menu_manage': {'ar': 'الإدارة', 'en': 'Management'},
+  'menu_settings': {'ar': 'إعدادات المحل', 'en': 'Shop settings'},
+  'set_delivery': {'ar': 'التوصيل: الأسعار والأوقات', 'en': 'Delivery: prices and times'},
+  'set_loyalty': {'ar': 'نقاط الولاء', 'en': 'Loyalty points'},
+  'set_payments': {'ar': 'طرق الدفع', 'en': 'Payment methods'},
+  'set_bookings': {'ar': 'مواعيد الحجوزات', 'en': 'Booking times'},
+  'set_storefront': {'ar': 'الموقع والتواصل', 'en': 'Site and contact'},
+  'perm_orders': {'ar': 'الطلبات والحجوزات', 'en': 'Orders and bookings'},
+  'perm_manage': {'ar': 'ماذا يظهر في تبويب «الإدارة»', 'en': 'What the "Admin" tab shows'},
+  'perm_manage_hint': {'ar': 'يختفي التبويب إذا لم تختر شيئاً.', 'en': 'The tab is hidden when nothing is chosen.'},
   'changes': {'ar': 'سجل التغييرات', 'en': 'Change log'},
   'web_panel': {'ar': 'لوحة الويب الكاملة (الطلبات والإعدادات)', 'en': 'Full web panel (orders and settings)'},
   'no_changes': {'ar': 'لا توجد تغييرات بعد', 'en': 'No changes yet'},
@@ -41,7 +52,10 @@ const adminStrings = <String, Map<String, String>>{
   'password_reset': {'ar': 'تغيير كلمة المرور', 'en': 'Reset password'},
   'password_reset_hint': {'ar': 'سيخرج هذا الحساب من كل أجهزته.', 'en': 'This account will be signed out on every device.'},
   'account_disable': {'ar': 'تعطيل الحساب', 'en': 'Disable account'},
-  'account_disable_ask': {'ar': 'سيخرج الحساب فوراً من كل أجهزته ولن تصله إشعارات. هل تريد تعطيله؟', 'en': 'The account is signed out at once and gets no more notifications. Disable it?'},
+  'account_disable_ask': {
+    'ar': 'سيخرج الحساب فوراً من كل أجهزته ولن تصله إشعارات. هل تريد تعطيله؟',
+    'en': 'The account is signed out at once and gets no more notifications. Disable it?',
+  },
   'account_enable': {'ar': 'تفعيل الحساب', 'en': 'Enable account'},
   'account_disabled': {'ar': 'معطّل', 'en': 'Disabled'},
   'account_me': {'ar': 'أنت', 'en': 'You'},
@@ -62,7 +76,10 @@ const adminStrings = <String, Map<String, String>>{
   'p_name_en': {'ar': 'الاسم بالإنجليزي', 'en': 'English name'},
   'p_desc_ar': {'ar': 'الوصف بالعربي', 'en': 'Arabic description'},
   'p_desc_en': {'ar': 'الوصف بالإنجليزي', 'en': 'English description'},
-  'p_four_needed': {'ar': 'الاسم والوصف بالعربي والإنجليزي مطلوبة كلها للنشر.', 'en': 'Name and description in Arabic and English are all needed to publish.'},
+  'p_four_needed': {
+    'ar': 'الاسم والوصف بالعربي والإنجليزي مطلوبة كلها للنشر.',
+    'en': 'Name and description in Arabic and English are all needed to publish.',
+  },
   'p_category': {'ar': 'التصنيف', 'en': 'Category'},
   'p_price': {'ar': 'السعر (د.أ)', 'en': 'Price (JOD)'},
   'p_old_price': {'ar': 'السعر القديم (اختياري)', 'en': 'Old price (optional)'},
@@ -76,7 +93,10 @@ const adminStrings = <String, Map<String, String>>{
   'p_read_only_price': {'ar': 'السعر للعرض فقط: لا تملك صلاحية تغييره.', 'en': 'The price is read only: you may not change it.'},
   'p_read_only_stock': {'ar': 'المخزون للعرض فقط: لا تملك صلاحية تغييره.', 'en': 'The stock is read only: you may not change it.'},
   'p_read_only_text': {'ar': 'الأسماء والأوصاف والصور للعرض فقط.', 'en': 'Names, descriptions and pictures are read only.'},
-  'p_draft_only': {'ar': 'سيُحفظ المنتج كمسودة. النشر يحتاج صلاحية السعر والمخزون.', 'en': 'The product is saved as a draft. Publishing needs the price and stock permissions.'},
+  'p_draft_only': {
+    'ar': 'سيُحفظ المنتج كمسودة. النشر يحتاج صلاحية السعر والمخزون.',
+    'en': 'The product is saved as a draft. Publishing needs the price and stock permissions.',
+  },
   'p_save_draft': {'ar': 'حفظ كمسودة', 'en': 'Save as draft'},
   'p_publish': {'ar': 'نشر على الموقع', 'en': 'Publish on the site'},
   'p_preview': {'ar': 'معاينة', 'en': 'Preview'},
@@ -105,7 +125,10 @@ const adminStrings = <String, Map<String, String>>{
   'picture_waiting': {'ar': 'تُرفع عند الحفظ', 'en': 'Uploads when you save'},
   'picture_uploading': {'ar': 'جارٍ الرفع', 'en': 'Uploading'},
   'picture_failed': {'ar': 'فشل الرفع', 'en': 'Upload failed'},
-  'pictures_left': {'ar': 'حُفظ المنتج، لكن بعض الصور لم تُرفع. اضغط «إعادة المحاولة».', 'en': 'The product is saved, but some pictures did not upload. Tap "Try again".'},
+  'pictures_left': {
+    'ar': 'حُفظ المنتج، لكن بعض الصور لم تُرفع. اضغط «إعادة المحاولة».',
+    'en': 'The product is saved, but some pictures did not upload. Tap "Try again".',
+  },
 
   // Reviews
   'reviews': {'ar': 'التقييمات', 'en': 'Reviews'},

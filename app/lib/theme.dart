@@ -17,6 +17,9 @@ class Brand {
   static const blue = Color(0xFF2F6FA8); // confirmed, on the way
   static const red = Color(0xFFB3261E);
 
+  /// The arch of the site's product photos: the app's own shape, for icons, dates and the sign-in.
+  static const arch = BorderRadius.vertical(top: Radius.circular(200), bottom: Radius.circular(14));
+
   static ThemeData theme() {
     const scheme = ColorScheme.light(
       primary: rose,
@@ -33,7 +36,14 @@ class Brand {
     return ThemeData(
       colorScheme: scheme,
       scaffoldBackgroundColor: page,
-      appBarTheme: const AppBarTheme(backgroundColor: page, foregroundColor: ink, elevation: 0, centerTitle: false),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: page,
+        foregroundColor: ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w800),
+      ),
       cardTheme: CardThemeData(
         color: card,
         elevation: 0,
@@ -73,9 +83,17 @@ class Brand {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+        height: 74,
         indicatorColor: rose,
-        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(color: states.contains(WidgetState.selected) ? onRose : stone)),
-        labelTextStyle: WidgetStateProperty.all(const TextStyle(color: ink, fontSize: 13, fontWeight: FontWeight.w600)),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(color: states.contains(WidgetState.selected) ? onRose : stone),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const TextStyle(color: rose, fontSize: 13, fontWeight: FontWeight.w800)
+              : const TextStyle(color: stone, fontSize: 13, fontWeight: FontWeight.w600),
+        ),
       ),
       // On the light page: on = white thumb on sage, off = stone thumb on a white track with a stone outline
       switchTheme: SwitchThemeData(
@@ -88,7 +106,13 @@ class Brand {
         contentTextStyle: TextStyle(color: page, fontSize: 15),
         behavior: SnackBarBehavior.floating,
       ),
-      dividerColor: ink.withValues(alpha: .10),
+      dividerTheme: DividerThemeData(color: ink.withValues(alpha: .10)),
+      chipTheme: ChipThemeData(
+        side: BorderSide(color: ink.withValues(alpha: .16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      // Dark, so the count is as clear on the chosen tab's rose as beside it
+      badgeTheme: const BadgeThemeData(backgroundColor: ink, textColor: onRose),
     );
   }
 }

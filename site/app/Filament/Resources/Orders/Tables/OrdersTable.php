@@ -28,7 +28,7 @@ class OrdersTable
     {
         return $table
             ->defaultSort('id', 'desc')
-            ->poll('10s')
+            ->poll('3s')
             ->columns([
                 TextColumn::make('number')
                     ->label(__('admin.order.number'))

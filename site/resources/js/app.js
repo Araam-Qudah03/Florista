@@ -2,3 +2,4 @@
 import "./shop.js";
 import "./nav.js";
 import "./garden.js";
+import "./address-map.js";

@@ -68,12 +68,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
 
   Future<void> _pick({required bool tab, required ImageSource source}) async {
     try {
-      final file = await _picker.pickImage(
-        source: source,
-        maxWidth: tab ? 160 : 640,
-        maxHeight: tab ? 160 : 640,
-        imageQuality: 85,
-      );
+      final file = await _picker.pickImage(source: source, maxWidth: tab ? 160 : 640, maxHeight: tab ? 160 : 640, imageQuality: 85);
       if (file != null && mounted) {
         setState(() => tab ? _tabPath = file.path : _imagePath = file.path);
       }
@@ -137,7 +132,10 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
         backgroundColor: Brand.card,
         content: Text(tr(context, 'cat_delete_confirm')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr(context, 'cat_cancel'), style: const TextStyle(color: Brand.ink))),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr(context, 'cat_cancel'), style: const TextStyle(color: Brand.ink)),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Brand.red),
             onPressed: () => Navigator.pop(context, true),
@@ -245,7 +243,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                   : Text(tr(context, 'cat_save')),
             ),
-            if (_editing) ...[
+            if (_editing && (AppScope.of(context).user?.isOwner ?? false)) ...[
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: _saving ? null : _delete,

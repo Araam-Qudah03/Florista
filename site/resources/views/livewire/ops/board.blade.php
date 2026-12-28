@@ -88,6 +88,9 @@
               <span class="ch ch-{{ $o->channel->value }}">{{ $o->channel->label() }}</span>
               @if ($o->channel !== OrderChannel::Pickup) {{ $o->placeLabel() }} @endif
             </p>
+            @if ($arrival = $o->arrivalLabel())
+              <p @class(['due', 'late' => $o->isLate()])>@if ($o->express)<span class="express">⚡ {{ __('checkout.fast') }}</span>@endif {{ __('ops.arrival') }}: <b>{{ $arrival }}</b></p>
+            @endif
             <p class="pay">{{ $o->payment_method->label() }}@if ($o->payment_method === PaymentMethod::Cliq) · <span class="warn">{{ $o->payment_status->label() }}</span>@endif</p>
             <ul class="items">
               @foreach ($o->lines as $line)
@@ -152,7 +155,8 @@
           @endif
           @if ($d->channel === OrderChannel::Delivery)
             <div><dt>{{ __('ops.address') }}</dt><dd>{{ collect([$d->address['building'] ?? '', $d->address['street'] ?? '', __('checkout.apartment').' '.($d->address['apartment'] ?? ''), __('checkout.floor').' '.($d->address['floor'] ?? '')])->filter()->implode('، ') }}@if (! empty($d->address['directions']))<br><small>{{ $d->address['directions'] }}</small>@endif</dd></div>
-            <div><dt>{{ __('ops.distance') }}</dt><dd>{{ (float) $d->distance_km }} {{ __('ops.km') }}</dd></div>
+            <div><dt>{{ __('ops.distance') }}</dt><dd>{{ (float) $d->distance_km }} {{ __('ops.km') }}@if ($d->express) · ⚡ {{ __('checkout.fast') }}@endif</dd></div>
+            @if ($d->arrivalLabel())<div><dt>{{ __('ops.arrival') }}</dt><dd>{{ $d->arrivalLabel() }}</dd></div>@endif
           @endif
           <div><dt>{{ __('ops.payment') }}</dt><dd>{{ $d->payment_method->label() }}@if ($d->payment_status !== \App\Enums\PaymentStatus::Unpaid) · <span class="warn">{{ $d->payment_status->label() }}</span>@endif</dd></div>
           @if ($d->receipt_path)
@@ -166,6 +170,7 @@
         </ul>
         @if ($d->notes)<p class="note">{{ __('ops.notes') }}: {{ $d->notes }}</p>@endif
         <div class="sum"><span>{{ __('orders.subtotal') }}</span><b>{{ Money::format((float) $d->subtotal) }}</b></div>
+        @if ((float) $d->discount > 0)<div class="sum"><span>{{ $d->points_used ? __('loyalty.used_n', ['n' => $d->points_used]) : __('orders.discount') }}</span><b>−{{ Money::format((float) $d->discount) }}</b></div>@endif
         @if ($d->channel === OrderChannel::Delivery)<div class="sum"><span>{{ __('orders.fee') }}</span><b>{{ Money::format((float) $d->delivery_fee) }}</b></div>@endif
         <div class="sum total"><span>{{ __('orders.total') }}</span><span>{{ Money::format((float) $d->total) }}</span></div>
         <h3>{{ __('ops.history') }}</h3>

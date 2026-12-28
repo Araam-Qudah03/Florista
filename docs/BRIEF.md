@@ -365,3 +365,84 @@ From: two roles, staff for the orders and the owner for everything, with product
 - A new product is a draft until both names, both descriptions and a price exist. A product in an order is hidden, never deleted.
 - Reviews can be approved, hidden and answered, never written or changed. There are none today.
 - Unchanged on the website: the design, one picture a product, no replies, and stock that does not stop sales.
+
+### 8.16 Advance bookings on the site, and the app's new look (added 2026-12-28, Baianati's request)
+From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Step 4i update), built on the site, in the web admin and in the app. What was decided while building:
+- Settings are kept with the other shop settings (`booking.*`), not in a `booking_settings` table. Why: one place for every setting.
+- Capacity is guarded by one lock for all bookings, not by locked rows. Why: a free time has no row to lock.
+- No new permission: `orders.view` sees bookings, `orders.status` confirms, suggests, moves and closes days, `orders.cancel` rejects and cancels. Why: the same people do both, and the 11 switches stay simple. Hours and limits: the owner, on the web.
+- One visitor (address) can send 5 requests an hour. Why: a request holds a time for everyone.
+- An unanswered request holds its time until the shop answers, also after the day has passed.
+- Adding the product to the cart stays possible next to booking. Why: parity with the platform.
+- In the app a new booking rings for 8 seconds when the app is open; an order still rings until it is accepted. With the app closed both arrive with the same sound.
+- The app never sends the WhatsApp message itself: it opens the chat with the text ready.
+- App look: the same colours and logo. The shop status is a coloured sign, an order is a ticket with a coloured head, today's sales are one panel, and the site's arch shapes the icons, booking dates and sign-in. The account name moved into the account menu.
+
+### 8.17 Expected delivery time, fast delivery, Baianati's logo and live updates (added 2026-12-28, Baianati's request)
+- Expected time. From: "drive time (Google)" with no number, and a fixed "30–45 minutes" label. To: preparation + a fixed part + distance × minutes per kilometre, as a range. Why: the distance is known at checkout, the real drive time is not until the Google key is set.
+- The time is counted from the moment the shop accepts the order, then shown as a time of day; it is set again when the driver leaves. Why: a promise that runs while nobody has seen the order is false.
+- Fast delivery. From: every delivery was called «توصيل سريع». To: only addresses up to 20 km from the shop; others are «توصيل». "The same area" is read as inside these 20 km, because an address has no area field.
+- Fast delivery is automatic and costs nothing extra. Why: no source gives a price for it.
+- Fast delivery has one time that the owner writes as customers see it (from–to minutes), whatever the distance inside the area; it starts as the platform's own 30–45 minutes. The first version worked it out per kilometre; changed on Baianati's request («الادمن بحددها»). Farther addresses keep the calculation, with starting numbers not given by the shop: 45 minutes + 1.5 per km. The owner changes them in the web admin, «التوصيل».
+- Logo: at the end of every page of the storefront, the team's screens and the web admin, and in the app on the sign-in and «الإدارة» screens. It stands on the page with no plate (Baianati's choice; the first version had a white one): white letters and a lighter purple on dark pages, its own colours on light ones. Not on printed receipts.
+- Live updates. From: the team's screens every 5 s, tracking every 10 s. To: 2 s and 3 s, «طلباتي» every 5 s, the web admin's lists every 3–5 s; the app takes its pace from the site. Why not a websocket: the hosting has no server for it (config/shop.php).
+
+### 8.18 Loyalty points (added 2026-12-28, Baianati's request)
+- From: no points (the platform sells a loyalty card in some packages; this shop has none). To: a points programme the owner controls.
+- Every number is the owner's, in the web admin, «نقاط الولاء»: points per JOD, how many points are worth how much, smallest balance, largest discount, expiry, on/off. It is off with empty values, and cannot be turned on without the first three. Why: Baianati's decision, «التحديدات من صلاحية الادمن».
+- Points are earned when an order is completed, on what was paid for the products. Delivery fees neither earn nor get a discount. Why: before that an order can still be cancelled.
+- At checkout the customer ticks one box to use them. The largest allowed amount is used. Points of a cancelled order come back.
+- Expiry counts from the last change of the customer's points, not per point. Why: one date a customer can understand.
+- The owner can add or take points on the customer's page, with a reason. Every change is kept with its order, person and time, and cannot be edited.
+- An order keeps the points and discount it was placed with when the owner changes the numbers later.
+- Only customers signed in at checkout with their phone have points. Orders completed before it is turned on earn none.
+
+### 8.19 The admin menu in the app (added 2026-12-28, Baianati's request)
+- «لوحة الأدمن». From: a line in the account menu that opened a page. To: three lines at the top corner of the home screen that open a side menu, like the site's categories menu on a phone. Only the admin has it; everything in it asks for the admin's password as before.
+- It reaches everything: accounts and permissions, the change log, products, categories, reviews, sales, the shop's settings (delivery prices and times, loyalty points, payment, booking times, site) and the whole web panel. Settings open the web admin's page inside the app. Why: one form to maintain, not two.
+- The admin decides for each account what its «الإدارة» tab holds. The account form now has two groups, «الطلبات والحجوزات» and «ماذا يظهر في تبويب الإدارة».
+- Categories. From: the admin's only. To: a permission, `categories.manage`, off for every account until the admin turns it on. Why: it was the only tool of the tab the admin could not hand over. Deleting stays with the admin.
+
+### 8.20 Order privacy, the panel's second password, fast delivery wording, user guide (2026-12-28, Baianati's request)
+- Each customer sees only their own orders, in «طلباتي» and on the tracking page; anyone else gets "not found", also with the link. Added: «تسجيل الخروج» for a shared device (the address goes too), an open tracking page stops when another customer signs in, and the browser keeps no copy of these pages.
+- Still needed before going live: the WhatsApp code at sign-in. Without it a customer is known only by the phone typed. The live site refuses sign-in until the code exists, so this cannot leak there; local and test builds accept any phone.
+- «لوحة الأدمن» in the app. From: email and password again, and a lock after 10 idle minutes. To: opens directly for the signed-in admin. Baianati chose this after being told that whoever holds the admin's unlocked phone can change accounts, passwords and prices. Signing in to the app and to the web admin still needs the password, and the site still refuses every non-admin account. The unlock routes stay for older builds.
+- Fast delivery is told only for addresses up to 20 km. The about page's general promise «توصيل سريع وآمن» became «توصيل آمن».
+- User guide: docs/user-guide-ar.html and .pdf, in Arabic because the shop's team reads it.
+
+### 8.21 Google Maps at checkout (2026-12-28, Baianati's request)
+- From: a demo distance slider. To: the platform's address sheet with the Google map: search, "use current location", and a pin in the middle while the map moves. The slider stays only on local builds without keys.
+- The site itself asks Google for the driving distance (Routes API) and sets the fee. The browser sends only the pin, so nobody can lower the fee by changing the distance.
+- If Google does not answer, the address is not saved and the customer gets a message. No straight-line guess: it is shorter than the road and would charge too little.
+- The pin is saved with the order: "open in maps" in the app and in the web admin leads the driver to it.
+- Two keys, in site/.env only: `GOOGLE_MAPS_BROWSER_KEY` (Maps JavaScript API and Places API (New), limited to the site's addresses) and `GOOGLE_MAPS_SERVER_KEY` (Routes API and Places API (New), limited to the server's IP address once live). Both are needed, and the Google project needs billing.
+- The browser gives the current location only on https or localhost, so that button does not work on the Wi-Fi test address.
+
+### 8.22 Delivery prices (2026-12-28, Baianati)
+- From: 0–6 km 2 JOD, 6–10 km 3 JOD, 10–150 km 5 JOD. To: inside Irbid 3 JOD, Amman 5 JOD, set as 0–10 km 3 JOD and 10–150 km 5 JOD.
+- Why 10 km: the edges of Irbid measured on Google (Bait Ras, Hakama, Al-Husn, Aydoun) are 3.6–9.7 km by road, and the old band already ended there. Amman's centre is 85.5 km.
+- Places between the two, such as Ramtha (15.5 km), Ajloun and Jerash, keep the 5 JOD they paid before. The admin can change the bands in the delivery settings.
+
+### 8.23 Delivery areas with their own price (2026-12-28, Baianati)
+- From: distance bands only. To: the admin adds areas by name with a price; the site finds the place and its size on Google Maps, and the size can be changed. Mafraq starts at 3 JOD.
+- An address whose pin is inside an area pays that area's price, whatever the distance; where two areas overlap, the smaller one counts. Every other address pays by distance (8.22).
+- An area is a circle around its centre, so its edges are not exact. Areas need the pin, so they do not work with the local demo slider.
+- Admin only, as the other delivery settings. Finding an area uses the server key, which therefore needs Places API (New) as well as Routes API.
+
+### 8.24 Website QR (2026-12-28, Baianati)
+- `assets/print/`: `site-qr.png` (to share), `site-qr.svg` (for a print shop) and `cashier-card.pdf` (A6, the card at the cashier). The code only opens the site.
+- Address: `https://florista.baianati.com`. It opens the current store today and, once the redirect of 8.4 #5 is on, the new site, so a printed card stays valid. That address and its redirect must therefore stay up after the move. For another address: `php assets/print/make.php https://…`, then print the card again (its address line too).
+- Prices of the other delivery areas stay with the admin (8.23).
+
+### 8.25 What the admin controls in loyalty points (2026-12-28, Baianati)
+- From: one rule, N points = X JOD, spent as far as the basket allowed, with a smallest balance. To: a list of discounts the admin writes, each with its points, an amount or a percentage, and optional own words. The customer picks one at checkout, or keeps the points. The smallest balance is gone: each discount has its own points.
+- A fixed discount larger than the basket (or than the largest percentage the admin set) cannot be picked, so nobody loses part of their points.
+- Redeeming in the shop: the admin takes a discount's points on the customer's page and gives the discount at the cashier. The site makes no order for it.
+- Reset to zero, for one customer or for all, with a reason and a confirmation. The history stays: who, when, why.
+- Admin only, as before. Points were still off and empty, so no saved values had to be moved.
+
+### 8.26 Terms and privacy pages, no returns (2026-12-28, Baianati)
+- From: the shop's short texts from the platform, with nothing about returns. To: an introduction, contents and titled sections, in both languages. Why: Baianati's request, with foodlysooq.com as the model. Only its structure was followed; the texts are written for this shop and describe what this site does. Its sections on international shipping, identity documents, merchants and selling customer data were left out: they do not apply.
+- Returns: none, and no refund once an order is prepared. Also said in one line under the confirm button, with a link.
+- Wrong or damaged orders: the admin writes that text in both languages (Settings, storefront and contact). Default: contact the shop with a picture, and the shop decides.
+- New statements beyond the old texts, to be confirmed before launch: Jordanian law, the Arabic text prevails, and customers may ask to see, correct or delete their data. The no-returns rule needs a legal check against Jordan's consumer protection law.

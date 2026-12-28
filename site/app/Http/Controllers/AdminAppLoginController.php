@@ -10,10 +10,14 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Opens a web session for the owner who asked for the link in the dashboard app, then sends them to /admin.
+ * "?to=" opens one of the settings pages instead; any other value is ignored.
  * A link works once, for 60 seconds. Anything else goes to the normal admin sign-in page.
  */
 class AdminAppLoginController extends Controller
 {
+    /** The pages the app's admin menu opens directly. */
+    private const PAGES = ['settings/delivery', 'settings/loyalty', 'settings/payments', 'settings/bookings', 'settings/storefront'];
+
     public function __invoke(Request $request, string $token): RedirectResponse
     {
         $loggedIn = DB::transaction(function () use ($token): bool {
@@ -39,6 +43,8 @@ class AdminAppLoginController extends Controller
 
         request()->session()->regenerate();
 
-        return redirect('/admin');
+        $page = $request->query('to');
+
+        return redirect(in_array($page, self::PAGES, true) ? '/admin/'.$page : '/admin');
     }
 }

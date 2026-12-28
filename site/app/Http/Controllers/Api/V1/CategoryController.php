@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Menu categories for the owner's admin screen in the app. Owner only (the route group uses the owner middleware and
- * the CategoryPolicy); the rules are App\Shop\CategoryForm, shared with the web admin.
+ * Menu categories in the app, for the owner and accounts with "categories.manage"; only the owner deletes (the routes
+ * and the CategoryPolicy); the rules are App\Shop\CategoryForm, shared with the web admin.
  */
 class CategoryController extends Controller
 {

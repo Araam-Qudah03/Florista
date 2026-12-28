@@ -49,7 +49,14 @@
               </div>
             @else
               @if (in_array('delivery', $methods, true))
-              <label class="rcard"><input type="radio" name="method" value="delivery" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.fast') }}</b><small>{{ __('checkout.fast_l') }}</small></span><span class="x">{{ __('checkout.from') }} {{ $money($pricing->lowestFee()) }}</span></label>
+              <label class="rcard"><input type="radio" name="method" value="delivery" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.delivery') }} @if ($express)<span class="express">⚡ {{ __('checkout.fast') }}</span>@endif</b><small>
+                @if ($savedAddress && $totals['blocked']) {{ __('checkout.out_range') }}
+                @elseif ($savedAddress && $channel === 'delivery') {{ __('checkout.arrives_in', ['range' => $totals['eta']]) }}
+                @elseif ($savedAddress) {{ __('checkout.delivery_l') }}
+                @elseif ($expressKm) {{ __('checkout.fast_up_to', ['km' => $expressKm]) }}
+                @else {{ __('checkout.delivery_l') }}
+                @endif
+              </small></span><span class="x">{{ __('checkout.from') }} {{ $money($pricing->lowestFee()) }}</span></label>
               @endif
               @if (in_array('pickup', $methods, true))
               <label class="rcard"><input type="radio" name="method" value="pickup" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.pickup') }}</b><small>{{ __('checkout.pickup_l') }}</small></span></label>
@@ -74,6 +81,26 @@
             <label class="field"><span>{{ __('checkout.notes') }}</span><textarea wire:model="notes" maxlength="500"></textarea></label>
             <div class="coupon"><input wire:model="coupon" placeholder="{{ __('checkout.coupon') }}" aria-label="{{ __('checkout.coupon') }}"><button type="button" class="btn outline sm" wire:click="applyCoupon">{{ __('checkout.apply') }}</button></div>
             @error('coupon') <p class="field-err">{{ $message }}</p> @enderror
+
+            @if ($points = $this->loyalty)
+              <h2 class="co-h2">{{ __('loyalty.title') }}</h2>
+              <p class="hint">{{ __('loyalty.balance_n', ['n' => $points['balance']]) }}</p>
+              <label class="rcard"><input type="radio" name="reward" value="" wire:model.live="reward"><span class="rc-t"><b>{{ __('loyalty.keep') }}</b></span></label>
+              @foreach ($points['rewards'] as $offer)
+                <label @class(['rcard', 'off' => ! $offer['ok']]) wire:key="reward-{{ $offer['id'] }}">
+                  <input type="radio" name="reward" value="{{ $offer['id'] }}" wire:model.live="reward" @disabled(! $offer['ok'])>
+                  <span class="rc-t"><b>{{ $offer['label'] }}</b><small>
+                    {{ __('loyalty.points_n', ['n' => $offer['points']]) }}
+                    @if ($offer['missing']) ({{ __('loyalty.missing', ['n' => $offer['missing']]) }})
+                    @elseif ($offer['too_big']) ({{ __('loyalty.too_big') }})
+                    @endif
+                  </small></span>
+                  @if ($offer['ok'])<span class="x">−{{ $money($offer['discount']) }}</span>@endif
+                </label>
+              @endforeach
+              <p class="hint">{{ __('loyalty.will_earn', ['n' => \App\Shop\Loyalty::pointsFor($totals['subtotal'] - $totals['discount'])]) }}</p>
+              @error('reward') <p class="field-err">{{ $message }}</p> @enderror
+            @endif
 
             <h2 class="co-h2">{{ __('checkout.pay_h') }}</h2>
             <label class="rcard off"><input type="radio" disabled><span class="rc-t"><b>{{ __('checkout.pay_online') }}</b><small>{{ __('checkout.not_avail') }}</small></span></label>
@@ -101,6 +128,7 @@
             <div class="sum"><span>{{ __('checkout.subtotal') }}</span><b>{{ $money($totals['subtotal']) }}</b></div>
             <div class="sum"><span>{{ __('checkout.coupon_row') }}</span><span>—</span></div>
             <div class="sum"><span>{{ __('checkout.discounts') }}</span><span>{{ $money(0) }}</span></div>
+            @if ($totals['discount'] > 0)<div class="sum"><span>{{ __('loyalty.title') }}</span><b>−{{ $money($totals['discount']) }}</b></div>@endif
             <div class="sum"><span>{{ __('checkout.shipping') }}</span><span>
               @if ($totals['blocked']) <span class="blocked">{{ __('checkout.out_range') }}</span>
               @elseif ($totals['fee'] === null) —
@@ -114,6 +142,7 @@
             <button type="button" class="btn primary block" wire:click="proceed">{{ __('checkout.continue') }}</button>
           @elseif ($step === 2)
             <button type="button" class="btn primary block" wire:click="placeOrder" wire:loading.attr="disabled" @disabled($totals['blocked'] || ! $receiving)>{{ __('checkout.confirm_pay') }}</button>
+            <p class="hint">{{ __('checkout.no_returns') }} <a href="{{ route('terms') }}#s6" target="_blank">{{ __('shop.terms') }}</a></p>
             @error('closed') <p class="field-err">{{ $message }}</p> @enderror
             <button type="button" class="btn outline block" wire:click="backToCart">{{ __('checkout.back_cart') }}</button>
           @endif
@@ -137,21 +166,49 @@
     </form>
   </dialog>
 
-  {{-- Address sheet: Google map search and "use my location" come with the Google key; the distance is a demo until then --}}
+  @if (in_array('delivery', $methods, true))
+  {{-- Address sheet: the customer moves the Google map under the pin, searches or uses their location (resources/js/address-map.js); the distance is a demo slider while the Google keys are empty --}}
   <dialog class="sheet" wire:ignore.self x-data="{ open: $wire.$entangle('addressOpen') }"
           x-effect="open ? ($el.open || $el.showModal()) : ($el.open && $el.close())" @close="open = false">
     <form class="sh-in" wire:submit="saveAddress" novalidate>
       <div class="sh-top"><h2 class="sh-h">{{ __('checkout.addr_add') }}</h2><button type="button" class="ghost" @click="open = false" aria-label="{{ __('shop.close') }}">✕</button></div>
-      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="{{ __('checkout.addr_search') }}" aria-label="{{ __('checkout.addr_search') }}" disabled></label>
-      <div class="map-ph">{{ __('checkout.map_ph') }}</div>
-      @if (config('shop.delivery.demo_distance'))
-        <div class="dist"><span>{{ __('checkout.demo_dist') }}</span><input type="range" min="0.5" max="160" step="0.5" wire:model.live="address.km"><b>{{ $address['km'] }} {{ __('shop.km') }}</b></div>
-        <p class="hint">
+      @if ($mapOn)
+        <div x-data="addressMap(@js([
+            'key' => config('services.google_maps.browser_key'), 'lang' => app()->getLocale(),
+            'shop' => ['lat' => (float) config('shop.delivery.origin.lat'), 'lng' => (float) config('shop.delivery.origin.lng')],
+            'texts' => ['failed' => __('checkout.map_failed'), 'denied' => __('checkout.map_denied'), 'none' => __('checkout.map_none')],
+        ]))" x-effect="$wire.addressOpen && start()">
+          <div wire:ignore>
+            <div class="map-find">
+              <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" x-model="query" @input.debounce.400ms="search()" @keydown.enter.prevent="results.length ? pick(results[0]) : search()" @keydown.escape.prevent.stop="results = []" autocomplete="off" placeholder="{{ __('checkout.addr_search') }}" aria-label="{{ __('checkout.addr_search') }}"></label>
+              <ul class="map-res" x-show="results.length" x-cloak>
+                <template x-for="result in results" :key="result.id"><li><button type="button" @click="pick(result)"><b x-text="result.main"></b><small x-text="result.sub"></small></button></li></template>
+              </ul>
+            </div>
+            <button type="button" class="btn outline sm block" @click="locate()" :disabled="locating">◎ {{ __('checkout.use_loc') }}</button>
+            <div class="map-box"><div class="map-g" x-ref="map"></div><svg class="map-pin" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43S32 27 32 16.5a15 15 0 0 0-30 0C2 27 17 43 17 43Z" fill="#B8345C" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16.5" r="5.5" fill="#fff"/></svg></div>
+            <p class="field-err" x-show="message" x-text="message" role="alert" x-cloak></p>
+          </div>
+          <p class="hint" wire:loading wire:target="setPoint">{{ __('checkout.map_measuring') }}</p>
+          @unless ($point)<p class="hint" wire:loading.remove wire:target="setPoint">{{ __('checkout.map_hint') }}</p>@endunless
+        </div>
+      @else
+        <div class="map-ph">{{ __('checkout.map_ph') }}</div>
+        @if (config('shop.delivery.demo_distance'))
+          <div class="dist"><span>{{ __('checkout.demo_dist') }}</span><input type="range" min="0.5" max="160" step="0.5" wire:model.live="address.km"><b>{{ $address['km'] }} {{ __('shop.km') }}</b></div>
+        @endif
+      @endif
+      @if ($mapOn ? $point : config('shop.delivery.demo_distance'))
+        <p class="hint" @if ($mapOn) wire:loading.remove wire:target="setPoint" @endif>
+          @if ($mapOn)<bdi>{{ $point['km'] }} {{ __('shop.km') }}</bdi><br>@endif
           @if ($this->draftFee() === null) <span class="blocked">{{ __('checkout.out_range') }}</span>
           @else {{ __('checkout.shipping') }}: <b>{{ $money($this->draftFee()) }}</b>
+            @php($draft = $this->draftEstimate())
+            <br>{{ __('checkout.eta') }}: <b>{{ $draft['eta'] }}</b> @if ($draft['express'])<span class="express">⚡ {{ __('checkout.fast') }}</span>@endif
           @endif
         </p>
       @endif
+      @error('point') <p class="field-err" role="alert">{{ $message }}</p> @enderror
       <h3 class="co-h3">{{ __('checkout.addr_h') }}</h3><p class="hint">{{ __('checkout.addr_req') }}</p>
       @foreach (['building', 'street', 'apartment', 'floor'] as $field)
         <label class="field @error('address.'.$field) err @enderror"><span>{{ __('checkout.'.$field) }} *</span><input wire:model="address.{{ $field }}">@error('address.'.$field)<small class="field-err">{{ $message }}</small>@enderror</label>
@@ -160,4 +217,5 @@
       <button type="submit" class="btn primary block">{{ __('checkout.addr_save') }}</button>
     </form>
   </dialog>
+  @endif
 </main>

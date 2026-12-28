@@ -6,15 +6,20 @@ use App\Enums\OrderChannel;
 use App\Enums\PaymentMethod;
 use App\Shop\Cart;
 use App\Shop\CustomerSession;
+use App\Shop\DeliveryEstimate;
 use App\Shop\DeliveryPricing;
+use App\Shop\DrivingDistance;
+use App\Shop\Loyalty;
 use App\Shop\Money;
 use App\Shop\PlaceOrder;
 use App\Shop\ShopStatus;
 use App\Shop\TableSession;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -40,8 +45,13 @@ class Checkout extends Component
     /** @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float|int|string} */
     public array $address = ['building' => '', 'street' => '', 'apartment' => '', 'floor' => '', 'directions' => '', 'km' => 4];
 
-    /** @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float}|null */
+    /** @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float, lat?: float, lng?: float}|null */
+    #[Locked]
     public ?array $savedAddress = null;
+
+    /** @var array{lat: float, lng: float, km: float}|null The pin on the Google map, with the distance the site measured */
+    #[Locked]
+    public ?array $point = null;
 
     public bool $addressOpen = false;
 
@@ -64,6 +74,9 @@ class Checkout extends Component
 
     public string $coupon = '';
 
+    /** The loyalty discount the customer picked; empty = keep the points */
+    public string $reward = '';
+
     /** @var TemporaryUploadedFile|null */
     public $receipt = null;
 
@@ -74,8 +87,14 @@ class Checkout extends Component
         $this->customer = $customer ? ['name' => $customer->name, 'phone' => $customer->phone] : null;
         $this->savedAddress = session('checkout.address');
 
+        // An address saved before the map was switched on has no pin, so its distance is not a real one
+        if (DrivingDistance::isOn() && ! isset($this->savedAddress['lat'])) {
+            $this->savedAddress = null;
+        }
+
         if ($this->savedAddress) {
             $this->address = $this->savedAddress;
+            $this->point = isset($this->savedAddress['lat']) ? collect($this->savedAddress)->only(['lat', 'lng', 'km'])->all() : null;
         }
     }
 
@@ -168,8 +187,46 @@ class Checkout extends Component
         $this->addressOpen = true;
     }
 
+    /**
+     * The customer moved the map: measures the road from the shop to the pin.
+     */
+    public function setPoint(float $lat, float $lng): void
+    {
+        $this->resetValidation('point');
+        $this->point = null;
+
+        if (! DrivingDistance::isOn() || abs($lat) > 90 || abs($lng) > 180) {
+            return;
+        }
+
+        // Every new pin is a paid request to Google
+        $km = RateLimiter::attempt(
+            'driving-distance:'.request()->ip(),
+            30,
+            fn (): ?float => app(DrivingDistance::class)->kmTo($lat, $lng),
+        );
+
+        if (! is_float($km)) {
+            $this->addError('point', __('checkout.map_no_distance'));
+
+            return;
+        }
+
+        $this->point = ['lat' => round($lat, 6), 'lng' => round($lng, 6), 'km' => $km];
+    }
+
     public function saveAddress(): void
     {
+        $mapOn = DrivingDistance::isOn();
+
+        if ($mapOn && ! $this->point) {
+            throw ValidationException::withMessages(['point' => __('checkout.map_need_point')]);
+        }
+
+        if (! $mapOn && ! config('shop.delivery.demo_distance')) {
+            throw ValidationException::withMessages(['point' => __('checkout.map_failed')]);
+        }
+
         $data = $this->validate([
             'address.building' => ['required', 'string', 'max:120'],
             'address.street' => ['required', 'string', 'max:120'],
@@ -180,6 +237,7 @@ class Checkout extends Component
         ], [], $this->addressAttributes())['address'];
 
         $data['km'] = (float) $data['km'];
+        $data = $mapOn ? [...$data, ...$this->point] : $data;
         $data['directions'] = (string) ($data['directions'] ?? '');
         $this->savedAddress = $data;
         session(['checkout.address' => $data]);
@@ -225,7 +283,7 @@ class Checkout extends Component
                 $this->addressOpen = true;
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.need_addr')]);
             }
-            if (! app(DeliveryPricing::class)->isDeliverable((float) $this->savedAddress['km'])) {
+            if (app(DeliveryPricing::class)->feeForAddress($this->savedAddress) === null) {
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.out_range')]);
             }
         }
@@ -262,6 +320,8 @@ class Checkout extends Component
             carColor: trim($this->carColor),
             notes: trim($this->notes),
             receipt: $payment === PaymentMethod::Cliq ? $this->receipt : null,
+            reward: $this->reward !== '' ? $this->reward : null,
+            pointsDiscount: $this->totals['discount'],
         );
 
         session(['order_placed' => $order->reference]);
@@ -300,7 +360,7 @@ class Checkout extends Component
     }
 
     /**
-     * @return array{subtotal: float, fee: float|null, blocked: bool, due: float, eta: string}
+     * @return array{subtotal: float, discount: float, fee: float|null, blocked: bool, due: float, eta: string}
      */
     #[Computed]
     public function totals(): array
@@ -314,7 +374,7 @@ class Checkout extends Component
         if ($this->step === 1) {
             $fee = null;
         } elseif ($channel === 'delivery') {
-            $fee = $this->savedAddress ? app(DeliveryPricing::class)->feeFor((float) $this->savedAddress['km']) : null;
+            $fee = $this->savedAddress ? app(DeliveryPricing::class)->feeForAddress($this->savedAddress) : null;
             $blocked = $this->savedAddress && $fee === null;
         }
 
@@ -323,17 +383,34 @@ class Checkout extends Component
         $eta = match (true) {
             $this->step === 1 => '—',
             $channel === 'delivery' && ! $this->savedAddress => __('checkout.eta_need_addr'),
-            $channel === 'delivery' => $prep ? __('checkout.eta_drive_prep', ['p' => $prep]) : __('checkout.eta_drive'),
+            $channel === 'delivery' => $blocked ? '—' : DeliveryEstimate::label(...DeliveryEstimate::minutes((float) $this->savedAddress['km'], $prep)),
             default => $prep ? $prep.' '.__('shop.min') : '—',
         };
 
+        $picked = collect($this->loyalty['rewards'] ?? [])->firstWhere('id', $this->reward);
+        $discount = $picked && $picked['ok'] ? $picked['discount'] : 0.0;
+
         return [
             'subtotal' => $subtotal,
+            'discount' => $discount,
             'fee' => $fee,
             'blocked' => $blocked,
-            'due' => Money::round($subtotal + ($fee ?? 0)),
+            'due' => Money::round($subtotal - $discount + ($fee ?? 0)),
             'eta' => $eta,
         ];
+    }
+
+    /**
+     * The customer's points for this basket, or null while points are off or nobody is signed in.
+     *
+     * @return array{balance: int, rewards: list<array{id: string, label: string, points: int, discount: float, missing: int, too_big: bool, ok: bool}>}|null
+     */
+    #[Computed]
+    public function loyalty(): ?array
+    {
+        $customer = $this->step === 2 && Loyalty::isOn() ? CustomerSession::current() : null;
+
+        return $customer ? Loyalty::offers($customer, $this->cart()->subtotal()) : null;
     }
 
     /**
@@ -352,11 +429,31 @@ class Checkout extends Component
     }
 
     /**
-     * The fee for the distance shown in the address sheet (demo distance until the Google key is set).
+     * The distance in the address sheet: to the pin on the map, or the demo slider's while there is no Google key.
      */
+    public function draftKm(): float
+    {
+        return (float) (DrivingDistance::isOn() ? ($this->point['km'] ?? 0) : ($this->address['km'] ?? 0));
+    }
+
     public function draftFee(): ?float
     {
-        return app(DeliveryPricing::class)->feeFor((float) ($this->address['km'] ?? 0));
+        return app(DeliveryPricing::class)->feeForAddress(DrivingDistance::isOn() ? ($this->point ?? []) : $this->address);
+    }
+
+    /**
+     * Fast delivery and the expected time for the distance in the address sheet.
+     *
+     * @return array{express: bool, eta: string}
+     */
+    public function draftEstimate(): array
+    {
+        $km = $this->draftKm();
+
+        return [
+            'express' => DeliveryEstimate::isExpress($km),
+            'eta' => DeliveryEstimate::label(...DeliveryEstimate::minutes($km, $this->cart()->prepMinutes() + ShopStatus::extraMinutes())),
+        ];
     }
 
     public function render(): View
@@ -367,6 +464,9 @@ class Checkout extends Component
             'methods' => $this->methods(),
             'unit' => TableSession::current(),
             'pricing' => app(DeliveryPricing::class),
+            'mapOn' => DrivingDistance::isOn(),
+            'express' => $this->savedAddress && DeliveryEstimate::isExpress((float) $this->savedAddress['km']),
+            'expressKm' => config('shop.delivery.express.enabled') ? (float) config('shop.delivery.express.max_km') : null,
             'receiving' => ShopStatus::acceptsOrders(),
             'busyMinutes' => ShopStatus::extraMinutes(),
         ])->extends('layouts.shop', ['title' => __('checkout.title'), 'page' => 'checkout'])->section('content');
@@ -379,7 +479,7 @@ class Checkout extends Component
 
     private function cartChanged(): void
     {
-        unset($this->totals);
+        unset($this->totals, $this->loyalty);
         $this->dispatch('cart-updated', state: $this->cart()->state());
 
         if ($this->cart()->isEmpty()) {

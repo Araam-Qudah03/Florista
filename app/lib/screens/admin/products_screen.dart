@@ -8,7 +8,6 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/load.dart';
-import 'admin_guard.dart';
 import 'product_form_screen.dart';
 
 /// Products: search, filter by state, open or add.
@@ -32,7 +31,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _open(ShopProduct? product) async {
-    await Navigator.of(context).push(AdminGuard.routeFrom<void>(context, (_) => ProductFormScreen(productId: product?.id)));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProductFormScreen(productId: product?.id)));
     if (mounted) setState(() => _version++);
   }
 

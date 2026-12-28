@@ -41,6 +41,7 @@
             'line' => url('/cart/lines'),
             'decrement' => url('/cart/products'),
             'menu' => route('menu'),
+            'booking' => url('/booking'),
             'checkout' => route('checkout'),
             'waiter' => route('waiter.store'),
             'waiterStatus' => route('waiter.status'),

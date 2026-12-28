@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Enums\Permission;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
@@ -201,6 +202,18 @@ class CategoriesApiTest extends TestCase
 
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'visible' => true]);
         $this->assertSame(1, Category::count());
+    }
+
+    public function test_staff_with_the_permission_manage_categories_but_never_delete(): void
+    {
+        Sanctum::actingAs(User::factory()->allowedTo(Permission::CategoriesManage)->create(), ['ops']);
+        $category = Category::factory()->create();
+
+        $this->getJson('/api/v1/categories')->assertOk();
+        $this->postJson('/api/v1/categories', $this->payload())->assertCreated();
+        $this->putJson("/api/v1/categories/{$category->id}/visibility", ['visible' => false])->assertOk();
+        $this->deleteJson("/api/v1/categories/{$category->id}")->assertForbidden();
+        $this->assertModelExists($category);
     }
 
     public function test_guests_get_401(): void

@@ -25,15 +25,20 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn (Request $request) => redirect()->to('/home'.($request->getQueryString() ? '?'.$request->getQueryString() : '')));
 Route::get('/home', [PageController::class, 'home'])->name('home');
 Route::get('/menu', [PageController::class, 'menu'])->name('menu');
+Route::get('/booking/{product}', [PageController::class, 'booking'])->whereNumber('product')->name('booking');
 Route::livewire('/checkout', Checkout::class)->name('checkout');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
-// The customer's orders: "my orders" and one order's tracking page (success screen right after placing it)
-Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-Route::livewire('/orders/{order}', OrderTracker::class)->name('orders.show');
+// The customer's orders: "my orders" and one order's tracking page (success screen right after placing it). Each
+// customer sees only their own, and the browser keeps no copy that the next person could go back to.
+Route::middleware('cache.headers:no_store,private')->group(function (): void {
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::livewire('/orders/{order}', OrderTracker::class)->name('orders.show');
+});
+Route::post('/orders/sign-out', [OrderController::class, 'signOut'])->name('orders.sign-out');
 
 // "Call the waiter" from a table session
 Route::get('/waiter-calls/status', [WaiterCallController::class, 'status'])->name('waiter.status');

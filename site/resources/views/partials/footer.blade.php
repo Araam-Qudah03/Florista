@@ -10,4 +10,5 @@
     </div>
   </div>
   <p class="small wrap foot-copy">© {{ date('Y') }} {{ __('shop.brand') }} · Baianati · {{ __('shop.rights') }}</p>
+  @include('partials.made-by')
 </footer>

@@ -36,6 +36,17 @@ return [
     ],
 
     /*
+    | Google Maps for the address at checkout. Two keys, because the first one is visible to every visitor:
+    | browser_key: the map and the address search (Maps JavaScript API, Places API New), limited to the site's addresses.
+    | server_key: the driving distance that sets the delivery fee (Routes API), never sent to the browser.
+    | Without both, there is no map (local builds then show the demo distance slider).
+    */
+    'google_maps' => [
+        'browser_key' => env('GOOGLE_MAPS_BROWSER_KEY'),
+        'server_key' => env('GOOGLE_MAPS_SERVER_KEY'),
+    ],
+
+    /*
     | Firebase Cloud Messaging (HTTP v1) for the dashboard app's pushes. FIREBASE_CREDENTIALS is the path of the
     | service-account JSON from the Firebase console (kept out of the project folder and out of git). Empty: pushes are off.
     */

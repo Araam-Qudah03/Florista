@@ -4,6 +4,7 @@ import '../api/admin_models.dart';
 import '../api/api_client.dart';
 import '../l10n.dart';
 import '../theme.dart';
+import 'common.dart';
 
 /// The message for a failed request: no internet, no permission, or what the site said.
 String errorText(BuildContext context, ApiException e) {
@@ -105,14 +106,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
             );
           }
           if (items.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.only(top: 110),
-              child: Text(
-                widget.empty,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Brand.stone, fontSize: 17),
-              ),
-            );
+            return EmptyNote(Icons.local_florist_outlined, widget.empty);
           }
           if (_error != null) {
             return Padding(

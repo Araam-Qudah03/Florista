@@ -18,23 +18,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class OrderResource extends JsonResource
 {
     /**
-     * Google Maps link for the driver: the pin when the address has one, otherwise a search for the address text
-     * in the shop's city.
-     */
-    private function mapUrl(): string
-    {
-        $address = $this->address ?? [];
-
-        if (isset($address['lat'], $address['lng'])) {
-            return 'https://www.google.com/maps/search/?api=1&query='.$address['lat'].','.$address['lng'];
-        }
-
-        $text = collect([$address['building'] ?? null, $address['street'] ?? null, config('shop.contact.city.en')])->filter()->implode(', ');
-
-        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($text);
-    }
-
-    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -91,6 +74,17 @@ class OrderResource extends JsonResource
                 'distance_km' => $this->distance_km !== null ? (float) $this->distance_km : null,
                 'map_url' => $this->mapUrl(),
             ]),
+            'points' => ['used' => (int) $this->points_used, 'earned' => (int) $this->points_earned],
+            // The time told to the customer; null for other channels and for orders from before estimates existed
+            'delivery' => $this->delivery_from_minutes === null ? null : [
+                'express' => $this->express,
+                'minutes_from' => $this->delivery_from_minutes,
+                'minutes_to' => $this->delivery_to_minutes,
+                'due_from' => $this->delivery_due_from?->toIso8601String(),
+                'due_to' => $this->delivery_due_to?->toIso8601String(),
+                'label' => $this->arrivalLabel(),
+                'late' => $this->isLate(),
+            ],
             'car' => $this->when($this->channel === OrderChannel::Street, fn (): array => [
                 'type' => $this->car_type,
                 'color' => $this->car_color,

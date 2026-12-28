@@ -13,7 +13,8 @@ Color shopStatusColor(ShopStatus status) => switch (status.status) {
   _ => Brand.sage,
 };
 
-/// The shop status on top of the live screen. Tap to change it, when the account may.
+/// The shop's sign on top of the screen: green when open, amber when busy, red when paused, readable from across the
+/// counter. Tap to change it, when the account may.
 class ShopStatusBar extends StatelessWidget {
   const ShopStatusBar({super.key, required this.status, required this.onTap});
 
@@ -23,42 +24,60 @@ class ShopStatusBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shown = status;
-    final color = shown == null ? Brand.stone : shopStatusColor(shown);
+    final (title, extra) = shown == null ? ('…', null) : _lines(context, shown);
 
-    return Material(
-      color: color.withValues(alpha: .16),
-      child: InkWell(
-        onTap: shown == null ? null : onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Container(width: 12, height: 12, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  shown == null ? '…' : _line(context, shown),
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 2, 14, 10),
+      child: Material(
+        color: shown == null ? Brand.stone : shopStatusColor(shown),
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: shown == null ? null : onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            child: Row(
+              children: [
+                Icon(shown?.paused ?? false ? Icons.pause_circle_outline : Icons.storefront_outlined, color: Brand.onRose, size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Brand.onRose),
+                      ),
+                      if (extra != null) Text(extra, style: const TextStyle(fontSize: 14, color: Brand.onRose)),
+                    ],
+                  ),
                 ),
-              ),
-              if (shown != null && onTap != null) Icon(Icons.tune, color: color, size: 20),
-            ],
+                if (shown != null && onTap != null)
+                  Text(
+                    tr(context, 'change'),
+                    style: const TextStyle(
+                      color: Brand.onRose,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.underline,
+                      decorationColor: Brand.onRose,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  String _line(BuildContext context, ShopStatus shown) {
-    if (shown.paused) return '${tr(context, 'shop_status')}: ${tr(context, 'status_paused')}';
-    if (!shown.busy) return '${tr(context, 'shop_status')}: ${tr(context, 'status_open')}';
+  (String, String?) _lines(BuildContext context, ShopStatus shown) {
+    if (shown.paused) return (tr(context, 'shop_paused_sign'), null);
+    if (!shown.busy) return (tr(context, 'shop_open_sign'), null);
 
-    final extra = '${tr(context, 'status_busy')} · +${shown.extraMinutes} ${tr(context, 'min')}';
     final left = shown.timeLeft;
-    if (left == null) return '$extra · ${tr(context, 'until_off')}';
-    final minutes = (left.inSeconds / 60).ceil();
+    final until = left == null ? tr(context, 'until_off') : tr(context, 'time_left').replaceAll('{m}', '${(left.inSeconds / 60).ceil()}');
 
-    return '$extra · ${tr(context, 'time_left').replaceAll('{m}', '$minutes')}';
+    return (tr(context, 'status_busy'), '+${shown.extraMinutes} ${tr(context, 'min')}، $until');
   }
 }
 
@@ -224,7 +243,10 @@ class _Choice extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off, color: color),
-        title: Text(title, style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+        title: Text(
+          title,
+          style: TextStyle(fontWeight: FontWeight.w800, color: color),
+        ),
         subtitle: Text(help),
       ),
     );

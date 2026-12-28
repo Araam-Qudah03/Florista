@@ -111,16 +111,15 @@ class _ReviewCardState extends State<_ReviewCard> {
             Semantics(
               label: '${review.rating}/5',
               child: Row(
-                children: [for (var i = 1; i <= 5; i++) Icon(i <= review.rating ? Icons.star : Icons.star_border, color: Brand.amber, size: 21)],
+                children: [
+                  for (var i = 1; i <= 5; i++) Icon(i <= review.rating ? Icons.star : Icons.star_border, color: Brand.amber, size: 21),
+                ],
               ),
             ),
             const SizedBox(height: 8),
             Text(review.text, style: const TextStyle(fontSize: 16, height: 1.5)),
             const SizedBox(height: 6),
-            Text(
-              '${review.product ?? tr(context, 'review_shop')} · ${day(review.createdAt)}',
-              style: const TextStyle(color: Brand.stone),
-            ),
+            Text('${review.product ?? tr(context, 'review_shop')} · ${day(review.createdAt)}', style: const TextStyle(color: Brand.stone)),
             if (review.reply != null)
               Container(
                 width: double.infinity,

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Customers\Tables;
 
+use App\Models\Customer;
+use App\Shop\Loyalty;
 use App\Shop\Money;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -19,6 +21,8 @@ class CustomersTable
                 TextColumn::make('orders_count')->label(__('admin.customer.orders_count'))->counts('orders')->sortable(),
                 TextColumn::make('orders_sum_total')->label(__('admin.customer.orders_total'))->sum('orders', 'total')
                     ->formatStateUsing(fn ($state): string => Money::format((float) $state))->sortable(),
+                TextColumn::make('points')->label(__('loyalty.title'))->state(fn (Customer $record): int => Loyalty::balance($record))
+                    ->visible(fn (): bool => Loyalty::isOn()),
                 TextColumn::make('orders_max_created_at')->label(__('admin.customer.last_order'))->max('orders', 'created_at')
                     ->since()->sortable(),
                 TextColumn::make('created_at')->label(__('admin.customer.since'))->date('Y-m-d')->sortable()

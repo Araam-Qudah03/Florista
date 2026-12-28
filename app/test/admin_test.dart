@@ -6,10 +6,10 @@ import 'package:dio/dio.dart';
 import 'package:florista_dashboard/api/admin_models.dart';
 import 'package:florista_dashboard/api/api_client.dart';
 import 'package:florista_dashboard/api/models.dart';
+import 'package:florista_dashboard/l10n.dart';
 import 'package:florista_dashboard/l10n_admin.dart';
 import 'package:florista_dashboard/screens/admin/accounts_screen.dart';
-import 'package:florista_dashboard/screens/admin/admin_area_screen.dart';
-import 'package:florista_dashboard/screens/admin/admin_guard.dart';
+import 'package:florista_dashboard/screens/admin/admin_drawer.dart';
 import 'package:florista_dashboard/screens/admin/changes_screen.dart';
 import 'package:florista_dashboard/screens/admin/product_form_screen.dart';
 import 'package:florista_dashboard/screens/admin/product_preview_screen.dart';
@@ -127,7 +127,7 @@ void main() {
     expect(AdminTab.showsFor(account([])), isFalse);
     expect(AdminTab.showsFor(account([Can.ordersView, Can.ordersStatus])), isFalse);
     expect(titles(account([Can.reviews])), ['reviews']);
-    expect(titles(account(Can.all)), ['products', 'reviews', 'sales_title']);
+    expect(titles(account(Can.all)), ['products', 'cat_title', 'reviews', 'sales_title']);
     expect(titles(account(Can.all, role: 'owner')), ['products', 'cat_title', 'reviews', 'sales_title']);
   });
 
@@ -150,52 +150,6 @@ void main() {
     for (final entry in adminStrings.entries) {
       expect(entry.value.keys.toSet(), {'ar', 'en'}, reason: entry.key);
     }
-  });
-
-  testWidgets('the admin panel asks for the password, opens, and locks when the site says so', (tester) async {
-    var locked = false;
-    final site = FakeSite((request) {
-      if (request.path == '/admin/unlock' && request.method == 'POST') {
-        return (request.data as Map)['password'] == 'right'
-            ? (201, {'unlock': 'secret', 'minutes': 10})
-            : (
-                422,
-                {
-                  'message': 'no',
-                  'errors': {
-                    'email': ['خطأ'],
-                  },
-                },
-              );
-      }
-
-      return locked ? (423, {'message': 'locked'}) : (200, {'data': [], 'permissions': []});
-    });
-    final state = await show(tester, site, account([], role: 'owner'), const AdminGuard(child: Text('secret screen')));
-    expect(find.text('secret screen'), findsNothing);
-
-    await tester.enterText(find.byType(TextField).last, 'wrong');
-    await tester.tap(find.byType(FilledButton));
-    await settle(tester);
-    expect(find.text('خطأ'), findsOneWidget);
-    expect(find.text('secret screen'), findsNothing);
-
-    await tester.enterText(find.byType(TextField).last, 'right');
-    await tester.tap(find.byType(FilledButton));
-    await settle(tester);
-    expect(find.text('secret screen'), findsOneWidget);
-
-    await tester.runAsync(state.api.accounts);
-    expect(site.requests.last.headers['X-Admin-Unlock'], 'secret');
-
-    locked = true;
-    await tester.runAsync(() async {
-      await expectLater(state.api.accounts(), throwsA(isA<ApiException>().having((e) => e.locked, 'locked', isTrue)));
-    });
-    await settle(tester);
-    expect(find.text('secret screen'), findsNothing);
-    expect(state.api.unlock, isNull);
-    state.lockAdmin();
   });
 
   testWidgets('a lost connection keeps the typed product, on the screen and after a restart, under one key', (tester) async {
@@ -341,7 +295,7 @@ void main() {
       for (final key in Can.all) PermissionSwitch.fromJson({'key': key, 'label': 'تعديل الأسماء والأوصاف والصور'}),
     ];
     final screens = <Widget>[
-      const AdminAreaScreen(),
+      const AdminDrawer(),
       const AccountsScreen(),
       AccountFormScreen(permissions: permissions),
       AccountFormScreen(permissions: permissions, account: Account.fromJson({'id': 1, 'role': 'owner', 'is_last_admin': true})),
@@ -363,6 +317,41 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing, reason: '${screen.runtimeType} loads');
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('the menu reaches everything and opens directly for the admin', (tester) async {
+    await show(
+      tester,
+      FakeSite((_) => (200, {'data': [], 'permissions': []})),
+      account(Can.all, role: 'owner'),
+      const Scaffold(drawer: AdminDrawer()),
+    );
+    tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+    await tester.pumpAndSettle();
+    for (final title in [
+      'accounts',
+      'changes',
+      'products',
+      'cat_title',
+      'reviews',
+      'sales_title',
+      'set_delivery',
+      'set_loyalty',
+      'web_panel',
+    ]) {
+      expect(find.text(tr(tester.element(find.byType(AdminDrawer)), title)), findsOneWidget, reason: title);
+    }
+    await tester.tap(find.text('الحسابات والصلاحيات'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminDrawer), findsNothing);
+    expect(find.byType(AccountsScreen), findsOneWidget);
+  });
+
+  test('the admin decides what the management tab holds', () {
+    List<String> titles(List<String> permissions) => [for (final tool in AdminTab.tools(account(permissions))) tool.title];
+    expect(titles([Can.ordersView]), isEmpty);
+    expect(titles([Can.categories]), ['cat_title']);
+    expect(titles([Can.productsView, Can.categories, Can.reviews, Can.sales]), ['products', 'cat_title', 'reviews', 'sales_title']);
   });
 
   test('a new password or a disabled account ends the session; a missing permission does not', () {

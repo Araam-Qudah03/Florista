@@ -77,16 +77,18 @@ class _OrderScreenState extends State<OrderScreen> {
     final state = AppScope.of(context);
 
     return [
-      Row(
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           StatusChip(order),
-          const SizedBox(width: 8),
           Chip2(order.channelLabel, color: Brand.amber),
-          const Spacer(),
           if (order.createdAt != null)
             Text('${clock(order.createdAt)} · ${waited(order.createdAt, state.locale)}', style: const TextStyle(color: Brand.stone)),
         ],
       ),
+      ArrivalLine(order),
       const SizedBox(height: 12),
       _Section(tr(context, 'customer'), [
         Row(
@@ -154,7 +156,8 @@ class _OrderScreenState extends State<OrderScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(line.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                      for (final option in line.options) Text('${option.group}: ${option.name}', style: const TextStyle(color: Brand.stone)),
+                      for (final option in line.options)
+                        Text('${option.group}: ${option.name}', style: const TextStyle(color: Brand.stone)),
                       if (line.note != null) Text('✎ ${line.note}', style: const TextStyle(color: Brand.amber)),
                     ],
                   ),
@@ -174,7 +177,9 @@ class _OrderScreenState extends State<OrderScreen> {
         _Row(tr(context, 'subtotal'), money(context, order.subtotal)),
         if (order.deliveryFee > 0) _Row(tr(context, 'delivery_fee'), money(context, order.deliveryFee)),
         if (order.discount > 0) _Row(tr(context, 'discount'), money(context, order.discount)),
+        if (order.pointsUsed > 0) _Row(tr(context, 'points_used'), '${order.pointsUsed}'),
         _Row(tr(context, 'total'), money(context, order.total), strong: true),
+        if (order.pointsEarned > 0) _Row(tr(context, 'points_earned'), '${order.pointsEarned}'),
         if ((order.prepMinutes ?? 0) > 0) _Row(tr(context, 'prep'), '${order.prepMinutes} ${tr(context, 'min')}'),
       ]),
       _Section(tr(context, 'payment'), [
@@ -203,7 +208,7 @@ class _OrderScreenState extends State<OrderScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Chip2(change.label, color: statusColor(change.status)),
+                  Flexible(child: Chip2(change.label, color: statusColor(change.status))),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

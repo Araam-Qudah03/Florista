@@ -14,6 +14,7 @@ class Can {
   static const productsPrice = 'products.price';
   static const productsStock = 'products.stock';
   static const productsHide = 'products.hide';
+  static const categories = 'categories.manage';
   static const reviews = 'reviews.manage';
   static const sales = 'sales.view';
 
@@ -27,6 +28,7 @@ class Can {
     productsPrice,
     productsStock,
     productsHide,
+    categories,
     reviews,
     sales,
   ];
@@ -204,9 +206,12 @@ class SalesData {
       cancelled = json['summary']?['cancelled'] ?? 0,
       daily = [for (final row in _maps(json['daily'])) (date: '${row['date']}', sales: _double(row['sales']))],
       channels = [
-        for (final row in _maps(json['channels'])) (name: '${row['name']}', orders: row['orders'] as int? ?? 0, sales: _double(row['sales'])),
+        for (final row in _maps(json['channels']))
+          (name: '${row['name']}', orders: row['orders'] as int? ?? 0, sales: _double(row['sales'])),
       ],
-      products = [for (final row in _maps(json['products'])) (name: '${row['name']}', qty: row['qty'] as int? ?? 0, sales: _double(row['sales']))];
+      products = [
+        for (final row in _maps(json['products'])) (name: '${row['name']}', qty: row['qty'] as int? ?? 0, sales: _double(row['sales'])),
+      ];
 
   final int orders;
   final double sales;

@@ -4,7 +4,7 @@ namespace App\Enums;
 
 /**
  * What a staff account may do: one switch each in the app. The owner (admin) has all of them. Accounts, permissions,
- * categories and the change log are not here: they stay with the owner.
+ * the shop's settings and the change log are not here: they stay with the owner.
  */
 enum Permission: string
 {
@@ -17,6 +17,7 @@ enum Permission: string
     case ProductsPrice = 'products.price';
     case ProductsStock = 'products.stock';
     case ProductsHide = 'products.hide';
+    case CategoriesManage = 'categories.manage';
     case ReviewsManage = 'reviews.manage';
     case SalesView = 'sales.view';
 

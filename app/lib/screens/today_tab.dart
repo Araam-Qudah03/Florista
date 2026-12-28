@@ -58,50 +58,20 @@ class _TodayTabState extends State<TodayTab> {
       child: ListView(
         padding: const EdgeInsets.all(14),
         children: [
-          Row(
-            children: [
-              _Stat(tr(context, 'orders_count'), '${data.count}'),
-              if (!data.salesHidden) ...[const SizedBox(width: 10), _Stat(tr(context, 'sales'), money(context, data.sales), highlight: true)],
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _Stat(tr(context, 'open_now'), '${data.open}'),
-              const SizedBox(width: 10),
-              _Stat(tr(context, 'cancelled'), '${data.cancelled}'),
-            ],
-          ),
+          _DayPanel(data),
           const SizedBox(height: 16),
           if (data.orders.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 60),
-              child: Center(
-                child: Text(tr(context, 'no_today'), style: const TextStyle(color: Brand.stone, fontSize: 17)),
-              ),
-            ),
-          for (final order in data.orders)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrderScreen(reference: order.reference))),
-                  title: Row(
-                    children: [
-                      Text('#${order.number}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-                      const SizedBox(width: 8),
-                      StatusChip(order),
-                    ],
-                  ),
-                  subtitle: Text(
-                    '${clock(order.createdAt)} · ${order.channelLabel} · ${order.customerName}',
-                    style: const TextStyle(color: Brand.stone),
-                  ),
-                  trailing: Text(
-                    money(context, order.total),
-                    style: const TextStyle(color: Brand.rose, fontWeight: FontWeight.w800),
-                  ),
-                ),
+            EmptyNote(Icons.receipt_long_outlined, tr(context, 'no_today'))
+          else
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final (i, order) in data.orders.indexed) ...[
+                    if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                    _OrderRow(order),
+                  ],
+                ],
               ),
             ),
         ],
@@ -110,29 +80,102 @@ class _TodayTabState extends State<TodayTab> {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, {this.highlight = false});
+/// The day at a glance: the sales (or the number of orders, when the account may not see sales) large, the counts below.
+class _DayPanel extends StatelessWidget {
+  const _DayPanel(this.data);
 
-  final String label;
-  final String value;
-  final bool highlight;
+  final TodayData data;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
+  Widget build(BuildContext context) {
+    final counts = [
+      if (!data.salesHidden) (tr(context, 'orders_count'), data.count),
+      (tr(context, 'open_now'), data.open),
+      (tr(context, 'cancelled'), data.cancelled),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(color: Brand.rose, borderRadius: BorderRadius.circular(26)),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: Brand.onRose),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: Brand.stone)),
-            const SizedBox(height: 4),
             Text(
-              value,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: highlight ? Brand.rose : Brand.ink),
+              tr(context, data.salesHidden ? 'orders_count' : 'sales'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            FittedBox(
+              child: Text(
+                data.salesHidden ? '${data.count}' : money(context, data.sales),
+                style: const TextStyle(fontSize: 40, height: 1.25, fontWeight: FontWeight.w900),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final (label, value) in counts)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('$value', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                        Text(label, style: const TextStyle(fontSize: 14)),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One order of the day. The amount moves below the number when the text is too large for one line.
+class _OrderRow extends StatelessWidget {
+  const _OrderRow(this.order);
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrderScreen(reference: order.reference))),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    '#${order.number}',
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+                  ),
+                  StatusChip(order),
+                ],
+              ),
+              Text(
+                money(context, order.total),
+                style: const TextStyle(color: Brand.rose, fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text('${clock(order.createdAt)}  ${order.customerName}، ${order.channelLabel}', style: const TextStyle(color: Brand.stone)),
+        ],
       ),
     ),
   );

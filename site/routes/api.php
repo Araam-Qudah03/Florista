@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\ChangeLogController;
 use App\Http\Controllers\Api\V1\Admin\UnlockController;
 use App\Http\Controllers\Api\V1\AdminLoginLinkController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\LiveController;
@@ -26,12 +27,12 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (): void {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
 
-    Route::middleware(['auth:sanctum', 'staff', 'throttle:120,1'])->group(function (): void {
+    Route::middleware(['auth:sanctum', 'staff', 'throttle:300,1'])->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
 
         Route::post('/admin/login-link', [AdminLoginLinkController::class, 'store'])
-            ->middleware(['owner', 'admin.unlocked', 'throttle:6,1'])->name('admin.login-link');
+            ->middleware(['owner', 'throttle:6,1'])->name('admin.login-link');
 
         Route::get('/live', LiveController::class)->name('live');
 
@@ -40,6 +41,10 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
             Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
             Route::get('/waiter-calls', [WaiterCallController::class, 'index'])->name('waiter-calls.index');
+            Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
+            Route::get('/bookings/times', [BookingController::class, 'times'])->name('bookings.times');
+            Route::get('/bookings/blocks', [BookingController::class, 'blocks'])->name('bookings.blocks');
+            Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
         });
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('permission:orders.cancel')->name('orders.cancel');
         Route::middleware('permission:orders.status')->group(function (): void {
@@ -48,18 +53,24 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');
             Route::put('/settings/receiving', [ReceivingController::class, 'update'])->name('receiving.update');
             Route::put('/settings/shop-status', [ShopStatusController::class, 'update'])->name('shop-status.update');
+            Route::put('/bookings/{booking}/time', [BookingController::class, 'move'])->name('bookings.move');
+            Route::post('/bookings/blocks', [BookingController::class, 'close'])->name('bookings.close');
+            Route::delete('/bookings/blocks/{block}', [BookingController::class, 'open'])->name('bookings.open');
         });
+
+        // The status decides which permission: turning a customer away needs orders.cancel (BookingStatus::permission)
+        Route::post('/bookings/{booking}/status', [BookingController::class, 'status'])->name('bookings.status');
 
         Route::get('/settings/receiving', [ReceivingController::class, 'show'])->name('receiving.show');
         Route::get('/settings/shop-status', [ShopStatusController::class, 'show'])->name('shop-status.show');
 
-        Route::middleware('owner')->prefix('categories')->name('categories.')->group(function (): void {
+        Route::middleware('permission:categories.manage')->prefix('categories')->name('categories.')->group(function (): void {
             Route::get('/', [CategoryController::class, 'index'])->name('index');
             Route::post('/', [CategoryController::class, 'store'])->name('store');
             Route::put('/{category}', [CategoryController::class, 'update'])->name('update');
             Route::put('/{category}/visibility', [CategoryController::class, 'visibility'])->name('visibility');
             Route::post('/{category}/images', [CategoryController::class, 'images'])->name('images');
-            Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
+            Route::delete('/{category}', [CategoryController::class, 'destroy'])->middleware('owner')->name('destroy');
         });
 
         Route::middleware('permission:products.view')->prefix('products')->name('products.')->group(function (): void {
@@ -85,20 +96,19 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
 
         Route::get('/sales', SalesController::class)->middleware('permission:sales.view')->name('sales');
 
-        // «لوحة الأدمن»: the owner, after typing the password again (App\Shop\AdminLock)
+        // «لوحة الأدمن»: the owner. The app no longer asks for the password again (BRIEF 8.20); the two unlock routes stay
+        // for older builds, which do.
         Route::middleware('owner')->prefix('admin')->name('admin.')->group(function (): void {
             Route::post('/unlock', [UnlockController::class, 'store'])->middleware('throttle:10,1')->name('unlock');
             Route::delete('/unlock', [UnlockController::class, 'destroy'])->name('lock');
 
-            Route::middleware('admin.unlocked')->group(function (): void {
-                Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
-                Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
-                Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update');
-                Route::put('/accounts/{account}/password', [AccountController::class, 'password'])->name('accounts.password');
-                Route::post('/accounts/{account}/disable', [AccountController::class, 'disable'])->name('accounts.disable');
-                Route::post('/accounts/{account}/enable', [AccountController::class, 'enable'])->name('accounts.enable');
-                Route::get('/changes', ChangeLogController::class)->name('changes');
-            });
+            Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+            Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+            Route::put('/accounts/{account}', [AccountController::class, 'update'])->name('accounts.update');
+            Route::put('/accounts/{account}/password', [AccountController::class, 'password'])->name('accounts.password');
+            Route::post('/accounts/{account}/disable', [AccountController::class, 'disable'])->name('accounts.disable');
+            Route::post('/accounts/{account}/enable', [AccountController::class, 'enable'])->name('accounts.enable');
+            Route::get('/changes', ChangeLogController::class)->name('changes');
         });
 
         Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');

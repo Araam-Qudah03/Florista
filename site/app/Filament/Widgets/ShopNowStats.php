@@ -19,7 +19,7 @@ class ShopNowStats extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
-    protected ?string $pollingInterval = '15s';
+    protected ?string $pollingInterval = '5s';
 
     public static function canView(): bool
     {

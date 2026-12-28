@@ -3945,3 +3945,311 @@ Then:
 
 ### For the next shop's migration
 - Time an automatic scroll by what it has to show, not by its distance, and always let the visitor stop it.
+
+## Step: Advance bookings, and the app's new look (2026-12-28)
+
+### Prompt (copied in full)
+
+> بدي حجوزات موعد مسبق ع زينة السيارات وستاند افتتاح
+> بدي كمان شكل الباش وورد ع التلفون بيكون افضل من هيك
+
+«الباش وورد» can mean the dashboard or the password screen. Both were improved: the dashboard app's screens, its sign-in, and the lock of «لوحة الأدمن».
+
+### What was produced
+- Site: `bookings` and `booking_blocks`, the rules in `App\Shop\Bookings`, the page `/booking/{product}` and a link to it from the item sheet of the two categories (it opened WhatsApp before).
+- Web admin: «الحجوزات» with the same buttons as the app, closing a day or a time, and «مواعيد الحجز المسبق» for the hours and limits (owner).
+- API and push: `docs/API.md` "Advance bookings"; `bookings_waiting` in `/live`; a `new_booking` push.
+- App: a «الحجوزات» tab with a count, a booking's screen, suggesting or changing the time, and closed days. A site without bookings hides the tab.
+- App look: see BRIEF 8.16.
+
+### Problems and fixes
+- An error on the date vanished on sending, because validating the other fields clears earlier errors. The date is now one of the validated fields. A test found it.
+- A combined `php artisan test` run stopped with no work going on, twice in this project now. The same files ran through `vendor/bin/phpunit` one after another in about 30 seconds. The cause is not known.
+- The laptop's Wi-Fi address changed (`.107` → `.138`), so phone builds made before cannot reach it. A new build was made.
+- `dart format` on the whole `lib` folder rewrote files of other steps; those were put back.
+
+### Checks
+- PHP: all 273 tests pass, folder by folder.
+- App: analyzer clean, 25 tests. Nine screens were rendered to pictures at 360×780 and looked at.
+- Browser, local site: item sheet → booking page → wrong date → right date → time → sent, at 375×812, no console errors.
+- Not checked on a real phone: the new look, the booking push and its sound.
+
+### For the next shop's migration
+- Build bookings with the orders API when the shop sells anything made for a date; they share the permissions, push and screens.
+- Give the phone build a name or a fixed address for the test computer, not an address the router may change.
+
+## QA round on bookings and the app's new look (2026-12-28)
+
+### Prompt (copied in full)
+
+> ممتاز وحسن qa اكثر
+
+### Found and fixed (each has a test, unless said otherwise)
+- Site: after the length of a booking changes, a new time could overlap a booking or a closed time made before the change. Overlaps are now counted, not equal times.
+- Site: a product of a hidden category could still be booked by its address.
+- Site: suggesting or moving to the booking's present time was accepted. It is now refused (`same`).
+- Site: Arabic digits, spaces, dashes and `+962` in the phone were refused; they are now read, and `07XXXXXXXX` is kept.
+- Site: half a typed date already showed an error. It is now silent until the year is complete or the form is sent.
+- Site: a second send after the first one succeeded is ignored.
+- Web admin: the change log showed the raw names of booking fields (no test).
+- App: long names, large sums and large text ran out of the screen on orders, today, bookings, a booking and an order's page.
+- App: a long wait read "540 min"; it is now hours and days.
+- App: a new order showed on the screen only after the sound player had started. It now shows first (no test).
+
+### Checks
+- Six processes asked for the same time at the same moment on the test database: one booking at capacity 1 (twice), two at capacity 2.
+- App: `test/small_phone_test.dart` opens ten screens at 320 pt with text at 150 %, in Arabic and English. All 47 app tests pass, analyzer clean.
+- Browser at 320×640, local site: a date in Arabic digits, a phone with `+962`, sent with a double tap: one booking, no console errors.
+- PHP: all 276 tests pass, folder by folder.
+- The Android emulator was tried and could not run the new build: with about 0.5 GB of free memory, Android restarted during the install. So the build itself has not been opened on any device.
+- Not checked on a real phone: the look, the booking push and its sound.
+
+### Known problem of this computer
+- `phpunit` sometimes freezes at a random test, with its threads suspended and no CPU use; the same test passes on the next run. The cause is not known. Run it with a time limit and repeat only frozen runs, never failed ones.
+
+### For the next shop's migration
+- Test every app screen on a 320 pt phone with large text from the first screen on.
+- Test a booking or stock limit with real simultaneous processes: tests that run one request at a time cannot show a race.
+
+## Step: Expected delivery time, fast delivery, Baianati's logo, live updates (2026-12-28)
+
+### Prompt (copied in full)
+
+> بدي اضيف وقت متوقع للتوصيل
+> توصيل كمان estimation
+> كمان بدي موضوع توصيل سريع لما يكون الطلب بنفس المنطقه  او 20 كيلو
+>
+> بدي اضيف لوغو بياناتي ع اخر الصفحه كلها وكل ما يفتح صفحه يكون اخرها اللوغو
+>
+> بدي كمان اعمل real time
+
+A picture of Baianati's logo came with it (640×640 JPG).
+
+### What was produced (decisions: BRIEF 8.17)
+- `App\Shop\DeliveryEstimate`, five columns on `orders`, and the window set in `Order::moveTo`. Shown at checkout, on the tracking page, the live screen, the web admin, the receipt and in the app; `delivery` in the API.
+- Settings for the area and the minutes in the web admin's delivery page.
+- `partials/made-by.blade.php`, used by the storefront footer, the ops layout and a Filament render hook. The logo was cut from the JPG to a transparent PNG. Its first version stood on a white plate; after «من غير المربع الابيض … ويكون واضح مع خلفية الويب» the plate went and dark pages got a copy with white letters (`baianati-light.png`).
+- Shorter polling. The API limit went from 120 to 300 requests a minute per account, because several devices can share one.
+
+### Problems and fixes
+- At 375 px the checkout was 412 px wide: a `1fr` grid column grows with its content. It is `minmax(0,1fr)` now.
+- White text on the arrival card was hard to read on the light rose; it is dark now.
+
+### Checks
+- PHP: all 288 tests pass, folder by folder.
+- App: analyzer clean, 48 tests, including the small-phone screens with a late order.
+- Browser, local site, 375×812: 4, 12, 20, 20.5 and 100 km at checkout, one order placed, then moved on by the shop: the open tracking page followed after 1.8, 3.4 and 1.7 seconds.
+- Not checked on a real phone.
+
+### Still open
+- The distance is a test slider on the local site until the Google key is set. The estimate and fast delivery are only as right as that distance.
+
+### For the next shop's migration
+- Ask for the logo as SVG or a transparent PNG; a JPG gives a small, soft copy.
+- Start with short polling and an API limit that fits several devices on one account.
+
+## Step: Loyalty points (2026-12-28)
+
+### Prompt (copied in full)
+
+> بدي اضيف loyality point
+
+Then, in answer to questions about the values:
+
+> هاي التحديدات من صلاحية الادمن تكون احنا بس بدنا نضيف loyality point والادمن يحدد
+
+### What was produced (decisions: BRIEF 8.18)
+- `App\Shop\Loyalty` with the ledger table `loyalty_entries` (a balance is the sum of its entries) and `points_used` / `points_earned` on orders.
+- Web admin: the settings page «نقاط الولاء» (owner only); balance, history and «تعديل النقاط» on the customer's page.
+- Storefront: the balance on «طلباتي», the box at checkout, the discount and earned points on the order's page.
+- Live screen, receipt, web admin and app show the discount; the API sends `points`.
+
+### Problems and fixes
+- Two orders at the same moment could spend the same points: the customer's row is locked and the discount is worked out again when the order is saved. If it differs from what the customer saw, the order stops with a message.
+- `callAction` after a refused action looks for a nested action; the test opens a fresh page for each try.
+
+### Checks
+- PHP: all 301 tests pass, folder by folder.
+- App: analyzer clean, 48 tests.
+- Browser, local site, 375×812: with trial values, 35 JOD − 15 JOD for 300 points = 20 JOD. The trial values and points were removed after it, and points are off again.
+- The settings page was tested by code, not looked at in a browser. Nothing was tried on a real phone.
+
+### For the next shop's migration
+- When a request needs business numbers, build them as empty admin settings first and ask less.
+
+## Step: The owner writes the fast delivery time (2026-12-28)
+
+### Prompt (copied in full)
+
+> وموضوع وقت التوصيل السريع المتوقع برضو الادمن بحددها
+
+### What was produced
+- The web admin's delivery page had only a fixed part and minutes per kilometre. Fast delivery now has «من / إلى» minutes, told to the customer as written (BRIEF 8.17). Ordinary delivery has its own section.
+
+### Checks
+- PHP: all 302 tests pass, folder by folder.
+- The admin page was tested by code, not looked at in a browser (it needs the owner's sign-in). The app reads the time from the API, so it did not change.
+
+### For the next shop's migration
+- Let the owner write what the customer reads, not the parts of a formula.
+
+## Step: The admin menu in the app, and who sees what in «الإدارة» (2026-12-28)
+
+### Prompt (copied in full)
+
+> هلا موضوع الاداره ولوحة الادمن
+>
+> بدي لوحة الادمن تكون ب ثلاث شحطات فوق ع جنب بالموبايل مثل التصنيفات بالويب
+>
+> وكمان لوحة الادمن الها الصلاحيه بكل شيء
+>
+> وكمان هووو بحدد صلاحية تبويب الاداره ايش
+> كمان بس تكمل افتحلي emuloter  اشوف
+
+### What was produced (decisions: BRIEF 8.19)
+- App: `AdminDrawer` replaces `AdminAreaScreen`; the account form's switches are in two groups.
+- Site: permission `categories.manage`; `/app-login/{token}?to=settings/…` opens one of five settings pages, any other value opens `/admin`.
+
+### Checks
+- PHP: 304 tests pass. App: analyzer clean, 52 tests, including the menu at small-phone size and the lock behind it. (Three tests failed first: two still expected the old list of permissions, one made an account without the staff role.)
+- Emulator: started with 1.5 GB (1.6 GB was free) and the app was being installed when Baianati chose to use a phone instead, so the menu has not been seen on a device yet.
+
+### For the next shop's migration
+- Give every tool of the management tab its own permission from the start.
+
+## Step: Order privacy, direct admin panel, user guide (2026-12-28)
+
+### Prompt (copied in full)
+
+> اه في تعديلات بدي دليل المستخدم
+>
+> وكمان شغلهى موضوع التوصيل السريع بس ل الطلب يلي من نفس المنطقه او يلي 20 كيلو
+>
+> وشغله ثالثه تتبع الطلبات كل واحد بشوف بس طلبه مش مسموحله يشوف تتبع طلب غيره ولا طلب غيره يضهر ع الويب
+>
+> يعني الطلبات ما تضهر ع الويب غير بس لكل شخص شو طلباته
+>
+> وكمان لوحة الادمن مبدي الهم ايميل وباس دايركت يفتح
+
+### What was produced (decisions: BRIEF 8.20)
+- Orders were already tied to their customer, but nothing tested it. `OrderPrivacyTest` does now; sign-out, the check on every refresh and `no-store` are new.
+- The app's lock screen, idle timer and unlock header are gone, and the site's `admin.unlocked` middleware with them.
+- `docs/user-guide-ar.pdf`, printed from the HTML next to it with Chrome.
+
+### Checks
+- PHP: 308 tests pass. App: analyzer clean, 49 tests. Browser: «طلباتي» and its sign-out at phone size. Not checked on a real phone.
+
+### For the next shop's migration
+- Write the "another customer's order" test together with the tracking page.
+- Ask how the admin wants to open the panel before building a second lock.
+
+## Step: Google Maps at checkout (2026-12-28)
+
+### Prompt (copied in full)
+
+> بدنا نشبك قوقل ماب برضووو
+
+### What was produced (decisions: BRIEF 8.21)
+- `App\Shop\DrivingDistance`, `Checkout::setPoint`, `resources/js/address-map.js`, `Order::mapUrl` with a link in the web admin, `GoogleMapsTest`.
+- The saved address is a locked Livewire property now: before, a changed request could have set its distance and so the fee.
+
+### Problems and fixes
+- The pin was part of the map component's options, so every new pin restarted the map. It is read from the Livewire state once instead.
+
+### Checks
+- PHP: 316 tests pass (Google is faked in them).
+- Browser: Google's map in its keyless test mode, moving it, the distance message and the fee line. Then with a real key: the map, the search and the road distance with its fee work. Not checked: "use current location".
+- Before going live: the local build uses one key for both settings, and it accepts any site. Make two limited keys (BRIEF 8.21) and delete this one.
+
+### For the next shop's migration
+- Ask for the two Google keys at the start of the checkout step.
+
+## Step: Delivery prices (2026-12-28)
+
+### Prompt (copied in full)
+
+> داخل اربد ٣ دنانير
+> عمان ٥ دنانير
+
+### What was produced (decisions: BRIEF 8.22)
+- Two bands in `config/shop.php` instead of three, and the tests that knew the old ones.
+
+### For the next shop's migration
+- When prices are given by city, measure the city's edges on the map before choosing the band's end.
+
+## Step: Delivery areas with their own price (2026-12-28)
+
+### Prompt (copied in full)
+
+> وكمان الادمن ىاله صلاحية يضيف مناطق واسعار
+>
+> ضيف برضو ال المفرق 3 دنانير
+
+### What was produced (decisions: BRIEF 8.23)
+- `shop.delivery.zones`, `DeliveryPricing::feeForAddress`, `App\Shop\AreaFinder`, the areas section in the delivery settings, `DeliveryZonesTest`; the user guide has it too.
+
+### Checks
+- PHP: 322 tests pass. With the real key: Mafraq, Irbid and Amman at checkout (3, 3 and 5 JOD) and finding towns by name. The settings page was not seen in the browser: it needs the admin sign-in.
+
+### For the next shop's migration
+- Shops think of delivery prices by town, not by kilometre: offer areas from the start.
+
+## Step: Website QR and the cashier card (2026-12-28)
+
+### Prompt (copied in full)
+
+> موضوع التوصيل لباقي المناطق الادمن بحددها اله صلاحيه يكون
+>
+> بدي qr لفتح الويب سايت بس
+>
+> يعني اذا بدي انشره او احطه ع كرت ويكون عند الكاشير بس
+
+### What was produced (decisions: BRIEF 8.24)
+- The QR files and the A6 cashier card in `assets/print/`. Both the PNG and the card were read back by a decoder and give the right address; not scanned with a phone, not printed.
+
+### For the next shop's migration
+- Put the old store address in printed codes when it will redirect: it works before and after the move.
+
+## Step: What the admin controls in loyalty points (2026-12-28)
+
+### Prompt (copied in full)
+
+> قبل هيك بدي احكيلك الدمن بالنقاط ايش
+> اله صلاحيه بيقدر يصفر النقاط
+> صلاحية تحديد النقاط
+> اختيار الخصم وكتباته
+> والاستبدال
+>
+> اذا موجودات هيك ممتاز مش موجودات اعملهم
+
+### What was produced (decisions: BRIEF 8.25)
+- Already there: points per JOD, and changing one customer's points. New: the list of discounts, redeeming in the shop, and resetting points.
+
+### Checks
+- PHP: 324 tests pass. The checkout list was looked at with trial values in the test database only. The admin pages were not seen in the browser: they need the admin sign-in.
+
+### For the next shop's migration
+- Start with a list of rewards, not one conversion rule.
+
+## Step: Terms and privacy pages, no returns (2026-12-28)
+
+### Prompt (copied in full)
+
+> terms and condition  ما في ارجاع دايما
+> رح ابعثلك ا sample تحاول تعمل مثله ع الويب سايت تبعي
+
+> https://foodlysooq.com/en/privacy-policy
+>
+> هي اللينك
+>
+> إذا وصل الطلب غلط أو تالف، شو نكتب؟
+> هاي  بتخص الادمن
+
+### What was produced (decisions: BRIEF 8.26)
+- `/terms` and `/privacy` with contents and sections (`partials/policy.blade.php`, texts in `lang/*/pages.php`), the no-returns line at checkout, and the admin's text about wrong orders in the storefront settings. User guide updated.
+
+### Checks
+- PHP: 326 tests pass. Both pages were looked at in phone size. The admin's field was tested but not seen in the browser: it needs the admin sign-in.
+
+### For the next shop's migration
+- Ask for the returns rule early, and write policies from what the site really does.

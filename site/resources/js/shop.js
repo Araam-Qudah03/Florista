@@ -122,7 +122,7 @@ export function openItem(id) {
       <h2 class="is-title" id="itemName">${esc(p.name)}</h2>
       ${p.desc ? `<p class="is-desc">${esc(p.desc)}</p>` : ""}
       <div class="is-price" id="isPrice"></div>
-      ${BOOK_CATS.includes(p.cat) ? `<a class="is-book" href="${esc(document.querySelector(".wa-float")?.href || "#")}" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>${t("book_btn")}</b><small>${t("book_hint")}</small></span><i aria-hidden="true">${lang === "ar" ? "‹" : "›"}</i></a>` : ""}
+      ${BOOK_CATS.includes(p.cat) ? `<a class="is-book" href="${esc(CFG.routes.booking)}/${p.id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>${t("book_btn")}</b><small>${t("book_hint")}</small></span><i aria-hidden="true">${lang === "ar" ? "‹" : "›"}</i></a>` : ""}
       ${groups ? `<h3 class="is-opts-h">${t("options_h")}</h3><form id="itemForm">${groups}</form>` : ""}
       <div class="note-row"><span class="note-q"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>${t("note_q")}</b><small id="noteSum"></small></span></span>
         <button type="button" class="btn soft xs" id="noteOpen">${t("note_add")}</button></div>

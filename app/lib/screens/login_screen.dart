@@ -5,6 +5,8 @@ import '../config.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/sign_in_form.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -47,60 +49,27 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: AutofillGroup(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Image.asset('assets/images/logo.png', height: 72),
-                    const SizedBox(height: 24),
-                    Text(
-                      tr(context, 'login_title'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 28),
-                    TextField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.username],
-                      textDirection: TextDirection.ltr,
-                      decoration: InputDecoration(labelText: tr(context, 'email')),
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: _password,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.password],
-                      textDirection: TextDirection.ltr,
-                      onSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(labelText: tr(context, 'password')),
-                    ),
-                    if (_error != null) ...[const SizedBox(height: 14), Text(_error!, style: const TextStyle(color: Brand.red))],
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: _busy ? null : _submit,
-                      child: _busy
-                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.onRose))
-                          : Text(tr(context, 'sign_in')),
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      '${tr(context, 'server')}: ${AppConfig.apiBase}',
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(color: Brand.stone, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
+      body: SignInForm(
+        emblem: Image.asset('assets/images/logo.png'),
+        title: tr(context, 'login_title'),
+        hint: tr(context, 'login_hint'),
+        button: tr(context, 'sign_in'),
+        email: _email,
+        password: _password,
+        busy: _busy,
+        error: _error,
+        onSubmit: _submit,
+        autofill: true,
+        footer: Column(
+          children: [
+            Text(
+              '${tr(context, 'server')}: ${AppConfig.apiBase}',
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(color: Brand.stone, fontSize: 12),
             ),
-          ),
+            const MadeBy(),
+          ],
         ),
       ),
     );

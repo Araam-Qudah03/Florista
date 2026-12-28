@@ -51,6 +51,11 @@ class OrderInfolist
                         TextEntry::make('address.floor')->label(__('admin.order.floor'))->placeholder('—'),
                         TextEntry::make('distance_km')->label(__('admin.order.distance'))
                             ->formatStateUsing(fn ($state): string => __('admin.order.km', ['n' => rtrim(rtrim(number_format((float) $state, 2), '0'), '.')])),
+                        TextEntry::make('map')->hiddenLabel()->state(__('admin.order.open_map'))->icon('heroicon-o-map-pin')->color('primary')
+                            ->url(fn (Order $record): string => $record->mapUrl(), shouldOpenInNewTab: true),
+                        TextEntry::make('arrival')->label(__('admin.order.arrival'))->state(fn (Order $record): ?string => $record->arrivalLabel())
+                            ->color(fn (Order $record): ?string => $record->isLate() ? 'danger' : null)->placeholder('—'),
+                        TextEntry::make('express')->hiddenLabel()->badge()->state(fn (Order $record): ?string => $record->express ? __('checkout.fast') : null),
                         TextEntry::make('address.directions')->label(__('admin.order.directions'))->placeholder('—')->columnSpanFull(),
                     ]),
 
@@ -80,7 +85,8 @@ class OrderInfolist
                     Grid::make(4)->schema([
                         TextEntry::make('subtotal')->label(__('admin.order.subtotal'))->formatStateUsing($money),
                         TextEntry::make('delivery_fee')->label(__('admin.order.delivery_fee'))->formatStateUsing($money),
-                        TextEntry::make('discount')->label(__('admin.order.discount'))->formatStateUsing($money),
+                        TextEntry::make('discount')->label(__('admin.order.discount'))->formatStateUsing($money)
+                            ->helperText(fn (Order $record): ?string => $record->points_used ? __('loyalty.used_n', ['n' => $record->points_used]) : null),
                         TextEntry::make('total')->label(__('admin.order.total'))->formatStateUsing($money)->weight('bold')->size('lg')->color('primary'),
                     ]),
                 ]),

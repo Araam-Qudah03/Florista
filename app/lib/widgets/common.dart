@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 /// Status colours in the admin's spirit: new = rose, in progress = blue-ish, ready = green, closed = grey/red.
 Color statusColor(String status) => switch (status) {
   'pending' => Brand.rose,
+  'suggested' => Brand.amber,
   'confirmed' || 'on_the_way' => Brand.blue,
   'processing' => Brand.amber,
   'ready' => Brand.sage,
-  'cancelled' => Brand.red,
+  'cancelled' || 'rejected' => Brand.red,
   _ => Brand.stone,
 };
 
@@ -40,8 +42,92 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) => Chip2(order.statusLabel, color: statusColor(order.status));
 }
 
-String clock(DateTime? time) =>
-    time == null ? '' : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+/// When a delivery should arrive, with a mark for fast delivery; red once it is late. Nothing for other orders.
+class ArrivalLine extends StatelessWidget {
+  const ArrivalLine(this.order, {super.key});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final delivery = order.delivery;
+    if (delivery == null || (delivery.label == null && !delivery.express)) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (delivery.express) Chip2('⚡ ${tr(context, 'express')}', color: Brand.amber, filled: true),
+          if (delivery.label != null)
+            Text(
+              '${tr(context, 'arrival')}: ${delivery.label}',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: delivery.late ? Brand.red : Brand.ink),
+            ),
+          if (delivery.late) Chip2(tr(context, 'late'), color: Brand.red, filled: true),
+        ],
+      ),
+    );
+  }
+}
+
+/// Baianati's logo at the end of a screen, straight on the app's light background.
+class MadeBy extends StatelessWidget {
+  const MadeBy({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Image.asset('assets/images/baianati.png', width: 160, semanticLabel: 'Baianati'),
+    ),
+  );
+}
+
+/// An icon in the brand's arch.
+class ArchIcon extends StatelessWidget {
+  const ArchIcon(this.icon, {super.key, this.size = 52});
+
+  final IconData icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size * 1.18,
+    alignment: const Alignment(0, .2),
+    decoration: const BoxDecoration(color: Brand.field, borderRadius: Brand.arch),
+    child: Icon(icon, color: Brand.rose, size: size * .48),
+  );
+}
+
+/// What an empty list shows.
+class EmptyNote extends StatelessWidget {
+  const EmptyNote(this.icon, this.text, {super.key});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 84, 24, 24),
+    child: Column(
+      children: [
+        ArchIcon(icon, size: 104),
+        const SizedBox(height: 18),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Brand.stone, fontSize: 17, height: 1.5),
+        ),
+      ],
+    ),
+  );
+}
+
+String clock(DateTime? time) => time == null ? '' : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 
 /// 2026-12-26
 String day(DateTime? time) =>
@@ -50,9 +136,13 @@ String day(DateTime? time) =>
 String waited(DateTime? since, String locale) {
   if (since == null) return '';
   final minutes = DateTime.now().difference(since).inMinutes;
-  if (locale == 'en') return minutes < 1 ? 'now' : '$minutes min ago';
+  final arabic = locale != 'en';
+  if (minutes < 1) return arabic ? 'الآن' : 'now';
+  if (minutes < 60) return arabic ? 'منذ $minutes د' : '$minutes min ago';
+  final hours = minutes ~/ 60;
+  if (hours < 24) return arabic ? 'منذ $hours س' : '$hours h ago';
 
-  return minutes < 1 ? 'الآن' : 'منذ $minutes د';
+  return arabic ? 'منذ ${hours ~/ 24} يوم' : '${hours ~/ 24} d ago';
 }
 
 void toast(BuildContext context, String message) {

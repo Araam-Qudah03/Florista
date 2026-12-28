@@ -1,0 +1,136 @@
+import 'package:florista_dashboard/api/admin_models.dart';
+import 'package:florista_dashboard/api/models.dart';
+import 'package:florista_dashboard/screens/bookings/booking_screen.dart';
+import 'package:florista_dashboard/screens/bookings/bookings_tab.dart';
+import 'package:florista_dashboard/screens/bookings/closed_times_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'admin_test.dart' show FakeSite, account, settle, show, shown;
+
+Map<String, dynamic> bookingJson({String status = 'pending', bool mayCancel = true}) => {
+  'reference': 'B123456',
+  'product': 'زينة سيارة',
+  'image_url': null,
+  'date': '2027-01-10',
+  'time': '12:00',
+  'when_label': 'الأحد 10 يناير 2027 · 12:00 م',
+  'day_label': 'الأحد 10 يناير 2027',
+  'time_label': '12:00 م',
+  'requested_label': null,
+  'customer_name': 'سارة',
+  'customer_phone': '0791234567',
+  'notes': 'سيارة بيضاء',
+  'status': status,
+  'status_label': status,
+  'next': [
+    if (status == 'pending') {'status': 'confirmed', 'label': 'تأكيد الحجز'},
+    if (status == 'pending' && mayCancel) {'status': 'rejected', 'label': 'رفض'},
+  ],
+  'can_move': status == 'pending',
+  'whatsapp_url': 'https://wa.me/962791234567',
+  'history': [],
+};
+
+Map<String, dynamic> liveJson(int? waiting) => {
+  'receiving': true,
+  'pending': [],
+  'working': [],
+  'waiter_calls': [],
+  'bookings_waiting': ?waiting,
+};
+
+void main() {
+  test('a site without bookings gives no count, so the tab stays hidden', () {
+    expect(LiveData.fromJson(liveJson(null)).bookingsWaiting, isNull);
+    expect(LiveData.fromJson(liveJson(2)).bookingsWaiting, 2);
+  });
+
+  testWidgets('a request is confirmed from the list with one tap', (tester) async {
+    final site = FakeSite(
+      (request) => switch (request.path) {
+        '/live' => (200, liveJson(0)),
+        '/bookings/B123456/status' => (200, {'data': bookingJson(status: 'confirmed')}),
+        _ => (
+          200,
+          {
+            'data': [bookingJson()],
+            'meta': {'last_page': 1},
+          },
+        ),
+      },
+    );
+    // Live data that is already there, so the refresh after a button starts no polling
+    (await show(tester, site, account([Can.ordersView, Can.ordersStatus]), const Scaffold(body: BookingsTab()))).live = LiveData.fromJson(
+      liveJson(1),
+    );
+    await settle(tester, () => shown(find.text('سارة')));
+
+    expect(find.text('رفض'), findsNothing);
+    await tester.tap(find.text('تأكيد الحجز'));
+    await settle(tester, () => site.sent('POST', '/bookings/B123456/status').isNotEmpty);
+
+    expect(site.sent('POST', '/bookings/B123456/status').single.data, {'status': 'confirmed'});
+  });
+
+  testWidgets('rejecting asks first, and a refusal by the site is shown', (tester) async {
+    final site = FakeSite(
+      (request) => switch (request.path) {
+        '/live' => (200, liveJson(1)),
+        '/bookings/B123456/status' => (409, {'message': 'changed elsewhere', 'reason': 'stale'}),
+        _ => (200, {'data': bookingJson()}),
+      },
+    );
+    await show(tester, site, account(Can.all), const BookingScreen(reference: 'B123456'));
+    await settle(tester, () => shown(find.text('رفض')));
+
+    await tester.tap(find.text('رفض'));
+    await tester.pumpAndSettle();
+    expect(site.sent('POST', '/bookings/B123456/status'), isEmpty);
+    await tester.tap(find.text('رفض').last);
+    await settle(tester, () => shown(find.text('changed elsewhere')));
+
+    expect(find.text('changed elsewhere'), findsOneWidget);
+  });
+
+  testWidgets('a suggestion takes only a free time and sends it to the site', (tester) async {
+    final site = FakeSite(
+      (request) => switch (request.path) {
+        '/live' => (200, liveJson(0)),
+        '/bookings/times' => (
+          200,
+          {
+            'times': [
+              {'time': '12:00', 'label': '12:00 م', 'state': 'full'},
+              {'time': '13:00', 'label': '1:00 م', 'state': 'free'},
+            ],
+          },
+        ),
+        '/bookings/B123456/time' => (200, {'data': bookingJson(status: 'suggested')}),
+        _ => (200, {'data': bookingJson()}),
+      },
+    );
+    (await show(tester, site, account(Can.all), const BookingScreen(reference: 'B123456'))).live = LiveData.fromJson(liveJson(1));
+    await settle(tester, () => shown(find.text('اقترح وقتاً آخر')));
+    await tester.tap(find.text('اقترح وقتاً آخر'));
+    await settle(tester, () => shown(find.text('1:00 م')));
+    await settle(tester); // the sheet is still sliding in
+
+    expect(find.widgetWithText(ChoiceChip, '12:00 م'), findsNothing);
+    await tester.tap(find.text('1:00 م'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'اقترح وقتاً آخر'));
+    await settle(tester, () => shown(find.text('افتح واتساب')));
+
+    expect(site.sent('PUT', '/bookings/B123456/time').single.data, containsPair('suggest', true));
+    expect(site.sent('PUT', '/bookings/B123456/time').single.data, containsPair('time', '13:00'));
+  });
+
+  testWidgets('without the permission nothing can be closed', (tester) async {
+    final site = FakeSite((_) => (200, {'data': []}));
+    await show(tester, site, account([Can.ordersView]), const ClosedTimesScreen());
+    await settle(tester, () => shown(find.text('كل الأيام مفتوحة للحجز')));
+
+    expect(find.text('أغلق يوماً أو وقتاً'), findsNothing);
+  });
+}

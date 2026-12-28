@@ -6,6 +6,8 @@ use App\Enums\OrderChannel;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Shop\DeliveryEstimate;
+use App\Shop\Loyalty;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -23,8 +26,9 @@ class Order extends Model
 
     protected $fillable = [
         'number', 'reference', 'customer_id', 'customer_name', 'customer_phone', 'channel', 'delivery_method',
-        'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'car_type', 'car_color',
-        'subtotal', 'delivery_fee', 'discount', 'total', 'payment_method', 'payment_status', 'receipt_path',
+        'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'express',
+        'delivery_from_minutes', 'delivery_to_minutes', 'delivery_due_from', 'delivery_due_to', 'car_type', 'car_color',
+        'subtotal', 'delivery_fee', 'discount', 'points_used', 'points_earned', 'total', 'payment_method', 'payment_status', 'receipt_path',
         'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'status', 'locale',
     ];
 
@@ -39,9 +43,16 @@ class Order extends Model
             'payment_reviewed_at' => 'datetime',
             'address' => 'array',
             'distance_km' => 'decimal:2',
+            'express' => 'boolean',
+            'delivery_from_minutes' => 'integer',
+            'delivery_to_minutes' => 'integer',
+            'delivery_due_from' => 'datetime',
+            'delivery_due_to' => 'datetime',
             'subtotal' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'discount' => 'decimal:2',
+            'points_used' => 'integer',
+            'points_earned' => 'integer',
             'total' => 'decimal:2',
             'prep_minutes' => 'integer',
         ];
@@ -75,14 +86,67 @@ class Order extends Model
 
         DB::transaction(function () use ($to, $by, $reason): void {
             $from = $this->status;
-            $this->update(['status' => $to]);
+            $this->update(['status' => $to, ...$this->dueTimes($to)]);
             $this->statusChanges()->create([
                 'from_status' => $from->value,
                 'to_status' => $to->value,
                 'user_id' => $by?->id,
                 'reason' => $reason,
             ]);
+
+            match ($to) {
+                OrderStatus::Completed => Loyalty::earn($this),
+                OrderStatus::Cancelled => Loyalty::giveBack($this),
+                default => null,
+            };
         });
+    }
+
+    /**
+     * The delivery window starts when the shop accepts the order, and is set again when the driver leaves.
+     *
+     * @return array<string, Carbon>
+     */
+    private function dueTimes(OrderStatus $to): array
+    {
+        if ($this->delivery_from_minutes === null) {
+            return [];
+        }
+
+        $minutes = match ($to) {
+            OrderStatus::Confirmed => [$this->delivery_from_minutes, $this->delivery_to_minutes],
+            OrderStatus::OnTheWay => DeliveryEstimate::driveMinutes((float) $this->distance_km),
+            default => null,
+        };
+
+        return $minutes ? ['delivery_due_from' => now()->addMinutes($minutes[0]), 'delivery_due_to' => now()->addMinutes($minutes[1])] : [];
+    }
+
+    /**
+     * When the delivery arrives, in words: a length of time until the shop accepts the order, then a time of day.
+     * Null when there is nothing to expect: not a delivery, finished, cancelled, or placed before estimates existed.
+     */
+    public function arrivalLabel(?string $locale = null): ?string
+    {
+        if ($this->delivery_from_minutes === null || ! $this->status->isOpen()) {
+            return null;
+        }
+        if (! $this->delivery_due_from) {
+            return DeliveryEstimate::label($this->delivery_from_minutes, $this->delivery_to_minutes, $locale);
+        }
+
+        return __('orders.arrival_between', [
+            'from' => Booking::timeLabel($this->delivery_due_from->format('H:i'), $locale),
+            'to' => Booking::timeLabel($this->delivery_due_to->format('H:i'), $locale),
+        ], $locale);
+    }
+
+    /**
+     * Past the latest time the customer was told.
+     */
+    public function isLate(): bool
+    {
+        return $this->status->isOpen() && $this->delivery_due_to !== null && $this->delivery_due_to->isPast();
     }
 
     /**
@@ -125,6 +189,23 @@ class Order extends Model
             'payment_reviewed_at' => now(),
             'payment_reviewed_by' => $by->id,
         ]);
+    }
+
+    /**
+     * Google Maps link for the driver: the pin when the address has one, otherwise a search for the address text
+     * in the shop's city.
+     */
+    public function mapUrl(): string
+    {
+        $address = $this->address ?? [];
+
+        if (isset($address['lat'], $address['lng'])) {
+            return 'https://www.google.com/maps/search/?api=1&query='.$address['lat'].','.$address['lng'];
+        }
+
+        $text = collect([$address['building'] ?? null, $address['street'] ?? null, config('shop.contact.city.en')])->filter()->implode(', ');
+
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($text);
     }
 
     /**

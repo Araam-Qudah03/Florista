@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Review;
+use App\Shop\Bookings;
 use App\Shop\Cart;
 use App\Shop\Catalog;
 use App\Shop\DeliveryPricing;
@@ -50,6 +51,14 @@ class PageController extends Controller
             'cartState' => $cart->state(),
             'qty' => $cart->qtyByProduct(),
         ]);
+    }
+
+    /** Advance booking of a Car Decoration or Opening Stands product; anything else has no such page. */
+    public function booking(Product $product): View
+    {
+        abort_unless(Bookings::isBookable($product), 404);
+
+        return view('pages.booking', ['product' => $product]);
     }
 
     public function about(): View

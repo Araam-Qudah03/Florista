@@ -18,4 +18,9 @@ class Customer extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function loyaltyEntries(): HasMany
+    {
+        return $this->hasMany(LoyaltyEntry::class);
+    }
 }

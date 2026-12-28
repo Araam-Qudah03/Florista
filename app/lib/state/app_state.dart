@@ -14,9 +14,7 @@ import '../services/push.dart';
 /// Everything the screens share: the signed-in account, the language, the live orders (polled every few seconds,
 /// refreshed at once on a push) and the alarm.
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState({required this.navigatorKey, ApiClient? api}) : api = api ?? ApiClient() {
-    this.api.onLocked = () => lockAdmin(tellSite: false);
-  }
+  AppState({required this.navigatorKey, ApiClient? api, this.bookingRing = const Duration(seconds: 8)}) : api = api ?? ApiClient();
 
   final GlobalKey<NavigatorState> navigatorKey;
   final ApiClient api;
@@ -37,17 +35,19 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   /// Set when a notification was tapped: the home screen opens this order.
   String? openOrderRequest;
 
-  /// «لوحة الأدمن» is open: the admin typed the password again less than 10 idle minutes ago.
-  bool adminUnlocked = false;
-  static const adminIdle = Duration(minutes: 10);
-  DateTime _adminUsedAt = DateTime.now();
-  Timer? _adminTimer;
+  /// The same for a booking's notification.
+  String? openBookingRequest;
+
+  /// A new booking rings for a few seconds while the app is open; orders keep ringing until accepted.
+  final Duration bookingRing;
+  Timer? _bookingRing;
 
   Timer? _timer;
   bool _refreshing = false;
 
   bool get signedIn => user != null;
   int get pendingCount => live?.pending.length ?? 0;
+  int get bookingsWaiting => live?.bookingsWaiting ?? 0;
 
   Future<void> boot() async {
     WidgetsBinding.instance.addObserver(this);
@@ -60,6 +60,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       onMessage: (_) => refreshLive(),
       onOpen: (RemoteMessage message) {
         openOrderRequest = message.data['order'];
+        openBookingRequest = message.data['booking'];
         refreshLive();
       },
     );
@@ -88,36 +89,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     user = result.user;
     await _storage.write(key: 'token', value: result.token);
     await _afterSignIn();
-    notifyListeners();
-  }
-
-  Future<void> unlockAdmin(String email, String password) async {
-    await api.unlockAdmin(email.trim(), password);
-    _adminUsedAt = DateTime.now();
-    adminUnlocked = true;
-    _adminTimer?.cancel();
-    _adminTimer = Timer.periodic(const Duration(seconds: 10), (_) => _checkAdminIdle());
-    notifyListeners();
-  }
-
-  /// Any touch inside the admin panel starts its 10 minutes again.
-  void touchAdmin() {
-    _checkAdminIdle();
-    if (adminUnlocked) _adminUsedAt = DateTime.now();
-  }
-
-  void _checkAdminIdle() {
-    if (adminUnlocked && DateTime.now().difference(_adminUsedAt) >= adminIdle) lockAdmin();
-  }
-
-  /// Locks the admin panel and ends the web panel's session, which lives in the WebView's cookies.
-  void lockAdmin({bool tellSite = true}) {
-    if (!adminUnlocked) return;
-    adminUnlocked = false;
-    _adminTimer?.cancel();
-    api.unlock = null;
-    if (tellSite) unawaited(api.lockAdmin().catchError((_) {}));
-    unawaited(_clearWebPanel());
     notifyListeners();
   }
 
@@ -165,12 +136,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _clearSession() async {
     _timer?.cancel();
+    _bookingRing?.cancel();
+    _bookingRing = null;
     await alarm.update(shouldRing: false);
     await _storage.delete(key: 'token');
     api.token = null;
-    api.unlock = null;
-    adminUnlocked = false;
-    _adminTimer?.cancel();
     // Screens opened over the home screen belong to the account that left
     navigatorKey.currentState?.popUntil((route) => route.isFirst);
     user = null;
@@ -189,9 +159,16 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final data = await api.live();
       if (live == null || live!.pollSeconds != data.pollSeconds) _startPolling(data.pollSeconds);
+      final before = live?.bookingsWaiting;
       live = data;
+      if (before != null && bookingsWaiting > before) _ringForBooking();
+      final wasOwner = user?.isOwner ?? false;
       if (data.user != null) user = data.user;
-      if (!(user?.isOwner ?? false)) lockAdmin(tellSite: false);
+      if (wasOwner && !(user?.isOwner ?? false)) {
+        // No longer an admin: leave the admin screens and end the web panel's session
+        unawaited(_clearWebPanel());
+        navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      }
       offline = false;
       updatedAt = DateTime.now();
     } on ApiException catch (e) {
@@ -204,8 +181,20 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } finally {
       _refreshing = false;
     }
-    await alarm.update(shouldRing: pendingCount > 0);
+    // The order shows at once; the sound player may need a moment
     notifyListeners();
+    await alarm.update(shouldRing: shouldRing);
+  }
+
+  /// Whether the in-app alarm should be ringing now.
+  bool get shouldRing => pendingCount > 0 || _bookingRing != null;
+
+  void _ringForBooking() {
+    _bookingRing?.cancel();
+    _bookingRing = Timer(bookingRing, () {
+      _bookingRing = null;
+      unawaited(alarm.update(shouldRing: shouldRing));
+    });
   }
 
   /// Runs one order button. Returns null on success, or the message to show (a 409 shows the fresh state).
@@ -245,7 +234,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _checkAdminIdle();
       refreshLive();
     }
   }
@@ -254,7 +242,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    _adminTimer?.cancel();
+    _bookingRing?.cancel();
     alarm.dispose();
     super.dispose();
   }

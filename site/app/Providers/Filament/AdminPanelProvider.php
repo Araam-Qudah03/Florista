@@ -15,6 +15,8 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -45,6 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->font('Tajawal', provider: GoogleFontProvider::class)
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(PanelsRenderHook::FOOTER, fn (): View => view('partials.made-by', ['adaptive' => true]))
             ->navigationGroups([
                 NavigationGroup::make(fn (): string => __('admin.nav.orders')),
                 NavigationGroup::make(fn (): string => __('admin.nav.catalog')),

@@ -31,6 +31,7 @@
   </header>
 @endauth
 @yield('content')
+@include('partials.made-by')
 @livewireScripts
 </body>
 </html>

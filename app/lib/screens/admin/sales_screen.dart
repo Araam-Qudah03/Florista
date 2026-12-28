@@ -120,11 +120,19 @@ class _SalesScreenState extends State<SalesScreen> {
               padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
               child: Row(
                 children: [
-                  SizedBox(width: 52, child: Text(day.date.length >= 10 ? day.date.substring(5) : day.date, textDirection: TextDirection.ltr)),
+                  SizedBox(
+                    width: 52,
+                    child: Text(day.date.length >= 10 ? day.date.substring(5) : day.date, textDirection: TextDirection.ltr),
+                  ),
                   Expanded(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(value: day.sales / best, minHeight: 14, color: Brand.rose, backgroundColor: Brand.field),
+                      child: LinearProgressIndicator(
+                        value: day.sales / best,
+                        minHeight: 14,
+                        color: Brand.rose,
+                        backgroundColor: Brand.field,
+                      ),
                     ),
                   ),
                   SizedBox(width: 92, child: Text(money(context, day.sales), textAlign: TextAlign.end)),

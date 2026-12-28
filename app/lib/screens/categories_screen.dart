@@ -6,7 +6,6 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'admin/admin_guard.dart';
 import 'category_form_screen.dart';
 
 /// The menu categories in menu order: Arabic and English names, product count and the "ظاهر بالمنيو" switch.
@@ -47,7 +46,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   Future<void> _open([ShopCategory? category]) async {
-    final result = await Navigator.of(context).push<Object?>(AdminGuard.routeFrom(context, (_) => CategoryFormScreen(category: category)));
+    final result = await Navigator.of(context).push<Object?>(MaterialPageRoute(builder: (_) => CategoryFormScreen(category: category)));
     if (!mounted) return;
     if (result is ShopCategory) toast(context, tr(context, 'cat_saved'));
     if (result == 'deleted') toast(context, tr(context, 'cat_deleted'));
@@ -71,7 +70,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (query.isEmpty) return all;
 
     return all
-        .where((c) => c.nameAr.toLowerCase().contains(query) || c.nameEn.toLowerCase().contains(query) || c.slug.toLowerCase().contains(query))
+        .where(
+          (c) => c.nameAr.toLowerCase().contains(query) || c.nameEn.toLowerCase().contains(query) || c.slug.toLowerCase().contains(query),
+        )
         .toList();
   }
 
@@ -85,7 +86,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         actions: [IconButton(tooltip: tr(context, 'cat_add'), icon: const Icon(Icons.add), onPressed: () => _open())],
       ),
       body: all == null
-          ? Center(child: _error != null ? Padding(padding: const EdgeInsets.all(24), child: Text(_error!)) : const CircularProgressIndicator())
+          ? Center(
+              child: _error != null ? Padding(padding: const EdgeInsets.all(24), child: Text(_error!)) : const CircularProgressIndicator(),
+            )
           : Column(
               children: [
                 Padding(
@@ -111,7 +114,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (all.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
-        child: ListView(children: [Padding(padding: const EdgeInsets.only(top: 80), child: Center(child: Text(tr(context, 'cat_none'))))]),
+        child: ListView(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 80),
+              child: Center(child: Text(tr(context, 'cat_none'))),
+            ),
+          ],
+        ),
       );
     }
     final shown = _filtered(all);
@@ -119,7 +129,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: shown.isEmpty
-          ? ListView(children: [Padding(padding: const EdgeInsets.only(top: 60), child: Center(child: Text(tr(context, 'cat_none_found'))))])
+          ? ListView(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 60),
+                  child: Center(child: Text(tr(context, 'cat_none_found'))),
+                ),
+              ],
+            )
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
               itemCount: shown.length,
@@ -151,16 +168,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              tr(context, 'cat_visible_menu'),
-              style: TextStyle(fontSize: 12, color: category.visible ? Brand.sage : Brand.stone),
-            ),
+            Text(tr(context, 'cat_visible_menu'), style: TextStyle(fontSize: 12, color: category.visible ? Brand.sage : Brand.stone)),
             const SizedBox(width: 4),
-            Switch(
-              value: category.visible,
-              activeTrackColor: Brand.sage,
-              onChanged: busy ? null : (value) => _setVisible(category, value),
-            ),
+            Switch(value: category.visible, activeTrackColor: Brand.sage, onChanged: busy ? null : (value) => _setVisible(category, value)),
           ],
         ),
       ),

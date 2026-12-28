@@ -33,6 +33,16 @@ return [
     ],
 
     /*
+    | What the terms page says about a wrong or damaged order. The admin writes it (docs/BRIEF.md 8.26).
+    */
+    'policies' => [
+        'wrong_order' => [
+            'ar' => 'إذا وصلك طلب خاطئ أو تالف، تواصل معنا فوراً مع صورة للطلب، وتقرر إدارة المتجر الحل المناسب.',
+            'en' => 'If your order arrives wrong or damaged, contact us at once with a picture of it, and the shop decides how to put it right.',
+        ],
+    ],
+
+    /*
     | Delivery: Google driving distance from the store pin; each band's price is
     | a flat fee for the whole band (admin-audit.md, Delivery management).
     | A distance on a boundary belongs to the lower band. Beyond the last band
@@ -46,13 +56,26 @@ return [
             'address' => 'GVH8+GV9, Irbid, Jordan',
         ],
         'bands' => [
-            ['from' => 0, 'to' => 6, 'fee' => 2.00],
-            ['from' => 6, 'to' => 10, 'fee' => 3.00],
+            // Inside Irbid, then every other city up to Amman (docs/BRIEF.md 8.22)
+            ['from' => 0, 'to' => 10, 'fee' => 3.00],
             ['from' => 10, 'to' => 150, 'fee' => 5.00],
         ],
-        // Shown on the delivery card at checkout (platform default label)
-        'eta_minutes' => [30, 45],
-        // Until the Google Distance Matrix key is set, local builds show a demo distance slider
+        /*
+        | Areas with their own fee, added by the owner in the web admin (docs/BRIEF.md 8.23). An address whose pin is
+        | within radius_km of the area's centre pays the area's fee, whatever its distance band says.
+        */
+        'zones' => [
+            ['name' => 'المفرق', 'lat' => 32.341673, 'lng' => 36.202003, 'radius_km' => 9.5, 'fee' => 3.00],
+        ],
+        /*
+        | Expected delivery time (App\Shop\DeliveryEstimate) = preparation + base_minutes + distance × minutes_per_km.
+        | Fast delivery, for addresses up to express.max_km, has one time the owner writes as it is told: from–to
+        | minutes, plus preparation. It starts as the platform's own 30–45. All of it is set in the web admin.
+        */
+        'express' => ['enabled' => true, 'max_km' => 20, 'minutes_from' => 30, 'minutes_to' => 45],
+        'base_minutes' => 45,
+        'minutes_per_km' => 1.5,
+        // Until the Google keys are set (config/services.php), local builds show a demo distance slider
         'demo_distance' => env('SHOP_DEMO_DISTANCE', env('APP_ENV') === 'local'),
     ],
 
@@ -92,6 +115,20 @@ return [
     // No coupons are set up (admin-audit.md): every code is refused
     'coupons' => false,
 
+    /*
+    | Loyalty points (App\Shop\Loyalty). Every number is the owner's, set in the web admin; the shop had no points on
+    | the platform, so it is off and empty until then. rewards: the discounts a customer can pick, each
+    | id · title (own words, may be empty) · points · type (amount in JOD, or percent) · value.
+    | max_percent: 100 when empty · expiry_months: never when empty.
+    */
+    'loyalty' => [
+        'enabled' => false,
+        'points_per_jod' => null,
+        'rewards' => [],
+        'max_percent' => null,
+        'expiry_months' => null,
+    ],
+
     'note_max_length' => 250,
 
     /*
@@ -116,14 +153,27 @@ return [
     'booking_categories' => [142, 146],
 
     /*
+    | Advance bookings (BRIEF 8.9): working hours per weekday (0 = Sunday), minutes per booking, bookings at the same
+    | time, how many days ahead and how many hours before. The owner changes them in the web admin.
+    */
+    'booking' => [
+        'days' => array_fill(0, 7, ['open' => true, 'from' => '10:00', 'to' => '22:00']),
+        'slot_minutes' => 60,
+        'capacity' => 1,
+        'horizon_days' => 60,
+        'notice_hours' => 3,
+    ],
+
+    /*
     | Orders. The shop never had an order on the platform (admin-audit.md), so
-    | numbers start fresh at #1001. The live orders screen and the tracking page
-    | check for changes every few seconds (no websocket server on the hosting).
+    | numbers start fresh at #1001. The live orders screen, the app (it takes its
+    | pace from here) and the tracking page follow changes within these seconds
+    | (no websocket server on the hosting).
     */
     'orders' => [
         'first_number' => 1001,
-        'board_poll_seconds' => 5,
-        'track_poll_seconds' => 10,
+        'board_poll_seconds' => 2,
+        'track_poll_seconds' => 3,
     ],
 
     // Home-page story: synced from ../data/scenes.json by `php artisan shop:sync-data`

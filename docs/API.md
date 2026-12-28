@@ -11,7 +11,7 @@ screen (`/ops`) does, plus saving the phone's push token.
   Only team accounts (role `owner` or `staff`) can sign in. Tokens do not expire; they end on logout, or when the
   account is disabled, deleted or gets a new password.
 - Rate limits: sign-in allows 10 requests a minute per IP, and 5 wrong passwords a minute per email + IP
-  (then `429`). Signed-in calls allow 120 a minute per token.
+  (then `429`). Signed-in calls allow 300 a minute per account.
 - Times are ISO 8601 in Asia/Amman (`2026-12-23T18:42:05+03:00`). Money is a number in JOD with up to 2 decimals.
 
 ## Errors
@@ -23,7 +23,6 @@ screen (`/ops`) does, plus saving the phone's push token.
 | 404 | Unknown order or waiter call | `{"message": "..."}` |
 | 409 | The order changed on another device (already accepted, already moved, or closed) | `{"message": "...", "order": {Order}}` |
 | 422 | Validation | `{"message": "...", "errors": {"field": ["..."]}}` |
-| 423 | «لوحة الأدمن» is locked: ask for the email and password again | `{"message": "...", "code": "admin_locked"}` |
 | 429 | Too many requests | `{"message": "..."}` |
 
 On `409`, show the message and replace the card with the `order` returned. This is the same rule as the web
@@ -73,7 +72,7 @@ carries the same `{User}` in `user`, so a change by the admin reaches the app wi
 
 ### GET /live
 
-Everything the live screen shows, in one call. Ask again every `poll_seconds` (5) while the screen is open.
+Everything the live screen shows, in one call. Ask again every `poll_seconds` (2) while the screen is open.
 A push for a new order triggers an early refresh.
 
 ```json
@@ -83,11 +82,15 @@ A push for a new order triggers an early refresh.
   "counts": { "pending": 1, "working": 2, "waiter_calls": 1 },
   "pending": [ {Order} ],
   "working": [ {Order} ],
+  "bookings_waiting": 1,
   "waiter_calls": [ {WaiterCall} ],
-  "poll_seconds": 5,
+  "poll_seconds": 2,
   "server_time": "2026-12-23T18:42:05+03:00"
 }
 ```
+
+`bookings_waiting` is the number of booking requests nobody answered yet (0 without `orders.view`). It is not part of
+the orders or their alarm.
 
 `shop_status` is the shop status (see "Shop status" below). `receiving` stays for apps installed before it.
 
@@ -130,6 +133,16 @@ A push for a new order triggers an early refresh.
   ],
   "notes": "Deliver before noon",
   "prep_minutes": 0,
+  "points": { "used": 0, "earned": 0 },
+  "delivery": {
+    "express": true,
+    "minutes_from": 30,
+    "minutes_to": 45,
+    "due_from": "2026-12-28T15:40:00+03:00",
+    "due_to": "2026-12-28T15:55:00+03:00",
+    "label": "بين 3:40 م و 3:55 م",
+    "late": false
+  },
   "totals": { "subtotal": 50, "delivery_fee": 0, "discount": 0, "total": 50 }
 }
 ```
@@ -140,6 +153,9 @@ Fields that depend on the order:
   unless the order came from a table or street QR.
 - `address` appears for delivery only: `building`, `street`, `apartment`, `floor`, `directions`, `distance_km`.
 - `car` appears for street orders only: `type`, `color`.
+- `points`: loyalty points `used` on the order (their discount is in `totals.discount`) and `earned` from it once completed; 0 when none.
+- `delivery`: the time told to the customer. `null` for other channels and for orders from before 28 December 2026. `due_from` and
+  `due_to` are `null` until the shop accepts the order; `label` (ready to show) is `null` once the order is finished.
 - `history` appears in `GET /orders/{reference}` and in the answers to the order buttons only. It lists
   `status`, `status_label`, `at`, `by` (team member name or `null`) and `reason` (cancel reason).
 - `payment.status`: `unpaid`, `awaiting_review` (CliQ receipt uploaded), `paid` or `rejected`. CliQ receipts are
@@ -318,7 +334,7 @@ Removes the token from this account. `204`.
 
 ### POST /admin/login-link
 
-No body. Owner only: a staff token gets `403`. The admin panel must be unlocked (`X-Admin-Unlock`), else `423`. Rate limit: 6 a minute per token (then `429`).
+No body. Owner only: a staff token gets `403`. Rate limit: 6 a minute per token (then `429`).
 
 `201`:
 
@@ -331,6 +347,7 @@ No body. Owner only: a staff token gets `403`. The admin panel must be unlocked 
 ```
 
 - The link opens the web admin (`/admin`) already signed in as the same owner, then redirects there.
+- Add `?to=` with `settings/delivery`, `settings/loyalty`, `settings/payments`, `settings/bookings` or `settings/storefront` to open that page. Any other value opens `/admin`.
 - A link works **once** and for **60 seconds**. A new request replaces the owner's unused link.
 - The database keeps only a SHA-256 hash of the secret. The secret is never logged and is not the API token.
 - The app opens `url` in its full-screen WebView; links to other hosts open in the phone's browser.
@@ -339,9 +356,9 @@ No body. Owner only: a staff token gets `403`. The admin panel must be unlocked 
 
 ---
 
-## Menu categories (owner only)
+## Menu categories (`categories.manage`)
 
-All routes sit under `/api/v1` with Sanctum (`Authorization: Bearer <token>`). Staff get `403` on every route; no token gets `401`. The rules and the policy are shared with the web admin's category form (`App\Shop\CategoryForm`, `CategoryPolicy`), so both refuse the same things.
+All routes sit under `/api/v1` with Sanctum (`Authorization: Bearer <token>`). Without `categories.manage` every route answers `403`, and `DELETE` is the owner's only; no token gets `401`. The rules and the policy are shared with the web admin's category form (`App\Shop\CategoryForm`, `CategoryPolicy`), so both refuse the same things.
 
 | Method | Path | What it does |
 |---|---|---|
@@ -368,6 +385,28 @@ Fields in each category: `id`, `slug`, `name_ar`, `name_en`, `visible`, `sort`, 
 
 ---
 
+## Advance bookings
+
+Requests for car decoration and opening stands (`shop.booking_categories`). They use the orders' permissions.
+
+| Call | Permission | What it does |
+|---|---|---|
+| `GET /bookings?show=open\|waiting\|all` | `orders.view` | Pages of 30. `open` (default): pending, suggested and confirmed, by day; `all`: newest first |
+| `GET /bookings/{reference}` | `orders.view` | One booking |
+| `GET /bookings/times?date=2027-01-10&booking={reference}` | `orders.view` | The day's times with `state`: `free`, `full`, `blocked`, `soon`. `booking` is the one being moved. The team needs no notice |
+| `POST /bookings/{reference}/status` `{status}` | `orders.status`; `rejected` and `cancelled` need `orders.cancel` | Moves to a status listed in `next` |
+| `PUT /bookings/{reference}/time` `{date, time, suggest}` | `orders.status` | Another free time. `suggest: true` holds it with the status `suggested` until the customer answers |
+| `GET /bookings/blocks` | `orders.view` | Closed days and times from today |
+| `POST /bookings/blocks` `{date, time?, reason?}` | `orders.status` | Closes a day, or one time of it, for new bookings |
+| `DELETE /bookings/blocks/{id}` | `orders.status` | Opens it again |
+
+A booking has `reference`, `product`, `date`, `time`, `day_label`, `time_label`, `requested_label` (the first time asked for,
+when the shop moved it), `customer_name`, `customer_phone`, `notes`, `status`, `status_label`, `next` (the buttons this account
+may press), `can_move`, `whatsapp_url` (with a ready message while `suggested`) and `history`.
+
+A refusal is `422` with `message` and `reason` (`taken`, `blocked`, `blocked_day`, `closed`, `past`, `far`, `soon`, `busy`, `same`), or
+`409` with `reason: stale` when another device changed the booking first. Hours and limits are set in the web admin only.
+
 ## Accounts and permissions
 
 | Permission | Allows |
@@ -381,18 +420,18 @@ Fields in each category: `id`, `slug`, `name_ar`, `name_en`, `visible`, `sort`, 
 | `products.price` | `price`, `old_price` |
 | `products.stock` | `stock_qty`, `available`, `option_stock` |
 | `products.hide` | hide and show a published product |
+| `categories.manage` | list, add, edit, show and hide categories; deleting stays with the owner |
 | `reviews.manage` | reviews |
 | `sales.view` | `/sales`, and the day's sales in `/orders/today` |
 
-A permission brings the one it needs (`orders.view` or `products.view`). Categories, accounts and the change log are
+A permission brings the one it needs (`orders.view` or `products.view`). Accounts and the change log are
 the owner's only. The same permissions apply to `/ops` and the web admin. An order's `next_status` is `null` and
 `can_cancel` is `false` for an account that may not use them, so older builds hide the buttons.
 
 ### POST /admin/unlock, DELETE /admin/unlock
 
-Owner only. `{ "email": "…", "password": "…" }` of the signed-in owner → `201 { "unlock": "<secret>", "minutes": 10 }`.
-Send the secret as `X-Admin-Unlock` on the routes below. It works for this token only and ends after 10 minutes
-without a request, on `DELETE`, or with a new password. Five wrong tries a minute, then `429`. Keep it in memory only.
+For older builds only, which asked for the admin's password again: `{ "email": "…", "password": "…" }` → `201 { "unlock", "minutes" }`.
+No route needs the secret any more; the routes below need the owner's token.
 
 | Method | Path | What it does |
 |---|---|---|
@@ -447,6 +486,7 @@ and has `orders.view`, after the customer's response:
 | `data.type` | When | Other `data` keys | Notification |
 |---|---|---|---|
 | `new_order` | An order is placed (any channel) | `order` (reference), `number` | "طلب جديد #1009", then the place · customer · total |
+| `new_booking` | A customer sends a booking request | `booking` (reference) | "حجز موعد جديد", then the product · time · name |
 | `waiter_call` | A table asks for the waiter | `call` (id) | "استدعاء الجرسون", then the table and note |
 
 Texts follow the account's language. On Android each push is high priority on the channel `florista_orders`

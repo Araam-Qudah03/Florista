@@ -3,7 +3,8 @@
 namespace App\Shop;
 
 /**
- * Home-delivery fee by driving distance (source/admin-audit.md): the band's price is a flat fee for the whole band.
+ * The home-delivery fee. An area with its own price (shop.delivery.zones) comes first, by the pin on the map; every
+ * other address pays by driving distance (source/admin-audit.md): the band's price is a flat fee for the whole band.
  * A distance on a boundary belongs to the lower band (6 km pays the 0–6 band). Past the last band delivery is blocked.
  */
 class DeliveryPricing
@@ -38,6 +39,40 @@ class DeliveryPricing
         return null;
     }
 
+    /**
+     * The fee for an address: its area's when the pin is inside one, otherwise by distance.
+     *
+     * @param  array{km?: float|int|string, lat?: float, lng?: float}  $address
+     */
+    public function feeForAddress(array $address): ?float
+    {
+        $zone = isset($address['lat'], $address['lng']) ? $this->zoneAt((float) $address['lat'], (float) $address['lng']) : null;
+
+        return $zone ? $zone['fee'] : $this->feeFor((float) ($address['km'] ?? 0));
+    }
+
+    /**
+     * The area around a point. Where two overlap, the smaller one is the more exact.
+     *
+     * @return array{name: string, lat: float, lng: float, radius_km: float, fee: float}|null
+     */
+    public function zoneAt(float $lat, float $lng): ?array
+    {
+        return collect(config('shop.delivery.zones'))
+            ->filter(fn (array $zone): bool => self::straightKm($lat, $lng, (float) $zone['lat'], (float) $zone['lng']) <= (float) $zone['radius_km'])
+            ->sortBy('radius_km')
+            ->map(fn (array $zone): array => [...$zone, 'fee' => (float) $zone['fee']])
+            ->first();
+    }
+
+    public static function straightKm(float $lat, float $lng, float $toLat, float $toLng): float
+    {
+        $a = sin(deg2rad($toLat - $lat) / 2) ** 2
+            + cos(deg2rad($lat)) * cos(deg2rad($toLat)) * sin(deg2rad($toLng - $lng) / 2) ** 2;
+
+        return 2 * 6371 * asin(min(1, sqrt($a)));
+    }
+
     public function isDeliverable(float $km): bool
     {
         return $this->feeFor($km) !== null;
@@ -50,6 +85,6 @@ class DeliveryPricing
 
     public function lowestFee(): float
     {
-        return min(array_column($this->bands(), 'fee'));
+        return (float) min([...array_column($this->bands(), 'fee'), ...array_column(config('shop.delivery.zones'), 'fee')]);
     }
 }

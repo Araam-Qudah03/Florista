@@ -1,7 +1,7 @@
 # florista_dashboard
 
 أزهار فلوريستا shop dashboard (Baianati): the team's Android app for live orders, today's orders, the
-shop status, products, reviews, sales and accounts. It talks to the site only through the API in `docs/API.md`.
+shop status, advance bookings, products, reviews, sales and accounts. It talks to the site only through the API in `docs/API.md`.
 
 ## Build
 

@@ -21,8 +21,8 @@ use Livewire\Component;
  * (open, busy with extra preparation time, or paused) sets how the site takes orders, and waiter calls from table
  * sessions show at the top.
  *
- * The board checks for changes every few seconds (config shop.orders.board_poll_seconds); the Android app gets push
- * notifications in a later step.
+ * The board checks for changes every few seconds (config shop.orders.board_poll_seconds); the Android app also gets push
+ * notifications.
  */
 class Board extends Component
 {

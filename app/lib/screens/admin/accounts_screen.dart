@@ -7,7 +7,6 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/load.dart';
-import 'admin_guard.dart';
 
 const _minPassword = 12;
 
@@ -24,7 +23,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
   int _version = 0;
 
   Future<void> _open(Account? account) async {
-    final changed = await Navigator.of(context).push(adminRoute<bool>((_) => AccountFormScreen(account: account, permissions: _permissions)));
+    final changed = await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        builder: (_) => AccountFormScreen(account: account, permissions: _permissions),
+      ),
+    );
     if (changed == true && mounted) setState(() => _version++);
   }
 
@@ -52,7 +55,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
         child: ListTile(
           minTileHeight: 74,
           onTap: () => _open(account),
-          leading: Icon(account.isAdmin ? Icons.shield_outlined : Icons.person_outline, color: account.disabled ? Brand.stone : Brand.rose, size: 28),
+          leading: Icon(
+            account.isAdmin ? Icons.shield_outlined : Icons.person_outline,
+            color: account.disabled ? Brand.stone : Brand.rose,
+            size: 28,
+          ),
           title: Text(account.name, style: const TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text(
             '${account.email}\n${account.isAdmin ? tr(context, 'role_admin') : tr(context, 'permissions_count').replaceAll('{n}', '${account.permissions.length}')}',
@@ -104,7 +111,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
       toast(context, tr(context, 'saved'));
       if (close) Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      if (mounted && !e.locked) toast(context, saveErrorText(context, e));
+      if (mounted) toast(context, saveErrorText(context, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -184,19 +191,33 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
             if (_role == 'owner')
               Text(tr(context, 'admin_all'), style: const TextStyle(color: Brand.stone))
             else
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (final item in widget.permissions)
-                      SwitchListTile(
-                        title: Text(item.label, style: const TextStyle(fontSize: 16)),
-                        value: _on.contains(item.key),
-                        onChanged: (on) => setState(() => _on = switchPermission(_on, widget.permissions, item.key, on)),
-                      ),
-                  ],
+              for (final orders in [true, false]) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
+                  child: Text(
+                    tr(context, orders ? 'perm_orders' : 'perm_manage'),
+                    style: const TextStyle(color: Brand.rose, fontWeight: FontWeight.w800, fontSize: 15),
+                  ),
                 ),
-              ),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      for (final item in widget.permissions.where((item) => item.key.startsWith('orders.') == orders))
+                        SwitchListTile(
+                          title: Text(item.label, style: const TextStyle(fontSize: 16)),
+                          value: _on.contains(item.key),
+                          onChanged: (on) => setState(() => _on = switchPermission(_on, widget.permissions, item.key, on)),
+                        ),
+                    ],
+                  ),
+                ),
+                if (!orders)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                    child: Text(tr(context, 'perm_manage_hint'), style: const TextStyle(color: Brand.stone)),
+                  ),
+              ],
             const SizedBox(height: 22),
             BusyButton(label: tr(context, 'save'), busy: _busy, onPressed: _save),
             if (account != null) ...[

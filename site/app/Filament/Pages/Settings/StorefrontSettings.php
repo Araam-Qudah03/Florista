@@ -12,7 +12,7 @@ use Filament\Support\Icons\Heroicon;
 
 /**
  * Storefront settings (admin-audit.md "Storefront settings" and "Checkout options"): call the waiter, the table
- * order pop-up texts, and the contact details shown on the site.
+ * order pop-up texts, what the terms say about a wrong or damaged order, and the contact details shown on the site.
  */
 class StorefrontSettings extends SettingsPage
 {
@@ -40,6 +40,8 @@ class StorefrontSettings extends SettingsPage
             'sales_units.order_popup.text.ar',
             'sales_units.order_popup.title.en',
             'sales_units.order_popup.text.en',
+            'policies.wrong_order.ar',
+            'policies.wrong_order.en',
             'contact.phones',
             'contact.whatsapp',
             'contact.email',
@@ -69,6 +71,10 @@ class StorefrontSettings extends SettingsPage
                 TextInput::make('sales_units.order_popup.title.en')->label(__('admin.settings.popup_title_en'))->maxLength(120),
                 Textarea::make('sales_units.order_popup.text.ar')->label(__('admin.settings.popup_text_ar'))->rows(3)->maxLength(500),
                 Textarea::make('sales_units.order_popup.text.en')->label(__('admin.settings.popup_text_en'))->rows(3)->maxLength(500),
+            ]),
+            Section::make(__('admin.settings.wrong_order'))->description(__('admin.settings.wrong_order_help'))->columns(2)->schema([
+                Textarea::make('policies.wrong_order.ar')->label(__('admin.settings.text_ar'))->rows(4)->required()->maxLength(600),
+                Textarea::make('policies.wrong_order.en')->label(__('admin.settings.text_en'))->rows(4)->required()->maxLength(600),
             ]),
             Section::make(__('admin.settings.contact'))->columns(2)->schema([
                 TextInput::make('contact.phones.0')->label(__('admin.settings.phone'))->tel()->required()->maxLength(20),

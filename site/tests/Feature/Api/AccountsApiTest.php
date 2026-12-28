@@ -7,7 +7,6 @@ use App\Enums\UserRole;
 use App\Models\ChangeLog;
 use App\Models\DeviceToken;
 use App\Models\User;
-use App\Shop\AdminLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -30,33 +29,20 @@ class AccountsApiTest extends TestCase
         $this->token = $this->admin->createToken('phone', ['ops'])->plainTextToken;
     }
 
-    public function test_the_admin_panel_needs_the_password_again_and_locks_after_ten_idle_minutes(): void
+    public function test_the_signed_in_admin_opens_the_panel_directly_and_nobody_else(): void
     {
-        $this->withToken($this->token)->getJson('/api/v1/admin/accounts')->assertStatus(423);
-        $this->postJson('/api/v1/admin/unlock', ['email' => $this->admin->email, 'password' => 'wrong'])->assertUnprocessable();
-        $this->postJson('/api/v1/admin/unlock', ['email' => 'other@florista.test', 'password' => 'password'])->assertUnprocessable();
-
-        $this->unlock();
-        $this->getJson('/api/v1/admin/accounts')->assertOk()->assertJsonCount(11, 'permissions');
-
-        $this->travel(9)->minutes();
-        $this->getJson('/api/v1/admin/accounts')->assertOk();
-        $this->travel(9)->minutes();
-        $this->getJson('/api/v1/admin/accounts')->assertOk();
-        $this->travel(11)->minutes();
-        $this->getJson('/api/v1/admin/accounts')->assertStatus(423);
+        $this->getJson('/api/v1/admin/accounts')->assertUnauthorized();
+        $this->withToken($this->token)->getJson('/api/v1/admin/accounts')->assertOk()->assertJsonCount(12, 'permissions');
     }
 
-    public function test_the_unlock_belongs_to_one_phone_and_can_be_closed(): void
+    public function test_older_builds_can_still_unlock_and_lock(): void
     {
-        $this->unlock();
-        $other = $this->admin->createToken('other phone', ['ops'])->plainTextToken;
-        $this->app['auth']->forgetGuards();
-        $this->withToken($other)->getJson('/api/v1/admin/accounts')->assertStatus(423);
-
-        $this->app['auth']->forgetGuards();
-        $this->withToken($this->token)->deleteJson('/api/v1/admin/unlock')->assertNoContent();
-        $this->getJson('/api/v1/admin/accounts')->assertStatus(423);
+        $this->withToken($this->token);
+        $this->postJson('/api/v1/admin/unlock', ['email' => $this->admin->email, 'password' => 'wrong'])->assertUnprocessable();
+        $secret = $this->postJson('/api/v1/admin/unlock', ['email' => $this->admin->email, 'password' => 'password'])
+            ->assertCreated()->assertJsonPath('minutes', 10)->json('unlock');
+        $this->withHeader('X-Admin-Unlock', $secret)->getJson('/api/v1/admin/accounts')->assertOk();
+        $this->deleteJson('/api/v1/admin/unlock')->assertNoContent();
     }
 
     public function test_unlock_attempts_are_limited(): void
@@ -70,7 +56,7 @@ class AccountsApiTest extends TestCase
 
     public function test_a_new_account_starts_with_nothing_and_gets_what_is_switched_on(): void
     {
-        $this->unlock();
+        $this->withToken($this->token);
         $this->postJson('/api/v1/admin/accounts', ['name' => 'Sara', 'email' => 'Sara@florista.test', 'role' => 'staff', 'password' => 'short'])->assertUnprocessable();
 
         $id = $this->postJson('/api/v1/admin/accounts', ['name' => 'Sara', 'email' => 'Sara@florista.test', 'role' => 'staff', 'password' => self::NEW_PASSWORD])
@@ -102,7 +88,7 @@ class AccountsApiTest extends TestCase
 
     public function test_the_last_admin_cannot_be_disabled_downgraded_or_removed(): void
     {
-        $this->unlock();
+        $this->withToken($this->token);
         $me = ['name' => 'Admin', 'email' => $this->admin->email, 'role' => 'staff'];
         $this->putJson("/api/v1/admin/accounts/{$this->admin->id}", $me)->assertUnprocessable();
         $this->postJson("/api/v1/admin/accounts/{$this->admin->id}/disable")->assertUnprocessable();
@@ -131,7 +117,7 @@ class AccountsApiTest extends TestCase
         $staffToken = $staff->createToken('phone', ['ops'])->plainTextToken;
         DeviceToken::factory()->for($staff)->create();
 
-        $this->unlock();
+        $this->withToken($this->token);
         $this->postJson("/api/v1/admin/accounts/{$staff->id}/disable")->assertOk();
 
         $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $staff->id]);
@@ -152,7 +138,7 @@ class AccountsApiTest extends TestCase
         $staff = User::factory()->staff()->create();
         $staff->createToken('phone', ['ops']);
 
-        $this->unlock();
+        $this->withToken($this->token);
         $this->putJson("/api/v1/admin/accounts/{$staff->id}/password", ['password' => 'elevenchars'])->assertUnprocessable();
         $answer = $this->putJson("/api/v1/admin/accounts/{$staff->id}/password", ['password' => self::NEW_PASSWORD])->assertOk();
 
@@ -187,13 +173,5 @@ class AccountsApiTest extends TestCase
 
         $boss = User::where('email', 'boss@florista.test')->sole();
         $this->assertTrue($boss->isOwner() && Hash::check(self::NEW_PASSWORD, $boss->password));
-    }
-
-    private function unlock(): void
-    {
-        $secret = $this->withToken($this->token)
-            ->postJson('/api/v1/admin/unlock', ['email' => $this->admin->email, 'password' => 'password'])
-            ->assertCreated()->assertJsonPath('minutes', 10)->json('unlock');
-        $this->withHeader(AdminLock::HEADER, $secret);
     }
 }

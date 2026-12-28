@@ -29,7 +29,7 @@ class OpenOrders extends TableWidget
         return $table
             ->heading(__('admin.reports.latest'))
             ->query(Order::open()->with('salesUnit')->latest('id'))
-            ->poll('10s')
+            ->poll('3s')
             ->paginated([10])
             ->recordUrl(fn (Order $record): string => OrderResource::getUrl('view', ['record' => $record]))
             ->columns([

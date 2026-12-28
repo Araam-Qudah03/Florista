@@ -8,14 +8,12 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * The app's «لوحة الأدمن» opens only after the admin types their email and password again, and locks after 10 minutes
- * without use. The secret belongs to one sign-in (Sanctum token) and only its hash is kept.
+ * For older builds of the app, which ask for the admin's email and password before «لوحة الأدمن» and lock it after 10
+ * minutes. The site itself no longer asks (BRIEF 8.20). The secret belongs to one sign-in (Sanctum token).
  */
 final class AdminLock
 {
     public const MINUTES = 10;
-
-    public const HEADER = 'X-Admin-Unlock';
 
     public static function open(Request $request): string
     {
@@ -23,21 +21,6 @@ final class AdminLock
         Cache::put(self::key($request), hash('sha256', $secret), now()->addMinutes(self::MINUTES));
 
         return $secret;
-    }
-
-    /** True while open; every use starts the 10 minutes again. */
-    public static function passes(Request $request): bool
-    {
-        $hash = Cache::get(self::key($request));
-        $secret = (string) $request->header(self::HEADER);
-
-        if (! is_string($hash) || $secret === '' || ! hash_equals($hash, hash('sha256', $secret))) {
-            return false;
-        }
-
-        Cache::put(self::key($request), $hash, now()->addMinutes(self::MINUTES));
-
-        return true;
     }
 
     public static function close(Request $request): void

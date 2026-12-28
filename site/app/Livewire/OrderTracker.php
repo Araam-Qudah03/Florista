@@ -20,7 +20,7 @@ class OrderTracker extends Component
 
     public function mount(Order $order): void
     {
-        abort_unless(CustomerSession::current()?->id === $order->customer_id, 404);
+        abort_unless(CustomerSession::owns($order), 404);
 
         $this->order = $order;
         $this->justPlaced = session('order_placed') === $order->reference;
@@ -32,6 +32,8 @@ class OrderTracker extends Component
 
     public function render(): View
     {
+        // A page left open follows the order only while its customer is still the one signed in
+        abort_unless(CustomerSession::owns($this->order), 404);
         $this->order->refresh()->load(['lines', 'statusChanges', 'salesUnit']);
 
         return view('livewire.order-tracker', [

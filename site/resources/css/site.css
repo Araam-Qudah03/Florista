@@ -32,6 +32,15 @@
 .legal{max-width:760px;padding-top:calc(var(--hdr) + 40px);line-height:1.9}
 .legal ul{padding-inline-start:22px}
 .legal li{margin-bottom:8px}
+.legal h2{font-size:20px;line-height:1.4;margin:30px 0 6px}
+.legal p{margin:0 0 10px}
+.legal section{scroll-margin-top:calc(var(--hdr) + 16px)}
+.legal a{text-decoration:underline;text-underline-offset:4px}
+.legal-date{font-size:14px;opacity:.75}
+.legal-toc{margin:22px 0 8px;padding:4px 20px 12px;border:1px solid var(--line);border-radius:18px}
+.legal-toc h2{margin-top:14px}
+.legal-toc li{margin:0}
+.legal-toc a{display:inline-block;padding:5px 0}
 
 /* forms: error and success messages */
 .field-err{display:block;color:var(--rose-ink);font-size:.85rem;margin-top:4px}
@@ -82,6 +91,12 @@ p.field-err{margin:6px 0}
   .trk-steps li.on{color:var(--ink)}
   .trk-steps li.on b{font-weight:700}
   .trk-steps li.on .dot{background:var(--rose);color:#fff;box-shadow:0 0 0 5px rgba(232,80,122,.2)}
+  .express{display:inline-block;padding:3px 9px;border-radius:999px;background:#F6C453;color:#3A2A00;font:700 12px/1.3 var(--f-text);white-space:nowrap}
+  .trk-eta{margin:0 0 16px;padding:18px 20px;border-radius:20px;background:var(--rose);color:#fff;text-align:center}
+  .trk-eta p{margin:0 0 6px}
+  .trk-eta>b{display:block;font-size:clamp(22px,6.4vw,30px);line-height:1.3}
+  .trk-eta small{display:block;margin-top:6px;font-size:14px}
+  .trk-eta.late{background:#8A5A00}
   .trk-facts{display:grid;gap:8px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
   .trk-facts div{display:flex;justify-content:space-between;gap:16px}
   .trk-facts dt{color:var(--stone)}
@@ -157,6 +172,8 @@ p.field-err{margin:6px 0}
   .ops-order .where .ch{display:inline-block;background:var(--ops-2);border-radius:8px;padding:2px 8px;margin-inline-end:6px;font-size:13px;font-weight:700}
   .ops-order .ch-table,.ops-order .ch-street{background:#2C3E66}
   .ops-order .ch-delivery{background:#6B2B42}
+  .ops-order .due b{white-space:nowrap}
+  .ops-order .due.late b{color:var(--amber)}
   .ops-order .pay .warn,.ops-details .warn{color:var(--amber)}
   .ops-order .items,.ops-details .items{list-style:none;padding:8px 0;margin:6px 0;border-block:1px solid var(--line-d)}
   .ops-order .items li,.ops-details .items li{padding:3px 0}
@@ -181,7 +198,7 @@ p.field-err{margin:6px 0}
   .ops-details h3{font-size:16px;margin:16px 0 6px}
   .det-history{margin:0;padding-inline-start:20px;color:var(--ops-mute);font-size:14px}
   .ops-details .btn-row{margin-top:16px}
-  .ops-login{min-height:100svh;display:grid;place-items:center;padding:20px}
+  .ops-login{min-height:calc(100svh - 130px);display:grid;place-items:center;padding:20px}
   .ops-login .ops-card{display:flex;flex-direction:column;gap:6px}
   .ops-login img{margin:0 auto 6px}
   .ops-login h1{text-align:center;font-size:22px;margin:0 0 12px}

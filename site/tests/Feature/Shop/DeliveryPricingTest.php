@@ -9,7 +9,7 @@ use Tests\TestCase;
 class DeliveryPricingTest extends TestCase
 {
     /**
-     * The shop's bands on Baianati Platform (source/admin-audit.md): 0–6 km 2 JOD, 6–10 km 3 JOD, 10–150 km 5 JOD.
+     * The shop's prices (docs/BRIEF.md 8.22): inside Irbid (up to 10 km) 3 JOD, farther, as Amman, 5 JOD up to 150 km.
      * A boundary distance belongs to the lower band.
      *
      * @return array<string, array{float, float|null}>
@@ -17,9 +17,9 @@ class DeliveryPricingTest extends TestCase
     public static function distances(): array
     {
         return [
-            'at the shop' => [0, 2.0],
-            'inside the first band' => [3.4, 2.0],
-            'first boundary' => [6, 2.0],
+            'at the shop' => [0, 3.0],
+            'inside the first band' => [3.4, 3.0],
+            'first boundary' => [6, 3.0],
             'just past it' => [6.01, 3.0],
             '8 km' => [8, 3.0],
             'second boundary' => [10, 3.0],
@@ -46,7 +46,7 @@ class DeliveryPricingTest extends TestCase
         $pricing = app(DeliveryPricing::class);
 
         $this->assertSame(150.0, $pricing->maxDistance());
-        $this->assertSame(2.0, $pricing->lowestFee());
-        $this->assertCount(3, $pricing->bands());
+        $this->assertSame(3.0, $pricing->lowestFee());
+        $this->assertCount(2, $pricing->bands());
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\OrderResource;
 use App\Http\Resources\V1\UserResource;
 use App\Http\Resources\V1\WaiterCallResource;
+use App\Models\Booking;
 use App\Shop\LiveOrders;
 use App\Shop\ShopStatus;
 use Illuminate\Http\JsonResponse;
@@ -32,6 +33,8 @@ class LiveController extends Controller
                 'working' => $working->count(),
                 'waiter_calls' => $calls->count(),
             ],
+            // New booking requests to answer; not part of the orders or their alarm
+            'bookings_waiting' => $request->user()->allows(Permission::OrdersView) ? Booking::waiting()->count() : 0,
             'pending' => OrderResource::collection($pending),
             'working' => OrderResource::collection($working),
             'waiter_calls' => WaiterCallResource::collection($calls),

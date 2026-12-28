@@ -13,7 +13,6 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/load.dart';
-import 'admin_guard.dart';
 import 'product_preview_screen.dart';
 import 'products_screen.dart';
 
@@ -200,7 +199,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Future<void> _startOver() async {
     _keep?.cancel();
     await _store.clear();
-    if (mounted) await Navigator.of(context).pushReplacement(AdminGuard.routeFrom<void>(context, (_) => const ProductFormScreen()));
+    if (mounted) await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const ProductFormScreen()));
   }
 
   // Values
@@ -304,7 +303,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             ..progress = null
             ..error = errorText(context, e);
         });
-        if (e.unauthorized || e.locked) rethrow;
+        if (e.unauthorized) rethrow;
       }
     }
 
@@ -321,7 +320,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     try {
       await work();
     } on ApiException catch (e) {
-      if (mounted && !e.locked) setState(() => _failure = saveErrorText(context, e));
+      if (mounted) setState(() => _failure = saveErrorText(context, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -416,9 +415,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   }
 
   void _preview() => Navigator.of(context).push(
-    AdminGuard.routeFrom<void>(
-      context,
-      (_) => ProductPreviewScreen(
+    MaterialPageRoute<void>(
+      builder: (_) => ProductPreviewScreen(
         names: {'ar': _fields['name_ar']!.text.trim(), 'en': _fields['name_en']!.text.trim()},
         descriptions: {'ar': _fields['description_ar']!.text.trim(), 'en': _fields['description_en']!.text.trim()},
         price: _amount('price') ?? 0,
@@ -568,7 +566,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         const SizedBox(height: 8),
         for (final option in product.stocked)
           for (final value in option.values)
-            _numberField(context, _optionStock[value.id]!, '${option.name(locale)}: ${value.name(locale)}', enabled: _mayStock, whole: true),
+            _numberField(
+              context,
+              _optionStock[value.id]!,
+              '${option.name(locale)}: ${value.name(locale)}',
+              enabled: _mayStock,
+              whole: true,
+            ),
       ],
       const SizedBox(height: 16),
       if (_failure != null) _Note(_failure!, Brand.red),
@@ -637,8 +641,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       maxLength: name ? null : 2000,
       textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
       decoration: InputDecoration(labelText: tr(context, label), counterText: ''),
-      validator: (_) =>
-          name && _mayText && _fields['name_ar']!.text.trim().isEmpty && _fields['name_en']!.text.trim().isEmpty ? tr(context, 'p_needs_name') : null,
+      validator: (_) => name && _mayText && _fields['name_ar']!.text.trim().isEmpty && _fields['name_en']!.text.trim().isEmpty
+          ? tr(context, 'p_needs_name')
+          : null,
     ),
   );
 

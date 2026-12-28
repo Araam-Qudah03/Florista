@@ -4,12 +4,14 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/common.dart';
 import '../widgets/order_card.dart';
 import '../widgets/shop_status.dart';
 import '../api/admin_models.dart';
-import 'admin/admin_area_screen.dart';
-import 'admin/admin_guard.dart';
+import 'admin/admin_drawer.dart';
 import 'admin_tab.dart';
+import 'bookings/booking_screen.dart';
+import 'bookings/bookings_tab.dart';
 import 'order_screen.dart';
 import 'today_tab.dart';
 
@@ -44,6 +46,13 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     final state = AppScope.of(context);
     final reference = state.openOrderRequest;
+    final booking = state.openBookingRequest;
+    if (booking != null) {
+      state.openBookingRequest = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => BookingScreen(reference: booking)));
+      });
+    }
     if (reference != null) {
       state.openOrderRequest = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -62,12 +71,29 @@ class _HomeScreenState extends State<HomeScreen> {
         'live': (
           body: const _LiveTab(),
           button: NavigationDestination(
-            icon: Badge(isLabelVisible: state.pendingCount > 0, label: Text('${state.pendingCount}'), child: const Icon(Icons.receipt_long)),
+            icon: Badge(
+              isLabelVisible: state.pendingCount > 0,
+              label: Text('${state.pendingCount}'),
+              child: const Icon(Icons.receipt_long),
+            ),
             label: tr(context, 'tab_live'),
           ),
         ),
       if (orders)
         'today': (body: const TodayTab(), button: NavigationDestination(icon: const Icon(Icons.today), label: tr(context, 'tab_today'))),
+      // A site without bookings sends no count
+      if (orders && state.live?.bookingsWaiting != null)
+        'bookings': (
+          body: const BookingsTab(),
+          button: NavigationDestination(
+            icon: Badge(
+              isLabelVisible: state.bookingsWaiting > 0,
+              label: Text('${state.bookingsWaiting}'),
+              child: const Icon(Icons.event_outlined),
+            ),
+            label: tr(context, 'tab_bookings'),
+          ),
+        ),
       if (AdminTab.showsFor(user))
         'admin': (
           body: const AdminTab(),
@@ -78,30 +104,27 @@ class _HomeScreenState extends State<HomeScreen> {
     final selected = names.contains(_tab) ? names.indexOf(_tab) : 0;
 
     return Scaffold(
+      drawer: (user?.isOwner ?? false) ? const AdminDrawer() : null,
       appBar: AppBar(
-        title: Row(
-          children: [
-            Image.asset('assets/images/logo.png', height: 34),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                state.user?.name ?? '',
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 16, color: Brand.stone),
-              ),
-            ),
-          ],
-        ),
+        toolbarHeight: 64,
+        title: Image.asset('assets/images/logo.png', height: 32),
         actions: [
           PopupMenuButton<String>(
-            color: Brand.field,
+            color: Brand.card,
+            icon: const Icon(Icons.account_circle_outlined, size: 30, color: Brand.ink),
             onSelected: (value) => switch (value) {
               'lang' => state.setLocale(state.locale == 'ar' ? 'en' : 'ar'),
-              'admin' => Navigator.of(context).push(adminRoute((_) => const AdminAreaScreen())),
               _ => state.signOut(),
             },
             itemBuilder: (context) => [
-              if (state.user?.isOwner ?? false) PopupMenuItem(value: 'admin', child: Text(tr(context, 'admin_area'))),
+              if ((user?.name ?? '').isNotEmpty)
+                PopupMenuItem(
+                  enabled: false,
+                  child: Text(
+                    user!.name,
+                    style: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w800),
+                  ),
+                ),
               PopupMenuItem(value: 'lang', child: Text(tr(context, 'language'))),
               PopupMenuItem(value: 'out', child: Text(tr(context, 'sign_out'))),
             ],
@@ -110,7 +133,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          ShopStatusBar(status: state.live?.shopStatus, onTap: (user?.can(Can.ordersStatus) ?? false) ? () => showShopStatusSheet(context) : null),
+          ShopStatusBar(
+            status: state.live?.shopStatus,
+            onTap: (user?.can(Can.ordersStatus) ?? false) ? () => showShopStatusSheet(context) : null,
+          ),
           if (state.offline) _Banner(tr(context, 'offline'), Brand.red),
           if (!state.push.available)
             _Banner(tr(context, 'push_off'), Brand.stone)
@@ -149,7 +175,13 @@ class _Banner extends StatelessWidget {
     width: double.infinity,
     color: color,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    child: Text(text, style: const TextStyle(color: Brand.onRose, fontSize: 13)),
+    // Never so tall that it pushes the orders off a small screen
+    child: Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(color: Brand.onRose, fontSize: 13),
+    ),
   );
 }
 
@@ -166,18 +198,12 @@ class _LiveTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: state.refreshLive,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 28),
         children: [
-          if (live.pending.isEmpty && live.working.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 120),
-              child: Center(
-                child: Text(tr(context, 'no_orders'), style: const TextStyle(color: Brand.stone, fontSize: 17)),
-              ),
-            ),
-          if (live.pending.isNotEmpty) _Heading('${tr(context, 'new_orders')} (${live.pending.length})', Brand.rose),
+          if (live.pending.isEmpty && live.working.isEmpty) EmptyNote(Icons.local_florist_outlined, tr(context, 'no_orders')),
+          if (live.pending.isNotEmpty) _Heading(tr(context, 'new_orders'), live.pending.length, Brand.rose),
           for (final order in live.pending) Padding(padding: const EdgeInsets.only(bottom: 12), child: OrderCard(order)),
-          if (live.working.isNotEmpty) _Heading('${tr(context, 'working')} (${live.working.length})', Brand.ink),
+          if (live.working.isNotEmpty) _Heading(tr(context, 'working'), live.working.length, Brand.ink),
           for (final order in live.working) Padding(padding: const EdgeInsets.only(bottom: 12), child: OrderCard(order)),
         ],
       ),
@@ -186,17 +212,26 @@ class _LiveTab extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text, this.color);
+  const _Heading(this.text, this.count, this.color);
 
   final String text;
+  final int count;
   final Color color;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
-    child: Text(
-      text,
-      style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w900),
+    child: Row(
+      children: [
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(color: color, fontSize: 20, fontWeight: FontWeight.w900),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Chip2('$count', color: color, filled: true),
+      ],
     ),
   );
 }

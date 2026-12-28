@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Enums\OrderStatus;
 use App\Enums\Permission;
 use App\Livewire\Ops\Board;
+use App\Models\Booking;
 use App\Models\Category;
 use App\Models\DeviceToken;
 use App\Models\Order;
@@ -42,6 +43,13 @@ class PermissionsApiTest extends TestCase
             'shop status' => [Permission::OrdersStatus, 'put', 'settings/shop-status', ['status' => 'open']],
             'receiving' => [Permission::OrdersStatus, 'put', 'settings/receiving', ['receiving' => true]],
             'cancel' => [Permission::OrdersCancel, 'post', 'orders/{order}/cancel', ['reason' => 'test']],
+            'bookings' => [Permission::OrdersView, 'get', 'bookings', []],
+            'one booking' => [Permission::OrdersView, 'get', 'bookings/{booking}', []],
+            'closed days' => [Permission::OrdersView, 'get', 'bookings/blocks', []],
+            'confirm booking' => [Permission::OrdersStatus, 'post', 'bookings/{booking}/status', ['status' => 'confirmed']],
+            'reject booking' => [Permission::OrdersCancel, 'post', 'bookings/{booking}/status', ['status' => 'rejected']],
+            'move booking' => [Permission::OrdersStatus, 'put', 'bookings/{booking}/time', ['date' => '{day}', 'time' => '15:00']],
+            'close day' => [Permission::OrdersStatus, 'post', 'bookings/blocks', ['date' => '{day}']],
             'products' => [Permission::ProductsView, 'get', 'products', []],
             'one product' => [Permission::ProductsView, 'get', 'products/{product}', []],
             'add product' => [Permission::ProductsAdd, 'post', 'products', ['name_ar' => 'ورد', 'category_id' => '{category}', 'client_key' => '5f0f0b0e-0000-4000-8000-000000000001']],
@@ -67,6 +75,8 @@ class PermissionsApiTest extends TestCase
     {
         $ids = [
             '{order}' => Order::factory()->create()->reference,
+            '{booking}' => Booking::factory()->create()->reference,
+            '{day}' => today()->addDays(4)->toDateString(),
             '{product}' => (string) Product::factory()->create()->id,
             '{review}' => (string) Review::factory()->create()->id,
             '{category}' => (string) Category::factory()->create()->id,

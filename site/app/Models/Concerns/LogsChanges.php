@@ -40,7 +40,7 @@ trait LogsChanges
 
         $changes = [];
         foreach ($after as $field => $value) {
-            if (in_array($field, ['id', 'created_at', 'updated_at', 'remember_token', 'client_key', 'email_verified_at'], true)) {
+            if (in_array($field, ['id', 'created_at', 'updated_at', 'remember_token', 'client_key', 'email_verified_at', 'history'], true)) {
                 continue;
             }
             if ($field === 'password') {

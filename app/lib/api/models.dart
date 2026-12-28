@@ -21,7 +21,14 @@ int _newerFirst(Order a, Order b) {
 }
 
 class TeamUser {
-  TeamUser({required this.name, required this.email, required this.role, required this.roleLabel, required this.locale, this.permissions = const {}});
+  TeamUser({
+    required this.name,
+    required this.email,
+    required this.role,
+    required this.roleLabel,
+    required this.locale,
+    this.permissions = const {},
+  });
 
   factory TeamUser.fromJson(Map<String, dynamic> json) => TeamUser(
     name: json['name'] ?? '',
@@ -88,6 +95,17 @@ class StatusChange {
   final String? reason;
 }
 
+/// The delivery time told to the customer: a range until the shop accepts the order, then a time of day.
+class DeliveryTime {
+  DeliveryTime.fromJson(Map<String, dynamic> json) : express = json['express'] == true, label = json['label'], late = json['late'] == true;
+
+  final bool express;
+
+  /// Null once the order is finished.
+  final String? label;
+  final bool late;
+}
+
 class Order {
   Order.fromJson(Map<String, dynamic> json)
     : id = json['id'],
@@ -116,6 +134,9 @@ class Order {
       lines = ((json['lines'] as List?) ?? []).map((l) => OrderLine.fromJson(l)).toList(),
       notes = json['notes'],
       prepMinutes = json['prep_minutes'],
+      pointsUsed = json['points']?['used'] ?? 0,
+      pointsEarned = json['points']?['earned'] ?? 0,
+      delivery = json['delivery'] is Map ? DeliveryTime.fromJson(Map<String, dynamic>.from(json['delivery'] as Map)) : null,
       subtotal = _num(json['totals']?['subtotal']),
       deliveryFee = _num(json['totals']?['delivery_fee']),
       discount = _num(json['totals']?['discount']),
@@ -150,6 +171,13 @@ class Order {
   final List<OrderLine> lines;
   final String? notes;
   final int? prepMinutes;
+
+  /// Loyalty points: spent on this order, and earned from it once completed.
+  final int pointsUsed;
+  final int pointsEarned;
+
+  /// Null for other channels, and from a site without delivery times.
+  final DeliveryTime? delivery;
   final double subtotal;
   final double deliveryFee;
   final double discount;
@@ -217,6 +245,7 @@ class LiveData {
       working = newestFirst(((json['working'] as List?) ?? []).map((o) => Order.fromJson(o))),
       calls = ((json['waiter_calls'] as List?) ?? []).map((c) => WaiterCall.fromJson(c)).toList(),
       user = json['user'] is Map ? TeamUser.fromJson(Map<String, dynamic>.from(json['user'] as Map)) : null,
+      bookingsWaiting = (json['bookings_waiting'] as num?)?.toInt(),
       pollSeconds = json['poll_seconds'] ?? 5;
 
   final bool receiving;
@@ -227,6 +256,9 @@ class LiveData {
 
   /// The account with its present permissions, so a change by the admin shows at once.
   final TeamUser? user;
+
+  /// Booking requests nobody answered yet; null from a site without bookings.
+  final int? bookingsWaiting;
   final int pollSeconds;
 }
 

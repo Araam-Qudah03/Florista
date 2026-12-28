@@ -16,7 +16,11 @@ import '../theme.dart';
 /// site, so the panel opens already signed in. Links to other hosts open in the phone's browser.
 /// Printing goes to Android's print service; downloads (CSV) are saved and shared.
 class AdminPanelScreen extends StatefulWidget {
-  const AdminPanelScreen({super.key});
+  const AdminPanelScreen({super.key, this.page, this.title = 'web_panel'});
+
+  /// A settings page to open directly, such as settings/loyalty; the panel's first page otherwise.
+  final String? page;
+  final String title;
 
   @override
   State<AdminPanelScreen> createState() => _AdminPanelScreenState();
@@ -52,7 +56,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       final link = await api.adminLoginLink();
       if (!mounted) return;
       setState(() {
-        _link = link;
+        _link = widget.page == null ? link : link.replace(queryParameters: {...link.queryParameters, 'to': widget.page!});
         _phase = _Phase.ready;
       });
     } on ApiException catch (e) {
@@ -101,15 +105,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(tr(context, 'web_panel'), style: const TextStyle(fontSize: 17)),
+          title: Text(tr(context, widget.title), style: const TextStyle(fontSize: 17)),
           leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _back),
           actions: [
-            if (_phase == _Phase.ready)
-              IconButton(
-                tooltip: tr(context, 'retry'),
-                icon: const Icon(Icons.refresh),
-                onPressed: _open,
-              ),
+            if (_phase == _Phase.ready) IconButton(tooltip: tr(context, 'retry'), icon: const Icon(Icons.refresh), onPressed: _open),
           ],
           bottom: _phase == _Phase.ready && _progress < 100
               ? PreferredSize(
@@ -121,21 +120,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         body: switch (_phase) {
           _Phase.loading => const Center(child: CircularProgressIndicator()),
           _Phase.ready => _webView(),
-          _Phase.offline => _Notice(
-            icon: Icons.wifi_off,
-            text: tr(context, 'admin_offline'),
-            onRetry: _open,
-          ),
-          _Phase.expired => _Notice(
-            icon: Icons.lock_clock,
-            text: tr(context, 'admin_expired'),
-            onRetry: _open,
-          ),
-          _Phase.failed => _Notice(
-            icon: Icons.error_outline,
-            text: tr(context, 'admin_failed'),
-            onRetry: _open,
-          ),
+          _Phase.offline => _Notice(icon: Icons.wifi_off, text: tr(context, 'admin_offline'), onRetry: _open),
+          _Phase.expired => _Notice(icon: Icons.lock_clock, text: tr(context, 'admin_expired'), onRetry: _open),
+          _Phase.failed => _Notice(icon: Icons.error_outline, text: tr(context, 'admin_failed'), onRetry: _open),
         },
       ),
     );
@@ -209,7 +196,11 @@ class _Notice extends StatelessWidget {
           children: [
             Icon(icon, size: 56, color: Brand.stone),
             const SizedBox(height: 16),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 22),
             FilledButton(onPressed: onRetry, child: Text(tr(context, 'retry'))),
           ],

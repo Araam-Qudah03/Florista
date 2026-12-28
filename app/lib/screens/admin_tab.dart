@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/common.dart';
 import 'admin/products_screen.dart';
 import 'admin/reviews_screen.dart';
 import 'admin/sales_screen.dart';
@@ -18,7 +19,8 @@ class AdminTab extends StatelessWidget {
 
   static List<({String title, IconData icon, WidgetBuilder screen})> tools(TeamUser user) => [
     if (user.can(Can.productsView)) (title: 'products', icon: Icons.local_florist_outlined, screen: (_) => const ProductsScreen()),
-    if (user.isOwner) (title: 'cat_title', icon: Icons.category_outlined, screen: (_) => const CategoriesScreen()),
+    if (user.isOwner || user.can(Can.categories))
+      (title: 'cat_title', icon: Icons.category_outlined, screen: (_) => const CategoriesScreen()),
     if (user.can(Can.reviews)) (title: 'reviews', icon: Icons.star_outline, screen: (_) => const ReviewsScreen()),
     if (user.can(Can.sales)) (title: 'sales_title', icon: Icons.payments_outlined, screen: (_) => const SalesScreen()),
   ];
@@ -41,6 +43,7 @@ class AdminTab extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             child: Text(tr(context, 'manage_hint'), style: const TextStyle(color: Brand.stone)),
           ),
+        const MadeBy(),
       ],
     );
   }
@@ -60,8 +63,8 @@ class ToolCard extends StatelessWidget {
     child: Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        minTileHeight: 68,
-        leading: Icon(icon, color: Brand.rose, size: 28),
+        minTileHeight: 84,
+        leading: ArchIcon(icon, size: 48),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         trailing: const Icon(Icons.chevron_right, color: Brand.stone),
         onTap: onTap,

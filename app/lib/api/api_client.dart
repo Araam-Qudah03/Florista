@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../config.dart';
 import 'admin_models.dart';
+import 'booking_models.dart';
 import 'models.dart';
 
 /// Any refusal from the site. [order] is set on 409 (the order changed on another device).
@@ -18,8 +19,6 @@ class ApiException implements Exception {
   bool get unauthorized => status == 401;
   bool get forbidden => status == 403;
 
-  /// The admin panel is locked and needs the password again.
-  bool get locked => status == 423;
   bool get offline => status == 0;
 
   @override
@@ -38,7 +37,6 @@ class ApiClient {
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
           }
-          if (unlock != null) options.headers['X-Admin-Unlock'] = unlock;
           handler.next(options);
         },
       ),
@@ -56,11 +54,6 @@ class ApiClient {
 
   String? token;
 
-  /// Proof that the admin typed the password again. Kept in memory only.
-  String? unlock;
-
-  /// Called when the site says the admin panel is locked.
-  void Function()? onLocked;
   String locale = 'ar';
 
   Future<({String token, TeamUser user})> login(String email, String password, String deviceName) async {
@@ -75,7 +68,8 @@ class ApiClient {
 
   /// Menu categories, in menu order (owner only).
   Future<List<ShopCategory>> categories() async => [
-    for (final json in (await _send(() => _dio.get('/categories')))['data'] as List) ShopCategory.fromJson(Map<String, dynamic>.from(json as Map)),
+    for (final json in (await _send(() => _dio.get('/categories')))['data'] as List)
+      ShopCategory.fromJson(Map<String, dynamic>.from(json as Map)),
   ];
 
   /// Creates a category (no id) or updates one (with id). Returns the saved category.
@@ -165,7 +159,40 @@ class ApiClient {
     ),
   );
 
-  Future<ShopProduct> deletePicture(int id, int pictureId) async => _product(await _send(() => _dio.delete('/products/$id/images/$pictureId')));
+  Future<ShopProduct> deletePicture(int id, int pictureId) async =>
+      _product(await _send(() => _dio.delete('/products/$id/images/$pictureId')));
+
+  // Advance bookings
+
+  Future<PageOf<Booking>> bookings({required String show, int page = 1}) async {
+    final data = await _send(() => _dio.get('/bookings', queryParameters: {'page': page, 'show': show}));
+
+    return PageOf([for (final row in data['data'] as List) Booking.fromJson(_map(row))], (data['meta']?['last_page'] ?? 1) > page);
+  }
+
+  Future<Booking> booking(String reference) async => _booking(await _send(() => _dio.get('/bookings/$reference')));
+
+  Future<Booking> setBookingStatus(String reference, String status) async =>
+      _booking(await _send(() => _dio.post('/bookings/$reference/status', data: {'status': status})));
+
+  /// Moves a booking. With [suggest] the new time waits for the customer's answer.
+  Future<Booking> moveBooking(String reference, String date, String time, {required bool suggest}) async =>
+      _booking(await _send(() => _dio.put('/bookings/$reference/time', data: {'date': date, 'time': time, 'suggest': suggest})));
+
+  Future<List<BookingTime>> bookingTimes(String date, {String? reference}) async => [
+    for (final row
+        in (await _send(() => _dio.get('/bookings/times', queryParameters: {'date': date, 'booking': ?reference})))['times'] as List)
+      BookingTime.fromJson(_map(row)),
+  ];
+
+  Future<List<ClosedTime>> closedTimes() async => [
+    for (final row in (await _send(() => _dio.get('/bookings/blocks')))['data'] as List) ClosedTime.fromJson(_map(row)),
+  ];
+
+  /// Closes a day, or one [time] of it, for new bookings.
+  Future<void> closeTime(String date, String? time) => _send(() => _dio.post('/bookings/blocks', data: {'date': date, 'time': time}));
+
+  Future<void> openTime(int id) => _send(() => _dio.delete('/bookings/blocks/$id'));
 
   // Reviews and sales
 
@@ -175,22 +202,18 @@ class ApiClient {
     return PageOf([for (final row in data['data'] as List) ShopReview.fromJson(_map(row))], (data['meta']?['last_page'] ?? 1) > page);
   }
 
-  Future<ShopReview> approveReview(int id) async => ShopReview.fromJson(_map((await _send(() => _dio.post('/reviews/$id/approve')))['data']));
+  Future<ShopReview> approveReview(int id) async =>
+      ShopReview.fromJson(_map((await _send(() => _dio.post('/reviews/$id/approve')))['data']));
 
   Future<ShopReview> hideReview(int id) async => ShopReview.fromJson(_map((await _send(() => _dio.post('/reviews/$id/hide')))['data']));
 
   Future<ShopReview> replyToReview(int id, String reply) async =>
       ShopReview.fromJson(_map((await _send(() => _dio.put('/reviews/$id/reply', data: {'reply': reply})))['data']));
 
-  Future<SalesData> sales(int days) async => SalesData.fromJson(_map(await _send(() => _dio.get('/sales', queryParameters: {'days': days}))));
+  Future<SalesData> sales(int days) async =>
+      SalesData.fromJson(_map(await _send(() => _dio.get('/sales', queryParameters: {'days': days}))));
 
-  // The admin panel (owner only, unlocked)
-
-  Future<void> unlockAdmin(String email, String password) async {
-    unlock = (await _send(() => _dio.post('/admin/unlock', data: {'email': email, 'password': password})))['unlock'] as String;
-  }
-
-  Future<void> lockAdmin() => _send(() => _dio.delete('/admin/unlock'));
+  // The admin panel (owner only)
 
   Future<({List<Account> accounts, List<PermissionSwitch> permissions})> accounts() async {
     final data = await _send(() => _dio.get('/admin/accounts'));
@@ -202,12 +225,16 @@ class ApiClient {
   }
 
   Future<Account> saveAccount(Map<String, dynamic> fields, {int? id}) async => Account.fromJson(
-    _map((await _send(() => id == null ? _dio.post('/admin/accounts', data: fields) : _dio.put('/admin/accounts/$id', data: fields)))['data']),
+    _map(
+      (await _send(() => id == null ? _dio.post('/admin/accounts', data: fields) : _dio.put('/admin/accounts/$id', data: fields)))['data'],
+    ),
   );
 
-  Future<void> resetPassword(int id, String password) => _send(() => _dio.put('/admin/accounts/$id/password', data: {'password': password}));
+  Future<void> resetPassword(int id, String password) =>
+      _send(() => _dio.put('/admin/accounts/$id/password', data: {'password': password}));
 
-  Future<void> setAccountDisabled(int id, bool disabled) => _send(() => _dio.post('/admin/accounts/$id/${disabled ? 'disable' : 'enable'}'));
+  Future<void> setAccountDisabled(int id, bool disabled) =>
+      _send(() => _dio.post('/admin/accounts/$id/${disabled ? 'disable' : 'enable'}'));
 
   Future<PageOf<ChangeEntry>> changes({int page = 1}) async {
     final data = await _send(() => _dio.get('/admin/changes', queryParameters: {'page': page}));
@@ -216,6 +243,8 @@ class ApiClient {
   }
 
   static Map<String, dynamic> _map(dynamic value) => Map<String, dynamic>.from(value as Map);
+
+  static Booking _booking(dynamic body) => Booking.fromJson(_map((body as Map)['data']));
 
   static ShopProduct _product(dynamic body) => ShopProduct.fromJson(_map((body as Map)['data']));
 
@@ -238,7 +267,11 @@ class ApiClient {
     await _send(
       () => _dio.put(
         '/settings/shop-status',
-        data: {'status': status, if (status == 'busy') 'extra_minutes': extraMinutes, if (status == 'busy') 'duration_minutes': durationMinutes},
+        data: {
+          'status': status,
+          if (status == 'busy') 'extra_minutes': extraMinutes,
+          if (status == 'busy') 'duration_minutes': durationMinutes,
+        },
       ),
     ),
   );
@@ -246,7 +279,10 @@ class ApiClient {
   Future<void> handleCall(int id) => _send(() => _dio.post('/waiter-calls/$id/handle'));
 
   Future<void> saveDevice(String pushToken, String deviceName) => _send(
-    () => _dio.post('/devices', data: {'token': pushToken, 'platform': 'android', 'device_name': deviceName, 'app_version': AppConfig.appVersion}),
+    () => _dio.post(
+      '/devices',
+      data: {'token': pushToken, 'platform': 'android', 'device_name': deviceName, 'app_version': AppConfig.appVersion},
+    ),
   );
 
   Future<void> removeDevice(String pushToken) => _send(() => _dio.delete('/devices', data: {'token': pushToken}));
@@ -278,7 +314,6 @@ class ApiClient {
     if (response == null) {
       return ApiException(0, locale == 'en' ? 'No connection to the shop server.' : 'لا يوجد اتصال بخادم المحل.');
     }
-    if (response.statusCode == 423) onLocked?.call();
     final body = response.data is Map ? (response.data as Map).cast<String, dynamic>() : <String, dynamic>{};
     final errors = body['errors'] is Map ? (body['errors'] as Map).values.expand((v) => v is List ? v : [v]).join('\n') : null;
 

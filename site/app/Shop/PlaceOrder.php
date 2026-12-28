@@ -24,6 +24,8 @@ class PlaceOrder
     public function __construct(private Cart $cart, private DeliveryPricing $pricing) {}
 
     /**
+     * @param  string|null  $reward  the loyalty discount the customer picked; null when not using points
+     * @param  float|null  $pointsDiscount  the amount they were shown for it
      * @param  array{building: string, street: string, apartment: string, floor: string, directions: string, km: float}|null  $address
      */
     public function handle(
@@ -37,6 +39,8 @@ class PlaceOrder
         ?string $carColor = null,
         ?string $notes = null,
         ?UploadedFile $receipt = null,
+        ?string $reward = null,
+        ?float $pointsDiscount = null,
     ): Order {
         $lines = $this->cart->lines();
 
@@ -49,16 +53,28 @@ class PlaceOrder
 
         $fee = 0.0;
         if ($channel === OrderChannel::Delivery) {
-            $fee = $address ? $this->pricing->feeFor((float) $address['km']) : null;
+            $fee = $address ? $this->pricing->feeForAddress($address) : null;
             if ($fee === null) {
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.out_range')]);
             }
         }
 
+        $prepMinutes = $this->cart->prepMinutes() + ShopStatus::extraMinutes();
+        $estimate = $channel === OrderChannel::Delivery ? DeliveryEstimate::minutes((float) $address['km'], $prepMinutes) : null;
         $subtotal = $this->cart->subtotal();
         $receiptPath = $receipt?->store('receipts', 'local');
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal): Order {
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $prepMinutes, $estimate, $reward, $pointsDiscount): Order {
+            $offer = ['points' => 0, 'discount' => 0.0];
+            if ($reward !== null) {
+                // Locked, so two orders at the same moment cannot spend the same points
+                $offer = Loyalty::offer(Customer::lockForUpdate()->findOrFail($customer->id), $subtotal, $reward);
+
+                if (! $offer || abs($offer['discount'] - (float) $pointsDiscount) > 0.001) {
+                    throw ValidationException::withMessages(['reward' => __('loyalty.changed')]);
+                }
+            }
+
             $order = Order::create([
                 'number' => $this->nextNumber(),
                 'reference' => $this->newReference(),
@@ -72,17 +88,21 @@ class PlaceOrder
                 'table_code' => $unit ? ($tableCode ?: $unit->code) : null,
                 'address' => $channel === OrderChannel::Delivery ? collect($address)->except('km')->all() : null,
                 'distance_km' => $channel === OrderChannel::Delivery ? $address['km'] : null,
+                'express' => $channel === OrderChannel::Delivery && DeliveryEstimate::isExpress((float) $address['km']),
+                'delivery_from_minutes' => $estimate[0] ?? null,
+                'delivery_to_minutes' => $estimate[1] ?? null,
                 'car_type' => $channel === OrderChannel::Street ? $carType : null,
                 'car_color' => $channel === OrderChannel::Street ? $carColor : null,
                 'subtotal' => $subtotal,
                 'delivery_fee' => $fee,
-                'discount' => 0,
-                'total' => Money::round($subtotal + $fee),
+                'discount' => $offer['discount'],
+                'points_used' => $offer['points'],
+                'total' => Money::round($subtotal - $offer['discount'] + $fee),
                 'payment_method' => $payment,
                 'payment_status' => $payment->initialPaymentStatus(),
                 'receipt_path' => $receiptPath,
                 'notes' => filled($notes) ? $notes : null,
-                'prep_minutes' => $this->cart->prepMinutes() + ShopStatus::extraMinutes(),
+                'prep_minutes' => $prepMinutes,
                 'status' => OrderStatus::Pending,
                 'locale' => app()->getLocale(),
             ]);
@@ -107,6 +127,8 @@ class PlaceOrder
             }
 
             $order->statusChanges()->create(['from_status' => null, 'to_status' => OrderStatus::Pending->value]);
+
+            Loyalty::redeem($order);
 
             return $order;
         });
