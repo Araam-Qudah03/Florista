@@ -18,21 +18,30 @@ const ent = $("#entrance");
 const hdrH = () => ($("#hdr") || {}).offsetHeight || 0;
 
 /* ---------- the glide: entrance → the next section ---------- */
+// How long the glide takes: long enough to see the bouquet being built on the way
+const GLIDE_MS = 9000;
 if (ent) {
   // the glide lands on «أصناف» (#cats), as approved in Step 4j; the first section after the entrance is «ما هي المناسبة؟»
   const next = () => { const cats = $("#cats"); if (cats && !cats.hidden) return cats; let el = ent.nextElementSibling; while (el && (el.hidden || el.tagName !== "SECTION")) el = el.nextElementSibling; return el; };
   const target = () => { const n = next(); return n ? Math.round(n.getBoundingClientRect().top + scrollY - hdrH()) : 0; };
   const onEntrance = () => scrollY < target() - 4;
-  const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  // a soft start and stop with an even middle, so no part of the story rushes past
+  const RAMP = 0.15;
+  const rise = x => (x * x) / (2 * RAMP * (1 - RAMP));
+  const ease = x => (x < RAMP ? rise(x) : x > 1 - RAMP ? 1 - rise(1 - x) : (x - RAMP / 2) / (1 - RAMP));
   let gliding = false, quietUntil = 0;
+  // turning back up during the glide hands the page back to the visitor
+  const stopGlide = () => { gliding = false; };
   function glide() {
     if (gliding || !next()) return;
     const from = scrollY, to = target();
     if (reduced) { scrollTo({ top: to, behavior: "instant" }); return; }
     gliding = true;
-    const dur = Math.min(1300, Math.max(800, Math.abs(to - from) * 0.9)), t0 = performance.now();
+    // shorter when the glide starts part of the way down
+    const dur = Math.max(1200, GLIDE_MS * Math.min(1, (to - from) / to)), t0 = performance.now();
     const step = now => {
-      const k = Math.min(1, (now - t0) / dur);
+      if (!gliding) return;
+      const k = Math.min(1, Math.max(0, (now - t0) / dur));
       scrollTo({ top: from + (to - from) * ease(k), behavior: "instant" });
       if (k < 1) requestAnimationFrame(step); else { gliding = false; quietUntil = performance.now() + 450; }
     };
@@ -42,6 +51,7 @@ if (ent) {
   // Wheel and trackpad: the first downward turn on the entrance glides; the trackpad's leftover momentum is absorbed
   addEventListener("wheel", e => {
     if (e.ctrlKey || busy() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (gliding && e.deltaY < 0) { stopGlide(); return; }
     if (gliding || (performance.now() < quietUntil && e.deltaY > 0)) { e.preventDefault(); return; }
     if (e.deltaY > 0 && onEntrance()) { e.preventDefault(); glide(); }
   }, { passive: false });
@@ -49,15 +59,17 @@ if (ent) {
   let y0 = 0, x0 = 0, armed = false;
   addEventListener("touchstart", e => { const p = e.touches[0]; y0 = p.clientY; x0 = p.clientX; armed = !busy() && onEntrance(); }, { passive: true });
   addEventListener("touchmove", e => {
+    const p = e.touches[0], dy = y0 - p.clientY, dx = Math.abs(p.clientX - x0);
+    if (gliding && dy < -8) { stopGlide(); return; }
     if (gliding) { e.preventDefault(); return; }
     if (!armed) return;
-    const p = e.touches[0], dy = y0 - p.clientY, dx = Math.abs(p.clientX - x0);
     if (dy > 8 && dy > dx) { armed = false; e.preventDefault(); glide(); }
     else if (dy < -8 || dx > 12) armed = false;
   }, { passive: false });
   // Keyboard: down arrow, Page Down, space
   addEventListener("keydown", e => {
     if (busy() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input,textarea,select,[contenteditable],button,a,dialog")) return;
+    if (gliding && ["ArrowUp", "PageUp", "Home", "Escape"].includes(e.key)) { stopGlide(); return; }
     if ((e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)) && onEntrance()) { e.preventDefault(); glide(); }
   });
   $("#enCue")?.addEventListener("click", e => { e.preventDefault(); glide(); });

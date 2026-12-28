@@ -1,6 +1,6 @@
 /* أزهار فلوريستا — the home-page story (layout "stage" in data/scenes.json), from the external UI package "new UI".
    The pinned bouquet is a GSAP timeline scrubbed by the scroll (ScrollTrigger). Timings are the package's own:
-   the pin lasts one screen height on every device, so the first glide from the entrance plays it and lands on «أصناف».
+   the pin lasts almost four screen heights on every device (PIN_SCREENS); the first glide from the entrance plays it and lands on «أصناف».
    Reduced motion: no timeline, the static copy shows.
    The butterfly flies over the page with requestAnimationFrame and stays still under reduced motion.
    Rendered by resources/views/partials/story.blade.php. */
@@ -8,6 +8,14 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+
+// How far the visitor scrolls to play the whole story, in screen heights: more is slower
+const PIN_SCREENS = 3.7;
+
+// «نختار الورد» and «نربط الباقة» (package times 32 to 75) take SLOW times the scroll of the rest of the story
+const SLOW_FROM = 32, SLOW_TO = 75, SLOW = 3;
+const at = t => t + (SLOW - 1) * Math.min(SLOW_TO - SLOW_FROM, Math.max(0, t - SLOW_FROM));
+const span = (t, duration) => at(t + duration) - at(t);
 
 const story = document.querySelector(".fl-story");
 
@@ -40,13 +48,12 @@ if (story) {
           trigger: story,
           start: "top top",
           pin: scene,
-          // one screen on desktop and mobile: the first glide from the entrance plays this story
-          end: () => "+=" + innerHeight,
-          scrub: 0.55,
+          end: () => "+=" + innerHeight * PIN_SCREENS,
+          scrub: 0.9,
           invalidateOnRefresh: true,
         },
       });
-      const go = (selector, at, duration, vars) => tl.to(q(selector), { duration, ...vars }, at);
+      const go = (selector, t, duration, vars) => tl.to(q(selector), { duration: span(t, duration), ...vars }, at(t));
 
       go(".fl-garden", 0, 26, { scale: 1.32, xPercent: -4, yPercent: -5 });
       go(".fl-garden", 26, 46, { scale: 1.08, xPercent: 4, yPercent: 3 });
@@ -70,10 +77,10 @@ if (story) {
             scale: i % 2 ? 0.89 : 1,
             x: () => j * innerWidth * 0.123,
             y: () => Math.abs(j) * innerHeight * 0.033,
-            duration: 13,
+            duration: span(33 + i * 0.8, 13),
             ease: "power2.inOut",
           },
-          33 + i * 0.8,
+          at(33 + i * 0.8),
         ).to(
           stem,
           {
@@ -86,10 +93,10 @@ if (story) {
             left: "50%",
             rotation: j * 12,
             scale: [0.93, 0.82, 1, 0.84, 1, 0.8, 0.91][i],
-            duration: 8,
+            duration: span(53 + i * 0.55, 8),
             ease: "power2.inOut",
           },
-          53 + i * 0.55,
+          at(53 + i * 0.55),
         );
       });
 
@@ -108,20 +115,20 @@ if (story) {
       q(".fl-petal").forEach((petal, i) => {
         tl.to(
           petal,
-          { xPercent: 90 * Math.sin(i), y: () => innerHeight * ((i % 3) + 1) * 0.22, rotation: 200 + i * 35, duration: 25 },
+          { xPercent: 90 * Math.sin(i), y: () => innerHeight * ((i % 3) + 1) * 0.22, rotation: 200 + i * 35, duration: span(0, 25) },
           0,
         )
           .fromTo(
             petal,
             { x: () => -innerWidth * 1.2, y: () => innerHeight * (0.3 - ((i * 7) % 10) / 12) },
-            { x: () => innerWidth * 1.1, y: () => innerHeight * 0.34, immediateRender: false, rotation: 620, duration: 22 },
-            25 + i * 0.44,
+            { x: () => innerWidth * 1.1, y: () => innerHeight * 0.34, immediateRender: false, rotation: 620, duration: span(25 + i * 0.44, 22) },
+            at(25 + i * 0.44),
           )
           .fromTo(
             petal,
             { x: () => -innerWidth * 1.15, y: 0 },
-            { x: () => innerWidth * 1.15, y: () => innerHeight * Math.cos(i) * 0.42, immediateRender: false, rotation: 990, duration: 20 },
-            53 + i * 0.35,
+            { x: () => innerWidth * 1.15, y: () => innerHeight * Math.cos(i) * 0.42, immediateRender: false, rotation: 990, duration: span(53 + i * 0.35, 20) },
+            at(53 + i * 0.35),
           );
       });
 

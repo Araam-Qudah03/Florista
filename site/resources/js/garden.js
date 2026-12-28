@@ -15,7 +15,7 @@ if (garden && !reduced) {
     {
       yPercent: 9,
       ease: "none",
-      scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.55 },
+      scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.9 },
     },
   );
 }

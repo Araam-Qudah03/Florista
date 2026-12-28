@@ -3916,3 +3916,32 @@ The brief is the English category-management prompt pasted into the session as "
 - Give every "add" a client key from the start.
 - Make the app treat `403` as a message and `401` as the end of the session.
 - Let the menu import own only what it imported.
+
+## Home page: slower scroll motion (2026-12-28)
+
+### Prompt (copied in full)
+
+> بدي تبطىء حركة سكرول بال ui
+
+Then, after seeing 4.5 s:
+
+> أبطأ كمان
+> بزيد وقت الحركة لحوالي 6.5 ثانية
+
+Then:
+
+> لما نوصل لمرحلة نختار الورد ونربط الباقه بدي اياه ابطىء شوي
+
+### What was produced (from → to → why)
+- Glide from the entrance to «أصناف» (`home.js`, `GLIDE_MS`): at most 1.3 s → 4.5 s → 6.5 s → 9 s, with an even speed. The last step pays for the two slower scenes below. The whole bouquet story used to pass in under a second.
+- Length of the story (`story.js`, `PIN_SCREENS`): one screen of scrolling → two → 3.7. Scrolling by hand is slower too, both ways.
+- «نختار الورد» and «نربط الباقة» (`story.js`, `SLOW`): three times the scroll of the rest of the story. In the glide their words now stay for about 1.7 s and 1.1 s.
+- Follow-through of the story and the garden behind the pages: 0.55 s → 0.9 s, for a softer stop.
+- New: scrolling up during the glide stops it. A 9 s movement must not hold the visitor.
+- Unchanged: normal scrolling below the story, category tabs and product rows.
+
+### Checks
+- In the browser at 375×812, 545×577 and 1280×800: the glide took about 4.5 s and landed on «أصناف»; at the first two sizes an upward turn stops it. The wheel and touch were simulated by script; not checked on a real phone. Timed again after each change, at 375×812 and 1280×800.
+
+### For the next shop's migration
+- Time an automatic scroll by what it has to show, not by its distance, and always let the visitor stop it.
