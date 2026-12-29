@@ -31,6 +31,8 @@ const adminStrings = <String, Map<String, String>>{
   'set_payments': {'ar': 'طرق الدفع', 'en': 'Payment methods'},
   'set_bookings': {'ar': 'مواعيد الحجوزات', 'en': 'Booking times'},
   'set_storefront': {'ar': 'الموقع والتواصل', 'en': 'Site and contact'},
+  'set_home': {'ar': 'اسم المحل والصفحة الرئيسية', 'en': 'Shop name and home page'},
+  'set_texts': {'ar': 'نصوص الموقع', 'en': 'Site texts'},
   'perm_orders': {'ar': 'الطلبات والحجوزات', 'en': 'Orders and bookings'},
   'perm_manage': {'ar': 'ماذا يظهر في تبويب «الإدارة»', 'en': 'What the "Admin" tab shows'},
   'perm_manage_hint': {'ar': 'يختفي التبويب إذا لم تختر شيئاً.', 'en': 'The tab is hidden when nothing is chosen.'},

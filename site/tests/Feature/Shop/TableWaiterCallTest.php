@@ -49,6 +49,7 @@ class TableWaiterCallTest extends TestCase
 
     public function test_the_cooldown_is_kept_across_a_sign_in(): void
     {
+        $this->freezeTime();
         SalesUnit::factory()->shopTable()->create(['number' => 2]);
         $this->get('/menu?table=table-2&source=qr');
         $this->postJson('/waiter-calls')->assertCreated();

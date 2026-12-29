@@ -12,9 +12,9 @@ use Database\Seeders\CatalogSeeder;
 class AdminAccessTest extends AdminTestCase
 {
     private const OWNER_ONLY = [
-        '/admin/categories', '/admin/products', '/admin/products/create', '/admin/sales-units', '/admin/customers',
+        '/admin/categories', '/admin/products', '/admin/sales-units', '/admin/customers',
         '/admin/contact-messages', '/admin/users', '/admin/settings/payments', '/admin/settings/delivery',
-        '/admin/settings/storefront', '/admin/reports',
+        '/admin/settings/storefront', '/admin/settings/home', '/admin/settings/texts', '/admin/reports',
     ];
 
     public function test_guests_go_to_the_admin_sign_in(): void

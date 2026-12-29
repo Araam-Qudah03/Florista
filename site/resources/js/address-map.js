@@ -20,7 +20,7 @@ document.addEventListener("alpine:init", () => {
   window.Alpine.data("addressMap", ({ key, lang, shop, texts }) => {
     // The pin is read from $wire: in these options it would change with every render and restart the map.
     // Kept outside Alpine's state: its proxies break Google's objects
-    let maps, map, places, session, asked = 0, timer, starting = false;
+    let wire, maps, map, places, session, asked = 0, timer, starting = false;
 
     return {
       query: "", results: [], message: "", locating: false,
@@ -28,19 +28,22 @@ document.addEventListener("alpine:init", () => {
       async start() {
         if (map || starting) return;
         starting = true;
+        // Taken once, here: called from a search result, this.$wire is lost as soon as the list closes, and the pin
+        // would move while the old distance and fee stay on the page
+        wire = this.$wire;
         this.message = "";
         window.gm_authFailure = () => { this.message = texts.failed; };
         try {
           maps = await loadGoogle(key, lang);
           const { Map } = await maps.importLibrary("maps");
-          const point = this.$wire.point;
+          const point = wire.point;
           map = new Map(this.$refs.map, {
             center: point ? { lat: point.lat, lng: point.lng } : shop, zoom: point ? 17 : 13,
             disableDefaultUI: true, zoomControl: true, gestureHandling: "greedy", clickableIcons: false,
           });
           map.addListener("dragend", () => this.send());
           map.addListener("click", e => this.goTo(e.latLng));
-          map.addListener("zoom_changed", () => { if (this.$wire.point) this.send(); });
+          map.addListener("zoom_changed", () => { if (wire.point) this.send(); });
         } catch { this.message = texts.failed; }
         starting = false;
       },
@@ -57,7 +60,7 @@ document.addEventListener("alpine:init", () => {
         timer = setTimeout(() => {
           const c = position ?? map.getCenter();
           const [lat, lng] = typeof c.lat === "function" ? [c.lat(), c.lng()] : [c.lat, c.lng];
-          this.$wire.setPoint(lat, lng);
+          wire.setPoint(lat, lng);
         }, 500);
       },
 

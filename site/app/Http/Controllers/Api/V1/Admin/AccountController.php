@@ -24,7 +24,7 @@ class AccountController extends Controller
         return response()->json([
             'data' => User::whereNotNull('role')->orderByRaw('disabled_at is not null')->orderBy('role')->orderBy('name')->get()
                 ->map(fn (User $account): array => $this->row($account, $request->user())),
-            'permissions' => collect(Permission::cases())->map(fn (Permission $permission): array => [
+            'permissions' => collect(Permission::forStaff())->map(fn (Permission $permission): array => [
                 'key' => $permission->value,
                 'label' => $permission->label(),
                 'needs' => $permission->needs()?->value,
@@ -153,7 +153,7 @@ class AccountController extends Controller
             'role' => $account->role->value,
             'role_label' => $account->role->label(),
             'locale' => $account->locale,
-            'permissions' => $account->role === UserRole::Owner ? array_column(Permission::cases(), 'value') : ($account->permissions ?? []),
+            'permissions' => $account->role === UserRole::Owner ? array_column(Permission::cases(), 'value') : Permission::normalise($account->permissions ?? []),
             'disabled' => $account->disabled_at !== null,
             'is_me' => $account->is($admin),
             'is_last_admin' => $account->isLastOwner(),

@@ -3,8 +3,8 @@
 namespace App\Enums;
 
 /**
- * Payment methods a customer can pick. Online card is ON in the shop settings but has no gateway, so it is
- * shown as "not available" and can never be picked; Visa on delivery is OFF (source/admin-audit.md).
+ * Payment methods a customer can pick. There is no online card payment (BRIEF 8.32); Visa on
+ * delivery starts OFF (source/admin-audit.md).
  */
 enum PaymentMethod: string
 {

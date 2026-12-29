@@ -26,12 +26,12 @@ use Livewire\WithFileUploads;
 
 /**
  * Checkout, as on Baianati Platform's /checkout: step 1 cart and order summary, then sign-in, then step 2 with the
- * delivery method (fast delivery by distance band / pickup, or the table or car of a QR sales unit), address, car
+ * delivery method (delivery / pickup, or the table or car of a QR sales unit), address, car
  * details for street units, notes, coupon and payment.
  *
  * "Confirm and pay" runs every check the platform runs, saves the order as Pending (App\Shop\PlaceOrder) and opens its
  * success and tracking page. Sign-in is name and phone in local and test builds until the WhatsApp code arrives;
- * online card payment waits for a gateway.
+ * there is no online card payment.
  */
 class Checkout extends Component
 {
@@ -160,6 +160,8 @@ class Checkout extends Component
         $this->customer = ['name' => $customer->name, 'phone' => $customer->phone];
         $this->signInOpen = false;
         $this->step = 2;
+        // Signing in renews the session and its token; without it this page's next call is refused (419)
+        $this->dispatch('csrf-renewed', token: csrf_token());
     }
 
     public function backToCart(): void
@@ -298,7 +300,6 @@ class Checkout extends Component
             'carType.required' => __('checkout.need_car'),
             'carColor.required' => __('checkout.need_car'),
             'receipt.required' => __('checkout.need_receipt'),
-            'payment.in' => __('checkout.card_off'),
         ], [
             'carType' => __('checkout.car_type'),
             'carColor' => __('checkout.car_color'),
@@ -414,8 +415,7 @@ class Checkout extends Component
     }
 
     /**
-     * Payment methods a customer can pick. Card is ON in the shop settings but has no gateway, so it shows as
-     * "not available" and cannot be chosen (source/admin-audit.md).
+     * Payment methods a customer can pick. There is no online card payment (BRIEF 8.32).
      *
      * @return list<string>
      */
@@ -442,18 +442,11 @@ class Checkout extends Component
     }
 
     /**
-     * Fast delivery and the expected time for the distance in the address sheet.
-     *
-     * @return array{express: bool, eta: string}
+     * The expected time for the distance in the address sheet. Whether it is a fast delivery is for the team only.
      */
-    public function draftEstimate(): array
+    public function draftEta(): string
     {
-        $km = $this->draftKm();
-
-        return [
-            'express' => DeliveryEstimate::isExpress($km),
-            'eta' => DeliveryEstimate::label(...DeliveryEstimate::minutes($km, $this->cart()->prepMinutes() + ShopStatus::extraMinutes())),
-        ];
+        return DeliveryEstimate::label(...DeliveryEstimate::minutes($this->draftKm(), $this->cart()->prepMinutes() + ShopStatus::extraMinutes()));
     }
 
     public function render(): View
@@ -465,8 +458,6 @@ class Checkout extends Component
             'unit' => TableSession::current(),
             'pricing' => app(DeliveryPricing::class),
             'mapOn' => DrivingDistance::isOn(),
-            'express' => $this->savedAddress && DeliveryEstimate::isExpress((float) $this->savedAddress['km']),
-            'expressKm' => config('shop.delivery.express.enabled') ? (float) config('shop.delivery.express.max_km') : null,
             'receiving' => ShopStatus::acceptsOrders(),
             'busyMinutes' => ShopStatus::extraMinutes(),
         ])->extends('layouts.shop', ['title' => __('checkout.title'), 'page' => 'checkout'])->section('content');

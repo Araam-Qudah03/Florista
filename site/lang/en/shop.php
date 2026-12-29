@@ -8,7 +8,6 @@
 
 return [
     // layout
-    'brand' => 'Florista Flowers',
     'tagline' => 'Events & Flowers',
     'nav_home' => 'Home',
     'nav_menu' => 'Categories',
@@ -90,6 +89,7 @@ return [
     'qty_inc' => 'Increase quantity',
     'add_aria' => 'Add',
     'was' => 'Price before discount',
+    'book_short' => 'Book a date',
     'book_btn' => 'Book an appointment',
     'book_hint' => 'Pick the date and time that suit you; the shop confirms your booking.',
     'gone' => 'This product is not available right now.',

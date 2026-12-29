@@ -22,6 +22,8 @@ class AdminDrawer extends StatelessWidget {
     (title: 'set_payments', icon: Icons.credit_card, page: 'settings/payments'),
     (title: 'set_bookings', icon: Icons.event_outlined, page: 'settings/bookings'),
     (title: 'set_storefront', icon: Icons.storefront_outlined, page: 'settings/storefront'),
+    (title: 'set_home', icon: Icons.home_outlined, page: 'settings/home'),
+    (title: 'set_texts', icon: Icons.edit_note, page: 'settings/texts'),
   ];
 
   @override

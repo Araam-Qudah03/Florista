@@ -99,7 +99,7 @@ class User extends Authenticatable implements FilamentUser
     /** The one check behind every screen and request. */
     public function allows(Permission $permission): bool
     {
-        return $this->isOwner() || ($this->isStaff() && in_array($permission->value, $this->permissions ?? [], true));
+        return $this->isOwner() || ($this->isStaff() && in_array($permission->value, $this->allowed(), true));
     }
 
     /**
@@ -107,7 +107,7 @@ class User extends Authenticatable implements FilamentUser
      */
     public function allowed(): array
     {
-        return $this->isOwner() ? array_column(Permission::cases(), 'value') : ($this->isStaff() ? $this->permissions ?? [] : []);
+        return $this->isOwner() ? array_column(Permission::cases(), 'value') : ($this->isStaff() ? Permission::normalise($this->permissions ?? []) : []);
     }
 
     /**

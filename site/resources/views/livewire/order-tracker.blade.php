@@ -24,11 +24,11 @@
 
   @if ($arrival = $o->arrivalLabel())
     <section @class(['trk-eta', 'late' => $o->isLate()]) role="status">
-      <p>{{ __('orders.arrival') }} @if ($o->express)<span class="express">⚡ {{ __('checkout.fast') }}</span>@endif</p>
+      <p>{{ __('orders.arrival') }}</p>
       <b>{{ $arrival }}</b>
       <small>
         @if ($o->isLate()) {{ __('orders.arrival_late') }}
-        @elseif ($o->delivery_due_to) {{ __('orders.arrival_left', ['m' => \App\Shop\DeliveryEstimate::label(max(1, (int) ceil(now()->diffInMinutes($o->delivery_due_from))), max(2, (int) ceil(now()->diffInMinutes($o->delivery_due_to))))]) }}
+        @elseif ($o->delivery_due_to) {{ __('orders.arrival_left', ['m' => \App\Shop\DeliveryEstimate::label(max(1, (int) ceil(now()->diffInMinutes($o->delivery_due_from))), max(1, (int) ceil(now()->diffInMinutes($o->delivery_due_to))))]) }}
         @else {{ __('orders.arrival_wait') }}
         @endif
       </small>

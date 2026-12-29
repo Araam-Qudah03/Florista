@@ -80,6 +80,50 @@ class DeliveryEstimateTest extends TestCase
         $this->assertNull($order->arrivalLabel());
     }
 
+    public function test_the_team_sets_the_arrival_time_with_the_order(): void
+    {
+        $this->travelTo('2027-01-10 15:00');
+        $order = $this->order();
+        Sanctum::actingAs(User::factory()->owner()->create(['name' => 'Rana']));
+        $this->withHeader('Accept-Language', 'ar');
+        $url = '/api/v1/orders/'.$order->reference;
+
+        // Not before the order is accepted, and never a senseless time
+        $this->putJson("$url/arrival", ['minutes' => 30])->assertConflict();
+        $this->postJson("$url/accept", ['arrival_minutes' => 2])->assertUnprocessable();
+        $this->assertSame(OrderStatus::Pending, $order->fresh()->status);
+
+        $this->postJson("$url/accept", ['arrival_minutes' => 50])->assertOk()
+            ->assertJsonPath('data.delivery.label', 'حوالي 3:50 م')
+            ->assertJsonPath('data.delivery.set_by_shop', true);
+
+        $this->putJson("$url/arrival", ['minutes' => 75])->assertOk()->assertJsonPath('data.delivery.label', 'حوالي 4:15 م');
+        $this->assertDatabaseHas('change_logs', ['subject_type' => 'order', 'subject_label' => '#'.$order->number, 'user_name' => 'Rana']);
+
+        session(['customer_id' => $order->customer_id]);
+        Livewire::test(OrderTracker::class, ['order' => $order->fresh()])->assertSee('حوالي 4:15 م')->assertSee('1 س 15 د');
+
+        // The driver leaving keeps the time the team chose
+        foreach (['processing', 'ready', 'on_the_way'] as $status) {
+            $this->postJson("$url/status", ['status' => $status])->assertOk()->assertJsonPath('data.delivery.label', 'حوالي 4:15 م');
+        }
+        $this->postJson("$url/status", ['status' => 'completed'])->assertOk();
+        $this->putJson("$url/arrival", ['minutes' => 30])->assertConflict();
+    }
+
+    public function test_only_who_moves_orders_sets_the_arrival_time_and_only_for_deliveries(): void
+    {
+        $order = $this->order();
+        $order->moveTo(OrderStatus::Confirmed);
+        Sanctum::actingAs(User::factory()->staff()->create(['permissions' => ['orders.view']]));
+        $this->putJson("/api/v1/orders/{$order->reference}/arrival", ['minutes' => 30])->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->owner()->create());
+        $pickup = Order::factory()->create();
+        $this->postJson("/api/v1/orders/{$pickup->reference}/accept", ['arrival_minutes' => 30])->assertOk()->assertJsonPath('data.delivery', null);
+        $this->putJson("/api/v1/orders/{$pickup->reference}/arrival", ['minutes' => 30])->assertConflict();
+    }
+
     public function test_other_channels_and_older_orders_have_no_arrival_time(): void
     {
         $owner = User::factory()->owner()->create();
@@ -96,7 +140,18 @@ class DeliveryEstimateTest extends TestCase
         session(['customer_id' => $order->customer_id]);
 
         Livewire::test(OrderTracker::class, ['order' => $order])
-            ->assertSee(__('orders.arrival'))->assertSee('30–45 دقيقة')->assertSee(__('checkout.fast'));
+            ->assertSee(__('orders.arrival'))->assertSee('30–45 دقيقة')->assertDontSee(__('admin.fast'));
+    }
+
+    public function test_only_the_team_is_told_it_is_a_fast_delivery(): void
+    {
+        $this->order();
+        $this->actingAs(User::factory()->owner()->create());
+
+        $this->get('/ops')->assertOk()->assertSee(__('admin.fast'));
+        foreach (['/home', '/menu', '/checkout'] as $url) {
+            $this->get($url)->assertDontSee(__('admin.fast'));
+        }
     }
 
     public function test_the_app_gets_the_time_and_fast_delivery(): void

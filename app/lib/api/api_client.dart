@@ -254,7 +254,11 @@ class ApiClient {
 
   Future<Order> order(String reference) async => Order.fromJson((await _send(() => _dio.get('/orders/$reference')))['data']);
 
-  Future<Order> accept(String reference) async => Order.fromJson((await _send(() => _dio.post('/orders/$reference/accept')))['data']);
+  Future<Order> accept(String reference, {int? arrivalMinutes}) async =>
+      Order.fromJson((await _send(() => _dio.post('/orders/$reference/accept', data: {'arrival_minutes': ?arrivalMinutes})))['data']);
+
+  Future<Order> setArrival(String reference, int minutes) async =>
+      Order.fromJson((await _send(() => _dio.put('/orders/$reference/arrival', data: {'minutes': minutes})))['data']);
 
   Future<Order> moveTo(String reference, String status) async =>
       Order.fromJson((await _send(() => _dio.post('/orders/$reference/status', data: {'status': status})))['data']);

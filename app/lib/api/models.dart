@@ -97,13 +97,24 @@ class StatusChange {
 
 /// The delivery time told to the customer: a range until the shop accepts the order, then a time of day.
 class DeliveryTime {
-  DeliveryTime.fromJson(Map<String, dynamic> json) : express = json['express'] == true, label = json['label'], late = json['late'] == true;
+  DeliveryTime.fromJson(Map<String, dynamic> json)
+    : express = json['express'] == true,
+      label = json['label'],
+      late = json['late'] == true,
+      minutesTo = json['minutes_to'],
+      dueTo = DateTime.tryParse(json['due_to'] ?? '')?.toLocal();
 
   final bool express;
 
   /// Null once the order is finished.
   final String? label;
   final bool late;
+
+  /// The site's estimate for the order.
+  final int? minutesTo;
+
+  /// Null until the shop accepts the order.
+  final DateTime? dueTo;
 }
 
 class Order {

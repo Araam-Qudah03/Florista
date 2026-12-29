@@ -37,7 +37,7 @@
           <h1 class="d-xl"><span>{{ $tx($welcome['text']['title'] ?? null) }}</span>@if (! empty($welcome['text']['title_accent'])) <em>{{ $tx($welcome['text']['title_accent']) }}</em>@endif</h1>
           @if (! empty($welcome['text']['body']))<p class="lead">{{ $tx($welcome['text']['body']) }}</p>@endif
         @else
-          <h1 class="d-xl"><span>{{ __('shop.brand') }}</span></h1>
+          <h1 class="d-xl"><span>{{ config('shop.name.'.$locale) }}</span></h1>
         @endif
       </div>
       <div class="en-hero"><img src="{{ asset(config('shop.home.hero_image')) }}" alt="{{ __('shop.hero_alt') }}" width="1600" height="900" decoding="async" fetchpriority="high"></div>
@@ -55,7 +55,7 @@
         @foreach ($occasions as $occasion)
           <a class="ocx-card" href="{{ route('menu') }}#cat-{{ $occasion['category']->id }}">
             <span class="ocx-img"><img src="{{ $occasion['photo']->imageUrl() }}" alt="" loading="lazy" decoding="async" width="300" height="375"></span>
-            <span class="ocx-label"><b>{{ __('shop.oc.'.$occasion['key']) }}</b><small>{{ __('shop.oc_count', ['n' => $occasion['count']]) }}</small></span>
+            <span class="ocx-label"><b>{{ $occasion['name'] }}</b><small>{{ __('shop.oc_count', ['n' => $occasion['count']]) }}</small></span>
           </a>
         @endforeach
       </div>
@@ -139,6 +139,7 @@
             <a class="way" href="{{ route('order.channel', 'pickup') }}" aria-pressed="{{ $channel === 'pickup' ? 'true' : 'false' }}">{!! $channelIcon['pickup'] !!}<span><b>{{ __('shop.ch_pickup') }}</b><small>{{ __('shop.ch_pickup_l') }}</small></span><span class="arr" aria-hidden="true">→</span></a>
           @endif
         </div>
+        @includeWhen(config('shop.delivery.enabled'), 'partials.delivery-info', ['open' => true])
       </div>
       <div class="ow-contact" id="owContact">
         <h3>{{ __('shop.ow_contact') }}</h3>

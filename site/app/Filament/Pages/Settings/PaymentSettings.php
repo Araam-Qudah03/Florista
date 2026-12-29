@@ -11,8 +11,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Payment methods (admin-audit.md "Checkout options" and "CliQ"): cash and Visa on delivery or pickup, CliQ with
- * alias and account holder name, and online card, which stays off until a gateway exists.
+ * Payment methods (admin-audit.md "Checkout options" and "CliQ"): cash and Visa on delivery or pickup, and
+ * CliQ with alias and account holder name. The shop takes no online card payment.
  */
 class PaymentSettings extends SettingsPage
 {
@@ -54,8 +54,6 @@ class PaymentSettings extends SettingsPage
                     ->required(fn (Get $get): bool => (bool) $get('payments.cliq.enabled'))->maxLength(40),
                 TextInput::make('payments.cliq.account_name')->label(__('admin.settings.cliq_name'))
                     ->helperText(__('admin.settings.cliq_name_help'))->maxLength(150),
-                Toggle::make('card_locked')->label(__('admin.settings.card'))->helperText(__('admin.settings.card_help'))
-                    ->default(false)->disabled()->dehydrated(false),
             ]),
         ]);
     }

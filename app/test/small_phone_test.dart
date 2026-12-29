@@ -10,11 +10,12 @@ import 'package:florista_dashboard/screens/order_screen.dart';
 import 'package:florista_dashboard/state/app_state.dart';
 import 'package:florista_dashboard/theme.dart';
 import 'package:florista_dashboard/widgets/common.dart';
+import 'package:florista_dashboard/widgets/order_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'admin_test.dart' show FakeSite, account, settle;
+import 'admin_test.dart' show FakeSite, account, settle, show, shown;
 import 'bookings_test.dart' show bookingJson;
 
 const longName = 'ستاند افتتاح كبير جداً بورد أبيض وأحمر مع بالونات وبطاقة تهنئة مكتوبة';
@@ -40,6 +41,7 @@ Map<String, dynamic> orderJson(int number, String status) => {
   'history': [
     {'status': 'pending', 'label': 'بانتظار القبول من المحل', 'by': longName, 'at': '2026-12-28T10:00:00Z', 'reason': longName},
   ],
+  'address': {'building': longName, 'map_url': 'https://www.google.com/maps', 'distance_km': 12.75},
   'delivery': {'express': true, 'minutes_from': 55, 'minutes_to': 70, 'label': 'بين 11:40 م و 12:10 ص', 'late': true},
   'points': {'used': 120000, 'earned': 45000},
   'totals': {'total': 12500.75, 'discount': 6000.5},
@@ -182,8 +184,53 @@ void main() {
       (t) => open(t, locale, const BookingScreen(reference: 'B123456'), tap: word('اقترح وقتاً آخر', 'Suggest a time')),
     );
     testWidgets('an order fits ($locale)', (t) => open(t, locale, const OrderScreen(reference: 'R10012')));
+    testWidgets('the arrival time fits ($locale)', (t) => open(t, locale, const OrderScreen(reference: 'R10012'), tap: 'اقبل الطلب'));
     testWidgets('closed days fit ($locale)', (t) => open(t, locale, const ClosedTimesScreen()));
   }
+
+  testWidgets('a delivery is accepted with the arrival time the team chose; it can be changed later', (tester) async {
+    final site = FakeSite(
+      (request) => switch (request.path) {
+        '/live' => (200, {'receiving': true, 'pending': [], 'working': [], 'waiter_calls': []}),
+        _ => (200, {'data': orderJson(10011, 'processing')}),
+      },
+    );
+    final order = Order.fromJson(orderJson(10012, 'pending'));
+    final live = LiveData.fromJson({'receiving': true, 'pending': [], 'working': [], 'waiter_calls': []});
+    (await show(tester, site, account([Can.ordersView, Can.ordersStatus]), Scaffold(body: OrderCard(order)))).live = live;
+    expect(find.textContaining('موقع الزبون على الخريطة'), findsOneWidget);
+
+    await tester.tap(find.text('اقبل الطلب'));
+    await tester.pumpAndSettle();
+    // Nothing is sent before the time is chosen; it starts from the site's estimate
+    expect(site.sent('POST', '/orders/R10012/accept'), isEmpty);
+    expect(find.text('70 د'), findsOneWidget);
+    await tester.tap(find.text('30 د'));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    await tester.tap(find.text('اقبل الطلب').last);
+    await settle(tester, () => site.sent('POST', '/orders/R10012/accept').isNotEmpty);
+    expect(site.sent('POST', '/orders/R10012/accept').single.data, {'arrival_minutes': 35});
+
+    await tester.pumpWidget(const SizedBox());
+    final state = await show(tester, site, account([Can.ordersView, Can.ordersStatus]), const OrderScreen(reference: 'R10011'));
+    state.live = live;
+    await tester.runAsync(state.refreshLive);
+    await settle(tester, () => shown(find.text('غيّر وقت الوصول')));
+    await tester.tap(find.text('غيّر وقت الوصول'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('90 د'));
+    await tester.pump();
+    await tester.tap(find.text('حفظ'));
+    await settle(tester, () => site.sent('PUT', '/orders/R10011/arrival').isNotEmpty);
+    expect(site.sent('PUT', '/orders/R10011/arrival').single.data, {'minutes': 90});
+    // The note that it was saved goes away by itself
+    await settle(tester, () => shown(find.text('تم تحديد وقت الوصول')));
+    expect(find.text('تم تحديد وقت الوصول'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('a new booking rings for a few seconds, an order until it is accepted', (tester) async {
     var waiting = 0;

@@ -84,6 +84,8 @@ class OrderResource extends JsonResource
                 'due_to' => $this->delivery_due_to?->toIso8601String(),
                 'label' => $this->arrivalLabel(),
                 'late' => $this->isLate(),
+                // True when the team chose the time itself
+                'set_by_shop' => (bool) $this->arrival_set,
             ],
             'car' => $this->when($this->channel === OrderChannel::Street, fn (): array => [
                 'type' => $this->car_type,

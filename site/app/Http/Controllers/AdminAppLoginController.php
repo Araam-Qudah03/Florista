@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 class AdminAppLoginController extends Controller
 {
     /** The pages the app's admin menu opens directly. */
-    private const PAGES = ['settings/delivery', 'settings/loyalty', 'settings/payments', 'settings/bookings', 'settings/storefront'];
+    private const PAGES = ['settings/delivery', 'settings/loyalty', 'settings/payments', 'settings/bookings', 'settings/storefront', 'settings/home', 'settings/texts'];
 
     public function __invoke(Request $request, string $token): RedirectResponse
     {

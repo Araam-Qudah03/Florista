@@ -63,6 +63,15 @@ class BookingTest extends TestCase
         $this->get(route('booking', $this->product))->assertNotFound();
     }
 
+    public function test_the_menu_card_has_a_booking_button_only_where_booking_is_possible(): void
+    {
+        $other = Product::factory()->create(['available' => true, 'listed_on_menu' => true]);
+
+        $this->get('/menu')->assertOk()
+            ->assertSee('class="row-book" href="'.route('booking', $this->product).'"', false)
+            ->assertDontSee(route('booking', $other).'"', false);
+    }
+
     public function test_a_customer_books_and_the_shop_still_has_to_confirm(): void
     {
         $this->form('١٠-١-٢٠٢٧')->set('notes', 'سيارة بيضاء')->call('send')->assertHasNoErrors()->assertSee(__('booking.done'));

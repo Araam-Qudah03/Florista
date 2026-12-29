@@ -33,8 +33,10 @@ return [
     'method' => 'Delivery method',
     'delivery' => 'Home delivery',
     'delivery_l' => 'Add your address to see the arrival time',
-    'fast' => 'Fast delivery',
-    'fast_up_to' => 'Fast for addresses up to :km km from the shop',
+    'list_h' => 'Delivery prices',
+    'list_up_to' => 'Up to :km km from the shop',
+    'list_between' => 'From :a to :b km',
+    'list_note' => 'Other areas: the price shows once you set your place on the map. The shop sets the arrival time when it accepts your order.',
     'pickup' => 'Pickup at branch',
     'pickup_l' => 'No delivery fee',
     'table_l' => 'We bring the order to your table',
@@ -51,8 +53,6 @@ return [
     'apply' => 'Apply',
     'coupon_bad' => 'This discount code is not valid.',
     'pay_h' => 'Payment method',
-    'pay_online' => 'Pay online',
-    'not_avail' => 'Not available at the moment',
     'pay_cash' => 'Cash on delivery',
     'pay_cash_l' => 'Pay with cash when you receive your order',
     'pay_visa' => 'Cash on Delivery Using Visa',
@@ -103,6 +103,5 @@ return [
     'need_receipt' => 'Upload the CliQ receipt.',
     'bad_phone' => 'The phone number must be 07XXXXXXXX.',
     'method_off' => 'This pickup method is not available right now. Choose another one.',
-    'card_off' => 'Online payment is not available at the moment.',
 
 ];

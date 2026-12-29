@@ -49,4 +49,24 @@ class DeliveryPricingTest extends TestCase
         $this->assertSame(3.0, $pricing->lowestFee());
         $this->assertCount(2, $pricing->bands());
     }
+
+    public function test_customers_read_the_prices_by_area_name(): void
+    {
+        $this->get('/home')->assertOk()->assertSeeInOrder([__('checkout.list_h'), 'داخل إربد', '3.00', 'عمان', '5.00', 'المفرق', '3.00', __('checkout.list_note')]);
+
+        app()->setLocale('en');
+        $this->assertSame(['Inside Irbid', 'Amman', 'Mafraq'], array_column(app(DeliveryPricing::class)->priceList(), 'label'));
+        app()->setLocale('ar');
+
+        // A band the owner gave no name is told by its distance
+        config(['shop.delivery.bands' => [['from' => 0, 'to' => 7.5, 'fee' => 2], ['from' => 7.5, 'to' => 60, 'fee' => 6]]]);
+        $this->assertSame(['حتى 7.5 كم من المحل', 'من 7.5 إلى 60 كم', 'المفرق'], array_column(app(DeliveryPricing::class)->priceList(), 'label'));
+    }
+
+    public function test_the_list_is_hidden_when_delivery_is_off(): void
+    {
+        config(['shop.delivery.enabled' => false]);
+
+        $this->get('/home')->assertOk()->assertDontSee(__('checkout.list_h'));
+    }
 }

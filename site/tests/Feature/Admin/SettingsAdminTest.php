@@ -31,7 +31,7 @@ class SettingsAdminTest extends AdminTestCase
 
         $bands = Livewire::test(DeliverySettings::class)->get('data.delivery.bands');
         $this->assertCount(2, $bands);
-        $this->assertEquals([10, 150, 5], array_values(end($bands)));
+        $this->assertEquals(['name' => 'عمان', 'name_en' => 'Amman', 'from' => 10, 'to' => 150, 'fee' => 5], end($bands));
     }
 
     public function test_payment_methods_follow_the_settings(): void
@@ -66,13 +66,14 @@ class SettingsAdminTest extends AdminTestCase
 
         Livewire::test(DeliverySettings::class)
             ->set('data.delivery.bands', [
-                ['from' => 0, 'to' => 3, 'fee' => 1.25],
+                ['name' => ' داخل إربد ', 'name_en' => '', 'from' => 0, 'to' => 3, 'fee' => 1.25],
                 ['from' => 3, 'to' => 10, 'fee' => 2.5],
             ])
             ->call('save')
             ->assertHasNoErrors();
 
         $pricing = app(DeliveryPricing::class);
+        $this->assertSame(['داخل إربد', 'من 3 إلى 10 كم'], array_slice(array_column($pricing->priceList(), 'label'), 0, 2));
         $this->assertSame(1.25, $pricing->feeFor(2));
         $this->assertSame(2.5, $pricing->feeFor(4));
         $this->assertNull($pricing->feeFor(12));
@@ -115,7 +116,7 @@ class SettingsAdminTest extends AdminTestCase
 
         Livewire::test(DeliverySettings::class)->fillForm(['delivery.enabled' => false])->call('save')->assertHasNoErrors();
 
-        $this->checkout()->assertSet('method', 'pickup')->assertDontSee(__('checkout.fast'));
+        $this->checkout()->assertSet('method', 'pickup')->assertDontSee(__('admin.fast'));
         $this->checkout()->set('method', 'delivery')->assertSet('method', 'pickup');
     }
 

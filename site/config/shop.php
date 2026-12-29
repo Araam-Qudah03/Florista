@@ -20,7 +20,7 @@ return [
         // Two numbers: the call button offers both («اختر رقماً للاتصال»); WhatsApp uses the first.
         // The platform navbar shows 0797356926, a typo of the first number (BRIEF 8.4), fixed here.
         'phones' => ['0797359626', '0777388085'],
-        'whatsapp' => 'https://wa.me/9620797359626',
+        'whatsapp' => 'https://wa.me/962777388085',
         'email' => 'florista@gmail.com',
         'instagram' => 'https://www.instagram.com/flo_rista1',
         'facebook' => 'https://www.facebook.com/share/1YTXqjhrxE/',
@@ -57,15 +57,15 @@ return [
         ],
         'bands' => [
             // Inside Irbid, then every other city up to Amman (docs/BRIEF.md 8.22)
-            ['from' => 0, 'to' => 10, 'fee' => 3.00],
-            ['from' => 10, 'to' => 150, 'fee' => 5.00],
+            ['name' => 'داخل إربد', 'name_en' => 'Inside Irbid', 'from' => 0, 'to' => 10, 'fee' => 3.00],
+            ['name' => 'عمان', 'name_en' => 'Amman', 'from' => 10, 'to' => 150, 'fee' => 5.00],
         ],
         /*
         | Areas with their own fee, added by the owner in the web admin (docs/BRIEF.md 8.23). An address whose pin is
         | within radius_km of the area's centre pays the area's fee, whatever its distance band says.
         */
         'zones' => [
-            ['name' => 'المفرق', 'lat' => 32.341673, 'lng' => 36.202003, 'radius_km' => 9.5, 'fee' => 3.00],
+            ['name' => 'المفرق', 'name_en' => 'Mafraq', 'lat' => 32.341673, 'lng' => 36.202003, 'radius_km' => 9.5, 'fee' => 3.00],
         ],
         /*
         | Expected delivery time (App\Shop\DeliveryEstimate) = preparation + base_minutes + distance × minutes_per_km.
@@ -100,8 +100,6 @@ return [
     ],
 
     'payments' => [
-        // Card is ON in settings but no gateway is configured, so it shows as "not available"
-        'card' => ['enabled' => true, 'gateway' => null],
         'cash' => ['enabled' => true],
         'visa_on_delivery' => ['enabled' => false],
         'cliq' => [

@@ -449,3 +449,38 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 
 ### 8.27 New Baianati logo (2026-12-29, Baianati)
 - From: the earlier logo. To: the "powered by baianati" logo Baianati sent, everywhere the old one stood: storefront, team screens, web admin, app and user guide. Its white outline was removed so it stands on the page itself; dark pages use white letters and a lighter purple, as before. A little wider (200 px on the site) so "powered by" can be read.
+
+### 8.28 Bookings, settings and delivery prices in sight (2026-12-29, Baianati)
+- Booking. From: a button below the photo and description of a bookable item. To: a button on its menu card and in the fixed foot of its sheet. Adding it to the cart stays possible.
+- Delivery. From: only "from 3 JOD" until the customer sets an address. To: the admin's areas, distance bands and expected times in one table, on the home page and at checkout. The time for farther addresses is "from", because it grows with the distance.
+- App. From: shop settings only in the menu behind the three lines. To: also as cards in «الإدارة», for the admin only.
+
+### 8.29 Area names, arrival time set by the team, customer's place (2026-12-29, Baianati)
+- Prices for customers. From: a table by kilometres, with expected times. To: by area name: داخل إربد 3 JOD, عمان 5 JOD, المفرق 3 JOD. The fees and distances are unchanged (0–10 km, 10–150 km, the Mafraq area). A line under the table says that the price for other areas shows on the map. Each band has a name the admin can change; a band with no name is told by its distance. This replaces the times in the table of 8.28.
+- Arrival time. From: calculated by the site only. To: the app asks for it when a delivery is accepted, starting from the site's estimate, and it can be changed until the order ends. The customer sees «حوالي 3:50 م». A time the team chose stays when the driver leaves. Anyone who may move orders (`orders.status`) sets it; changes are in the change log. Orders accepted on the web keep the site's estimate.
+- Customer's place: a map button on the order card, not only in its details. «افتح موقع المتجر» in «الإدارة» opens the shop's website. "الموقع" could mean either, so both were added.
+- Unchanged: product pages in the web admin are the owner's; staff add products and pictures in the app, with permission.
+
+### 8.30 The admin edits everything; products are added in the app only (2026-12-29, Baianati)
+- From: the shop's name, the home page's choices, the bookable categories and all texts were fixed in the code. To: two more admin-only pages, in the web admin and as cards in the app: «اسم المحل والصفحة الرئيسية» (name, tagline, picks, occasions, bookable categories, number of reviews) and «نصوص الموقع» (every text of the storefront, terms and privacy included, in both languages, with a way back to the original). Nothing changes until the admin saves something.
+- Parts the site fills in, such as `:fee`, cannot be left out of a text. Texts are shown as typed, never as code.
+- The tagline and the occasions' names are edited in the first page only, so they are not listed among the texts.
+- Every change of settings is now in the change log. Payment details are logged as "changed" only.
+- Adding products. From: the admin on the web and in the app, and staff with the `products.add` switch. To: the admin only, in the app only. The switch is gone; an account that had it can no longer add, and the web admin keeps editing. The API itself cannot tell the app from another program with the admin's sign-in. Staff with `products.edit` still edit products and pictures.
+- Still not editable, on purpose: orders, bookings and points already recorded, products that were ordered (hide them instead), the last admin account. Logo and home-page pictures stay with Baianati.
+
+### 8.31 Fast delivery is told to the team only (2026-12-29, Baianati)
+- From: «توصيل سريع» shown to customers at checkout, in the address sheet, on the tracking page and on the printed receipt. To: never shown to customers. The team still sees ⚡ on the order in the app, the live orders screen and the web admin.
+- The rule is unchanged (8.17, 8.20): it is automatic for addresses up to 20 km from the shop, which is also how "the same area" is read, and the admin can change the distance or turn it off.
+- Customers still see the expected time. The printed receipt leaves the word out because it can go with the order to the customer.
+
+### 8.32 No online payment (2026-12-29, Baianati)
+- From: «الدفع عبر الإنترنت» shown at checkout as "not available", as on the platform, with a locked switch in the payment settings. To: gone from both. Why: there is no gateway, and Baianati asked for it.
+- Cash, CliQ and Visa on delivery (the admin turns it on) are unchanged.
+
+### 8.33 The first scroll lands on «ما هي المناسبة؟» (2026-12-29, Baianati)
+- From: the glide after the bouquet story ran past «ما هي المناسبة؟» and stopped on «أصناف» (Step 4j). To: it stops on «ما هي المناسبة؟», under the header. A wheel that is still turning is held there for a moment (up to 1.35 s).
+- The glide takes 8 s instead of 9, because the way is about a tenth shorter: the story keeps the speed that was approved.
+
+### 8.34 WhatsApp number (2026-12-29, Baianati)
+- From: `wa.me/9620797359626` (the platform's link, with an extra zero, so it did not open a chat). To: `wa.me/962777388085` (0777388085), on every WhatsApp button. The admin can change it in «الموقع والتواصل». The two call numbers are unchanged.

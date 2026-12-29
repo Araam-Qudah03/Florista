@@ -200,7 +200,15 @@ Every order since midnight (shop time), newest first, all statuses, for the "Tod
 
 ### POST /orders/{order}/accept
 
-No body. Moves `pending` → `confirmed` and records who did it. `200` `{ "data": {Order} }`, or `409`.
+Body optional: `{ "arrival_minutes": 45 }` (5–1440), the arrival time the team chose for a delivery, counted from now;
+without it the site's own estimate is used. Moves `pending` → `confirmed` and records who did it. `200`
+`{ "data": {Order} }`, or `409`.
+
+### PUT /orders/{order}/arrival
+
+`{ "minutes": 60 }` (5–1440, from now). Changes the arrival time of an accepted delivery; needs `orders.status` and is
+written to the change log. `200` `{ "data": {Order} }`; `409` before the order is accepted, after it ends, or when it is
+not a delivery. The order's `delivery.set_by_shop` is `true` once the team has chosen the time.
 
 ### POST /orders/{order}/status
 
@@ -334,7 +342,7 @@ Removes the token from this account. `204`.
 
 ### POST /admin/login-link
 
-No body. Owner only: a staff token gets `403`. Rate limit: 6 a minute per token (then `429`).
+No body. Owner only: a staff token gets `403`. Rate limit: 30 a minute per account (then `429`).
 
 `201`:
 
@@ -347,7 +355,7 @@ No body. Owner only: a staff token gets `403`. Rate limit: 6 a minute per token 
 ```
 
 - The link opens the web admin (`/admin`) already signed in as the same owner, then redirects there.
-- Add `?to=` with `settings/delivery`, `settings/loyalty`, `settings/payments`, `settings/bookings` or `settings/storefront` to open that page. Any other value opens `/admin`.
+- Add `?to=` with `settings/delivery`, `settings/loyalty`, `settings/payments`, `settings/bookings`, `settings/storefront`, `settings/home` or `settings/texts` to open that page. Any other value opens `/admin`.
 - A link works **once** and for **60 seconds**. A new request replaces the owner's unused link.
 - The database keeps only a SHA-256 hash of the secret. The secret is never logged and is not the API token.
 - The app opens `url` in its full-screen WebView; links to other hosts open in the phone's browser.
@@ -415,7 +423,7 @@ A refusal is `422` with `message` and `reason` (`taken`, `blocked`, `blocked_day
 | `orders.status` | accept, status, waiter call done, shop status and receiving |
 | `orders.cancel` | cancel an order |
 | `products.view` | list and open products |
-| `products.add` | add a draft, and finish or add pictures to one's own draft |
+| `products.add` | add a product. The owner's only: staff accounts never have it, and it is no longer one of the switches; a value sent by an older build is ignored |
 | `products.edit` | names, descriptions, category, pictures of any product |
 | `products.price` | `price`, `old_price` |
 | `products.stock` | `stock_qty`, `available`, `option_stock` |

@@ -27,7 +27,7 @@ class Order extends Model
     protected $fillable = [
         'number', 'reference', 'customer_id', 'customer_name', 'customer_phone', 'channel', 'delivery_method',
         'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'express',
-        'delivery_from_minutes', 'delivery_to_minutes', 'delivery_due_from', 'delivery_due_to', 'car_type', 'car_color',
+        'delivery_from_minutes', 'delivery_to_minutes', 'delivery_due_from', 'delivery_due_to', 'arrival_set', 'car_type', 'car_color',
         'subtotal', 'delivery_fee', 'discount', 'points_used', 'points_earned', 'total', 'payment_method', 'payment_status', 'receipt_path',
         'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'status', 'locale',
     ];
@@ -48,6 +48,7 @@ class Order extends Model
             'delivery_to_minutes' => 'integer',
             'delivery_due_from' => 'datetime',
             'delivery_due_to' => 'datetime',
+            'arrival_set' => 'boolean',
             'subtotal' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'discount' => 'decimal:2',
@@ -74,8 +75,9 @@ class Order extends Model
 
     /**
      * Moves the order on and records the change. Only the next step (or Cancelled, with a reason) is allowed.
+     * Accepting a delivery may carry the arrival time the team chose, in minutes from now.
      */
-    public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null): void
+    public function moveTo(OrderStatus $to, ?User $by = null, ?string $reason = null, ?int $arrivalMinutes = null): void
     {
         if (! $this->status->canMoveTo($to, $this->channel)) {
             throw new InvalidArgumentException("Order {$this->number} cannot move from {$this->status->value} to {$to->value}.");
@@ -84,9 +86,11 @@ class Order extends Model
             throw new InvalidArgumentException('A cancelled order needs a reason.');
         }
 
-        DB::transaction(function () use ($to, $by, $reason): void {
+        $chosen = $to === OrderStatus::Confirmed && $this->channel === OrderChannel::Delivery ? $arrivalMinutes : null;
+
+        DB::transaction(function () use ($to, $by, $reason, $chosen): void {
             $from = $this->status;
-            $this->update(['status' => $to, ...$this->dueTimes($to)]);
+            $this->update(['status' => $to, ...($chosen === null ? $this->dueTimes($to) : $this->chosenArrival($chosen))]);
             $this->statusChanges()->create([
                 'from_status' => $from->value,
                 'to_status' => $to->value,
@@ -103,13 +107,55 @@ class Order extends Model
     }
 
     /**
-     * The delivery window starts when the shop accepts the order, and is set again when the driver leaves.
+     * The team changes the arrival time of an accepted delivery that is still on its way through the shop.
+     */
+    public function setArrival(int $minutes, User $by): void
+    {
+        if ($this->channel !== OrderChannel::Delivery || $this->status === OrderStatus::Pending || ! $this->status->isOpen()) {
+            throw new InvalidArgumentException("Order {$this->number} takes no arrival time now.");
+        }
+
+        DB::transaction(function () use ($minutes, $by): void {
+            $before = $this->delivery_due_to?->toIso8601String();
+            $this->update($this->chosenArrival($minutes));
+
+            ChangeLog::create([
+                'user_id' => $by->id,
+                'user_name' => $by->name,
+                'action' => 'updated',
+                'subject_type' => 'order',
+                'subject_id' => $this->id,
+                'subject_label' => '#'.$this->number,
+                'changes' => ['arrival_at' => [$before, $this->delivery_due_to->toIso8601String()]],
+                'source' => 'api',
+            ]);
+        });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function chosenArrival(int $minutes): array
+    {
+        return [
+            // An order from before estimates existed gets this one
+            'delivery_from_minutes' => $this->delivery_from_minutes ?? $minutes,
+            'delivery_to_minutes' => $this->delivery_to_minutes ?? $minutes,
+            'delivery_due_from' => now()->addMinutes($minutes),
+            'delivery_due_to' => now()->addMinutes($minutes),
+            'arrival_set' => true,
+        ];
+    }
+
+    /**
+     * The delivery window starts when the shop accepts the order, and is set again when the driver leaves,
+     * unless the team chose the time itself.
      *
      * @return array<string, Carbon>
      */
     private function dueTimes(OrderStatus $to): array
     {
-        if ($this->delivery_from_minutes === null) {
+        if ($this->delivery_from_minutes === null || $this->arrival_set) {
             return [];
         }
 
@@ -133,6 +179,10 @@ class Order extends Model
         }
         if (! $this->delivery_due_from) {
             return DeliveryEstimate::label($this->delivery_from_minutes, $this->delivery_to_minutes, $locale);
+        }
+
+        if ($this->arrival_set) {
+            return __('orders.arrival_about', ['time' => Booking::timeLabel($this->delivery_due_to->format('H:i'), $locale)], $locale);
         }
 
         return __('orders.arrival_between', [

@@ -13,23 +13,23 @@ import "./story.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// The entrance (the story «.fl-story» in story.js) glides to «أصناف» on the first down-scroll, as before
+// The entrance (the story «.fl-story» in story.js) glides to «ما هي المناسبة؟» on the first down-scroll
 const ent = $("#entrance");
 const hdrH = () => ($("#hdr") || {}).offsetHeight || 0;
 
 /* ---------- the glide: entrance → the next section ---------- */
 // How long the glide takes: long enough to see the bouquet being built on the way
-const GLIDE_MS = 9000;
+const GLIDE_MS = 8000;
 if (ent) {
-  // the glide lands on «أصناف» (#cats), as approved in Step 4j; the first section after the entrance is «ما هي المناسبة؟»
-  const next = () => { const cats = $("#cats"); if (cats && !cats.hidden) return cats; let el = ent.nextElementSibling; while (el && (el.hidden || el.tagName !== "SECTION")) el = el.nextElementSibling; return el; };
+  // the glide lands on «ما هي المناسبة؟» (#occasions); on the section after it, «أصناف», when there are no occasions
+  const next = () => { const occasions = $("#occasions"); if (occasions && !occasions.hidden) return occasions; let el = ent.nextElementSibling; while (el && (el.hidden || el.tagName !== "SECTION")) el = el.nextElementSibling; return el; };
   const target = () => { const n = next(); return n ? Math.round(n.getBoundingClientRect().top + scrollY - hdrH()) : 0; };
   const onEntrance = () => scrollY < target() - 4;
   // a soft start and stop with an even middle, so no part of the story rushes past
   const RAMP = 0.15;
   const rise = x => (x * x) / (2 * RAMP * (1 - RAMP));
   const ease = x => (x < RAMP ? rise(x) : x > 1 - RAMP ? 1 - rise(1 - x) : (x - RAMP / 2) / (1 - RAMP));
-  let gliding = false, quietUntil = 0;
+  let gliding = false, quietUntil = 0, quietEnd = 0;
   // turning back up during the glide hands the page back to the visitor
   const stopGlide = () => { gliding = false; };
   function glide() {
@@ -43,7 +43,7 @@ if (ent) {
       if (!gliding) return;
       const k = Math.min(1, Math.max(0, (now - t0) / dur));
       scrollTo({ top: from + (to - from) * ease(k), behavior: "instant" });
-      if (k < 1) requestAnimationFrame(step); else { gliding = false; quietUntil = performance.now() + 450; }
+      if (k < 1) requestAnimationFrame(step); else { gliding = false; quietUntil = performance.now() + 450; quietEnd = quietUntil + 900; }
     };
     requestAnimationFrame(step);
   }
@@ -52,7 +52,13 @@ if (ent) {
   addEventListener("wheel", e => {
     if (e.ctrlKey || busy() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (gliding && e.deltaY < 0) { stopGlide(); return; }
-    if (gliding || (performance.now() < quietUntil && e.deltaY > 0)) { e.preventDefault(); return; }
+    const now = performance.now();
+    if (gliding || (now < quietUntil && e.deltaY > 0)) {
+      e.preventDefault();
+      // a wheel that is still turning after the landing must not run past the section; at most quietEnd
+      if (!gliding) quietUntil = Math.min(quietEnd, Math.max(quietUntil, now + 200));
+      return;
+    }
     if (e.deltaY > 0 && onEntrance()) { e.preventDefault(); glide(); }
   }, { passive: false });
   // Touch: a swipe up that starts on the entrance glides

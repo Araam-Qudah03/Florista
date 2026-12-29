@@ -3,7 +3,8 @@
 namespace App\Enums;
 
 /**
- * What a staff account may do: one switch each in the app. The owner (admin) has all of them. Accounts, permissions,
+ * What a staff account may do: one switch each in the app. The owner (admin) has all of them, and adding products is
+ * the owner's alone (forStaff). Accounts, permissions,
  * the shop's settings and the change log are not here: they stay with the owner.
  */
 enum Permission: string
@@ -32,6 +33,16 @@ enum Permission: string
     }
 
     /**
+     * The switches a staff account can have.
+     *
+     * @return list<self>
+     */
+    public static function forStaff(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $permission): bool => $permission !== self::ProductsAdd));
+    }
+
+    /**
      * The permission this one is useless without: nobody cancels an order or prices a product they cannot see.
      */
     public function needs(): ?self
@@ -44,7 +55,7 @@ enum Permission: string
     }
 
     /**
-     * Known permissions only, each with the one it needs, in the order of the switches.
+     * Known staff permissions only, each with the one it needs, in the order of the switches.
      *
      * @param  iterable<mixed>  $values
      * @return list<string>
@@ -62,7 +73,7 @@ enum Permission: string
             }
         }
 
-        return array_values(array_filter(array_column(self::cases(), 'value'), fn (string $value): bool => in_array($value, $wanted, true)));
+        return array_values(array_filter(array_column(self::forStaff(), 'value'), fn (string $value): bool => in_array($value, $wanted, true)));
     }
 
     public function label(?string $locale = null): string
@@ -75,6 +86,6 @@ enum Permission: string
      */
     public static function options(): array
     {
-        return collect(self::cases())->mapWithKeys(fn (self $permission): array => [$permission->value => $permission->label()])->all();
+        return collect(self::forStaff())->mapWithKeys(fn (self $permission): array => [$permission->value => $permission->label()])->all();
     }
 }

@@ -46,6 +46,8 @@ class Story
      */
     private function resolveScene(array $scene): array
     {
+        $scene = SiteTexts::scene($scene);
+
         foreach (['poster', 'video', 'video_mobile'] as $field) {
             if (! empty($scene['media'][$field])) {
                 $scene['media'][$field] = $this->mediaUrl($scene['media'][$field]);

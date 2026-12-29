@@ -51,6 +51,9 @@ final class DeliveryEstimate
      */
     public static function label(int $from, int $to, ?string $locale = null): string
     {
+        if ($from === $to) {
+            return self::duration($to, $locale);
+        }
         if ($to <= 60) {
             return __('checkout.range_min', ['a' => $from, 'b' => $to], $locale);
         }

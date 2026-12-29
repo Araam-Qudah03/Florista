@@ -83,6 +83,7 @@ class DeliverySettings extends SettingsPage
                                     ->url(fn (Get $get): string => 'https://www.google.com/maps/search/?api=1&query='.$get('lat').','.$get('lng'), shouldOpenInNewTab: true),
                             ),
                         TextInput::make('fee')->label(__('admin.settings.band_fee'))->numeric()->minValue(0)->maxValue(100)->step(0.05)->required(),
+                        TextInput::make('name_en')->label(__('admin.settings.area_name_en'))->maxLength(60),
                         TextInput::make('radius_km')->label(__('admin.settings.zone_radius'))->numeric()->minValue(0.5)->maxValue(60)->step(0.5)->default(3)->required(),
                         Hidden::make('lat'),
                         Hidden::make('lng'),
@@ -95,6 +96,8 @@ class DeliverySettings extends SettingsPage
                     ->minItems(1)
                     ->columns(3)
                     ->schema([
+                        TextInput::make('name')->label(__('admin.settings.band_name'))->maxLength(60),
+                        TextInput::make('name_en')->label(__('admin.settings.area_name_en'))->maxLength(60),
                         TextInput::make('from')->label(__('admin.settings.band_from'))->numeric()->minValue(0)->maxValue(200)->step(0.1)->required(),
                         TextInput::make('to')->label(__('admin.settings.band_to'))->numeric()->minValue(0.1)->maxValue(200)->step(0.1)->required(),
                         TextInput::make('fee')->label(__('admin.settings.band_fee'))->numeric()->minValue(0)->maxValue(100)->step(0.05)->required(),
@@ -170,6 +173,17 @@ class DeliverySettings extends SettingsPage
     }
 
     /**
+     * The optional names that were filled in.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, string>
+     */
+    private static function names(array $row, array $keys): array
+    {
+        return array_filter(array_map(fn (mixed $name): string => trim((string) $name), array_intersect_key($row, array_flip($keys))), filled(...));
+    }
+
+    /**
      * Bands are kept as numbers, in order of distance.
      */
     protected function prepare(array $values): array
@@ -177,6 +191,7 @@ class DeliverySettings extends SettingsPage
         $values['delivery.zones'] = collect($values['delivery.zones'] ?? [])
             ->map(fn (array $zone): array => [
                 'name' => trim((string) $zone['name']),
+                ...self::names($zone, ['name_en']),
                 'lat' => is_numeric($zone['lat'] ?? null) ? (float) $zone['lat'] : null,
                 'lng' => is_numeric($zone['lng'] ?? null) ? (float) $zone['lng'] : null,
                 'radius_km' => (float) $zone['radius_km'],
@@ -186,7 +201,7 @@ class DeliverySettings extends SettingsPage
             ->all();
 
         $values['delivery.bands'] = collect($values['delivery.bands'] ?? [])
-            ->map(fn (array $band): array => ['from' => (float) $band['from'], 'to' => (float) $band['to'], 'fee' => round((float) $band['fee'], 2)])
+            ->map(fn (array $band): array => [...self::names($band, ['name', 'name_en']), 'from' => (float) $band['from'], 'to' => (float) $band['to'], 'fee' => round((float) $band['fee'], 2)])
             ->sortBy('from')
             ->values()
             ->all();

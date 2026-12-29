@@ -49,11 +49,9 @@
               </div>
             @else
               @if (in_array('delivery', $methods, true))
-              <label class="rcard"><input type="radio" name="method" value="delivery" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.delivery') }} @if ($express)<span class="express">⚡ {{ __('checkout.fast') }}</span>@endif</b><small>
+              <label class="rcard"><input type="radio" name="method" value="delivery" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.delivery') }}</b><small>
                 @if ($savedAddress && $totals['blocked']) {{ __('checkout.out_range') }}
                 @elseif ($savedAddress && $channel === 'delivery') {{ __('checkout.arrives_in', ['range' => $totals['eta']]) }}
-                @elseif ($savedAddress) {{ __('checkout.delivery_l') }}
-                @elseif ($expressKm) {{ __('checkout.fast_up_to', ['km' => $expressKm]) }}
                 @else {{ __('checkout.delivery_l') }}
                 @endif
               </small></span><span class="x">{{ __('checkout.from') }} {{ $money($pricing->lowestFee()) }}</span></label>
@@ -63,6 +61,7 @@
               @endif
               @error('method')<small class="field-err">{{ $message }}</small>@enderror
               @if ($channel === 'delivery')
+                <div wire:ignore>@include('partials.delivery-info', ['open' => ! $savedAddress])</div>
                 <button type="button" class="addr-row" wire:click="openAddress">
                   <span class="pin" aria-hidden="true">📍</span>
                   <span><b>{{ __('checkout.address') }}</b><small>
@@ -103,7 +102,6 @@
             @endif
 
             <h2 class="co-h2">{{ __('checkout.pay_h') }}</h2>
-            <label class="rcard off"><input type="radio" disabled><span class="rc-t"><b>{{ __('checkout.pay_online') }}</b><small>{{ __('checkout.not_avail') }}</small></span></label>
             @foreach ($this->paymentOptions() as $key)
               <label class="rcard"><input type="radio" name="payment" value="{{ $key }}" wire:model.live="payment"><span class="rc-t"><b>{{ __('checkout.pay_'.$key) }}</b><small>{{ __('checkout.pay_'.$key.'_l') }}</small></span></label>
               @if ($key === 'cliq' && $payment === 'cliq')
@@ -203,8 +201,7 @@
           @if ($mapOn)<bdi>{{ $point['km'] }} {{ __('shop.km') }}</bdi><br>@endif
           @if ($this->draftFee() === null) <span class="blocked">{{ __('checkout.out_range') }}</span>
           @else {{ __('checkout.shipping') }}: <b>{{ $money($this->draftFee()) }}</b>
-            @php($draft = $this->draftEstimate())
-            <br>{{ __('checkout.eta') }}: <b>{{ $draft['eta'] }}</b> @if ($draft['express'])<span class="express">⚡ {{ __('checkout.fast') }}</span>@endif
+            <br>{{ __('checkout.eta') }}: <b>{{ $this->draftEta() }}</b>
           @endif
         </p>
       @endif

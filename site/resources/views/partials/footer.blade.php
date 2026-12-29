@@ -9,6 +9,6 @@
       <p class="foot-links"><a href="{{ route('about') }}">{{ __('shop.nav_about') }}</a> · <a href="{{ route('contact') }}">{{ __('shop.nav_contact') }}</a> · <a href="{{ route('terms') }}">{{ __('shop.terms') }}</a> · <a href="{{ route('privacy') }}">{{ __('shop.privacy') }}</a></p>
     </div>
   </div>
-  <p class="small wrap foot-copy">© {{ date('Y') }} {{ __('shop.brand') }} · Baianati · {{ __('shop.rights') }}</p>
+  <p class="small wrap foot-copy">© {{ date('Y') }} {{ config('shop.name.'.app()->getLocale()) }} · Baianati · {{ __('shop.rights') }}</p>
   @include('partials.made-by')
 </footer>

@@ -85,7 +85,7 @@ class PageController extends Controller
      * Occasions the shop's categories cover, each with a real product photo of its category.
      *
      * @param  Collection<int, Category>  $sections
-     * @return Collection<int, array{key: string, category: Category, photo: Product, count: int}>
+     * @return Collection<int, array{name: string, category: Category, photo: Product, count: int}>
      */
     private function occasions(Collection $sections): Collection
     {
@@ -95,7 +95,7 @@ class PageController extends Controller
                 $items = $category?->sectionProducts->filter->isOrderable()->values();
 
                 return $items && $items->isNotEmpty()
-                    ? ['key' => $occasion['key'], 'category' => $category, 'photo' => $items->get(1) ?? $items->first(), 'count' => $items->count()]
+                    ? ['name' => ($occasion['name_'.app()->getLocale()] ?? null) ?: __('shop.oc.'.($occasion['key'] ?? '')), 'category' => $category, 'photo' => $items->get(1) ?? $items->first(), 'count' => $items->count()]
                     : null;
             })
             ->filter()
@@ -111,7 +111,7 @@ class PageController extends Controller
     private function featured(Collection $sections): Collection
     {
         $all = $sections->flatMap->sectionProducts->filter->isOrderable()->keyBy('id');
-        $picked = collect(config('shop.home.featured'))->map(fn (int $id): ?Product => $all->get($id))->filter()->values();
+        $picked = collect(config('shop.home.featured'))->map(fn (int|string $id): ?Product => $all->get((int) $id))->filter()->values();
 
         return $picked->isNotEmpty()
             ? $picked

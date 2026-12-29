@@ -68,7 +68,9 @@ class CheckoutOrderTest extends TestCase
             ->set('phone', '0791234567')
             ->call('signIn')
             ->assertHasNoErrors()
-            ->assertSet('step', 2);
+            ->assertSet('step', 2)
+            // The open page needs the renewed token, or its next call is refused
+            ->assertDispatched('csrf-renewed', token: csrf_token());
 
         $this->assertDatabaseHas(Customer::class, ['phone' => '0791234567', 'name' => 'Test Guest']);
 
@@ -84,9 +86,11 @@ class CheckoutOrderTest extends TestCase
             ->assertHasErrors('savedAddress')
             ->assertSet('addressOpen', true)
             ->set('address', self::ADDRESS)
+            ->assertSee(__('checkout.eta'))->assertDontSee(__('admin.fast'))
             ->call('saveAddress')
             ->assertSet('totals.fee', 3.0)
             ->assertSet('totals.due', 53.0)
+            ->assertDontSee(__('admin.fast'))
             ->set('notes', 'Ring twice')
             ->call('placeOrder')
             ->assertHasNoErrors()
@@ -100,6 +104,12 @@ class CheckoutOrderTest extends TestCase
         $this->assertSame('53.00', $order->total);
         $this->assertSame('Ring twice', $order->notes);
         $this->assertSame(1001, $order->number);
+    }
+
+    public function test_delivery_shows_the_owners_prices_and_times_before_the_address(): void
+    {
+        $this->signedIn()->assertSee(__('checkout.list_h'))->assertSee('5.00')
+            ->set('method', 'pickup')->assertDontSee(__('checkout.list_h'));
     }
 
     public function test_an_address_past_150_km_is_blocked(): void
@@ -272,7 +282,7 @@ class CheckoutOrderTest extends TestCase
     {
         session(['checkout.method' => 'pickup']);
 
-        // Cash and CliQ are on; Visa on delivery is off and card has no gateway (source/admin-audit.md)
+        // Cash and CliQ are on; Visa on delivery is off, and there is no online card payment
         $this->assertSame(['cash', 'cliq'], Livewire::test(Checkout::class)->instance()->paymentOptions());
 
         foreach (['visa', 'card'] as $method) {

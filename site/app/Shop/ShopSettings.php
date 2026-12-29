@@ -2,10 +2,13 @@
 
 namespace App\Shop;
 
+use App\Models\ChangeLog;
+use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -24,6 +27,15 @@ final class ShopSettings
      * Config keys (under "shop.") that the web admin may change.
      */
     public const EDITABLE = [
+        'name.ar',
+        'name.en',
+        'tagline.ar',
+        'tagline.en',
+        'home.featured',
+        'home.occasions',
+        'home.reviews_max',
+        'booking_categories',
+        SiteTexts::SETTING,
         'payments.cash.enabled',
         'payments.visa_on_delivery.enabled',
         'payments.cliq.enabled',
@@ -107,6 +119,31 @@ final class ShopSettings
                 config()->set('shop.'.$key, $value);
             }
         }
+    }
+
+    /**
+     * Writes a change of settings to the change log: who, what and when. Payment details are never copied there.
+     *
+     * @param  array<string, array{mixed, mixed}>  $changes  field => [before, after]
+     */
+    public static function log(string $label, array $changes): void
+    {
+        $user = auth()->user();
+
+        if ($changes === [] || ! $user instanceof User) {
+            return;
+        }
+
+        ChangeLog::create([
+            'user_id' => $user->id,
+            'user_name' => Str::limit($user->name, 77),
+            'action' => 'updated',
+            'subject_type' => 'setting',
+            'subject_id' => 0,
+            'subject_label' => Str::limit($label, 250),
+            'changes' => collect($changes)->map(fn (array $change, string $field): array => str_starts_with($field, 'payments.') ? [null, 'changed'] : $change)->all(),
+            'source' => 'admin',
+        ]);
     }
 
     /**

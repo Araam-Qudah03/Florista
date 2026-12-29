@@ -83,6 +83,27 @@ class DeliveryPricing
         return max(array_column($this->bands(), 'to'));
     }
 
+    /**
+     * The prices as customers read them: each band by its name (or its distance), then the areas with their own price.
+     *
+     * @return list<array{label: string, fee: float}>
+     */
+    public function priceList(): array
+    {
+        $km = fn (mixed $value): string => rtrim(rtrim(number_format((float) $value, 1, '.', ''), '0'), '.');
+        $name = fn (array $row): ?string => (app()->getLocale() === 'en' ? ($row['name_en'] ?? null) : null) ?: ($row['name'] ?? null);
+
+        return [
+            ...array_map(fn (array $band): array => [
+                'label' => $name($band) ?: ((float) $band['from'] === 0.0
+                    ? __('checkout.list_up_to', ['km' => $km($band['to'])])
+                    : __('checkout.list_between', ['a' => $km($band['from']), 'b' => $km($band['to'])])),
+                'fee' => (float) $band['fee'],
+            ], array_values(config('shop.delivery.bands'))),
+            ...array_map(fn (array $zone): array => ['label' => (string) $name($zone), 'fee' => (float) $zone['fee']], array_values(config('shop.delivery.zones'))),
+        ];
+    }
+
     public function lowestFee(): float
     {
         return (float) min([...array_column($this->bands(), 'fee'), ...array_column(config('shop.delivery.zones'), 'fee')]);

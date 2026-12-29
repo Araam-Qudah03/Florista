@@ -18,7 +18,7 @@
 @endphp
 <header class="hdr" id="hdr">
   <button class="ghost nv-burger" type="button" aria-controls="navDrawer" aria-expanded="false" aria-label="{{ __('shop.nv_menu') }}">{!! $icon['burger'] !!}</button>
-  <a class="hdr-logo" href="{{ route('home') }}" aria-label="{{ __('shop.brand') }}">
+  <a class="hdr-logo" href="{{ route('home') }}" aria-label="{{ config('shop.name.'.app()->getLocale()) }}">
     <img class="wm wm-ink" src="{{ asset('images/site/wordmark-pink.png') }}" alt="Flò.Rista" width="122" height="31">
     <img class="wm wm-light" src="{{ asset('images/site/wordmark-white.png') }}" alt="" width="122" height="31">
   </a>

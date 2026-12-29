@@ -77,20 +77,19 @@ class ProductsApiTest extends TestCase
         $this->assertDatabaseCount('products', 1);
     }
 
-    public function test_without_price_and_stock_permission_a_new_product_stays_a_draft(): void
+    public function test_only_the_owner_adds_products(): void
     {
-        $this->as(User::factory()->allowedTo(Permission::ProductsAdd)->create());
+        // An account from before this rule still has the old switch in the database
+        $staff = User::factory()->allowedTo(...Permission::cases())->create();
+        $this->as($staff);
 
         $this->postJson('/api/v1/products', $this->fields(['client_key' => (string) Str::uuid()]))->assertForbidden();
+        $this->assertNotContains('products.add', $staff->allowed());
+        $this->assertDatabaseCount('products', 0);
 
-        $id = $this->postJson('/api/v1/products', ['name_ar' => 'باقة', 'category_id' => $this->category->id, 'client_key' => (string) Str::uuid()])
-            ->assertCreated()->assertJsonPath('data.can.publish', false)->assertJsonPath('data.can.edit', true)->assertJsonPath('data.can.price', false)->json('data.id');
-
-        // Their own draft: they may finish its texts, but not publish it or touch another product
-        $this->putJson("/api/v1/products/{$id}", ['name_en' => 'Bouquet', 'description_ar' => 'وصف', 'description_en' => 'Text'])->assertOk();
-        $this->postJson("/api/v1/products/{$id}/publish")->assertForbidden();
-        $this->putJson('/api/v1/products/'.Product::factory()->create()->id, ['name_ar' => 'آخر'])->assertForbidden();
-        $this->assertTrue(Product::find($id)->draft);
+        $this->as(User::factory()->owner()->create());
+        $this->postJson('/api/v1/products', $this->fields(['client_key' => (string) Str::uuid()]))->assertCreated();
+        $this->getJson('/api/v1/admin/accounts')->assertJsonMissing(['key' => 'products.add']);
     }
 
     public function test_the_price_the_old_price_and_what_the_customer_pays(): void

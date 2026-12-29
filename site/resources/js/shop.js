@@ -69,6 +69,9 @@ export async function addDirect(id) {
 // The checkout (Livewire) announces cart changes so the header badge follows
 window.addEventListener("cart-updated", e => { const s = e.detail?.state || e.detail?.[0]?.state; if (s) setState(s); });
 
+// Signing in at checkout renews the security token: this page and Livewire both read it from the meta tag
+window.addEventListener("csrf-renewed", e => $('meta[name="csrf-token"]')?.setAttribute("content", e.detail.token));
+
 /* ---------- toast ---------- */
 let toastTimer;
 export function toast(msg) {
@@ -122,12 +125,12 @@ export function openItem(id) {
       <h2 class="is-title" id="itemName">${esc(p.name)}</h2>
       ${p.desc ? `<p class="is-desc">${esc(p.desc)}</p>` : ""}
       <div class="is-price" id="isPrice"></div>
-      ${BOOK_CATS.includes(p.cat) ? `<a class="is-book" href="${esc(CFG.routes.booking)}/${p.id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>${t("book_btn")}</b><small>${t("book_hint")}</small></span><i aria-hidden="true">${lang === "ar" ? "‹" : "›"}</i></a>` : ""}
       ${groups ? `<h3 class="is-opts-h">${t("options_h")}</h3><form id="itemForm">${groups}</form>` : ""}
       <div class="note-row"><span class="note-q"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>${t("note_q")}</b><small id="noteSum"></small></span></span>
         <button type="button" class="btn soft xs" id="noteOpen">${t("note_add")}</button></div>
     </div>
     <div class="sh-foot">
+      ${BOOK_CATS.includes(p.cat) ? `<a class="is-book" href="${esc(CFG.routes.booking)}/${p.id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>${t("book_btn")}</b><small>${t("book_hint")}</small></span><i aria-hidden="true">${lang === "ar" ? "‹" : "›"}</i></a>` : ""}
       <div class="stepper"><button type="button" class="ghost" id="iMinus" aria-label="${t("qty_dec")}">−</button><span id="iQty">1</span><button type="button" class="ghost" id="iPlus" aria-label="${t("qty_inc")}">+</button></div>
       <button type="button" class="btn primary" id="iAdd"></button>
     </div>`);

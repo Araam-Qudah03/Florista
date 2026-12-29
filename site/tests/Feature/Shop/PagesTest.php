@@ -128,6 +128,13 @@ class PagesTest extends TestCase
         }
     }
 
+    public function test_the_contact_page_writes_the_number_its_whatsapp_link_opens(): void
+    {
+        config(['shop.contact.whatsapp' => 'https://wa.me/962790000009']);
+
+        $this->get('/contact')->assertOk()->assertSee('https://wa.me/962790000009', false)->assertSee('0790000009');
+    }
+
     public function test_the_contact_form_saves_a_message(): void
     {
         Livewire::test(ContactForm::class)

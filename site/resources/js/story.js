@@ -1,6 +1,6 @@
 /* أزهار فلوريستا — the home-page story (layout "stage" in data/scenes.json), from the external UI package "new UI".
    The pinned bouquet is a GSAP timeline scrubbed by the scroll (ScrollTrigger). Timings are the package's own:
-   the pin lasts almost four screen heights on every device (PIN_SCREENS); the first glide from the entrance plays it and lands on «أصناف».
+   the pin lasts almost four screen heights on every device (PIN_SCREENS); the first glide from the entrance plays it and lands on «ما هي المناسبة؟».
    Reduced motion: no timeline, the static copy shows.
    The butterfly flies over the page with requestAnimationFrame and stays still under reduced motion.
    Rendered by resources/views/partials/story.blade.php. */

@@ -88,6 +88,7 @@ class OrderCard extends StatelessWidget {
                     ],
                   ),
                   ArrivalLine(order),
+                  if (order.channel == 'delivery') ...[const SizedBox(height: 10), CustomerMapButton(order)],
                   const SizedBox(height: 10),
                   Text('${order.customerName} · ${order.customerPhone}', style: const TextStyle(color: Brand.stone)),
                   const Divider(height: 22),

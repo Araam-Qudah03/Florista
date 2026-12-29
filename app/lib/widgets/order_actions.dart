@@ -4,6 +4,7 @@ import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import 'arrival_sheet.dart';
 import 'cancel_dialog.dart';
 import 'common.dart';
 
@@ -26,13 +27,20 @@ class OrderActions extends StatelessWidget {
       onDone?.call();
     }
 
+    /// A delivery is accepted together with its arrival time.
+    Future<void> accept() async {
+      if (order.channel != 'delivery') return run(() => state.accept(order));
+      final minutes = await askArrival(context, order);
+      if (minutes != null) await run(() => state.accept(order, arrivalMinutes: minutes));
+    }
+
     return Row(
       children: [
         if (order.nextStatus != null)
           Expanded(
             flex: 3,
             child: FilledButton(
-              onPressed: busy ? null : () => run(() => order.isPending ? state.accept(order) : state.advance(order)),
+              onPressed: busy ? null : () => order.isPending ? accept() : run(() => state.advance(order)),
               child: busy
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.onRose))
                   : Text(order.nextLabel ?? ''),

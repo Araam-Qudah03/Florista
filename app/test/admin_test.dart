@@ -347,6 +347,24 @@ void main() {
     expect(find.byType(AccountsScreen), findsOneWidget);
   });
 
+  testWidgets('the management tab shows the shop settings to the admin only', (tester) async {
+    for (final (role, found) in [('owner', findsOneWidget), ('staff', findsNothing)]) {
+      await show(
+        tester,
+        FakeSite((_) => (200, {'data': [], 'permissions': []})),
+        account(Can.all, role: role),
+        const Scaffold(body: AdminTab()),
+      );
+      await tester.pumpAndSettle();
+      for (final title in ['set_delivery', 'set_bookings']) {
+        final text = find.text(tr(tester.element(find.byType(AdminTab)), title));
+        if (role == 'owner') await tester.scrollUntilVisible(text, 200);
+        expect(text, found, reason: '$role $title');
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   test('the admin decides what the management tab holds', () {
     List<String> titles(List<String> permissions) => [for (final tool in AdminTab.tools(account(permissions))) tool.title];
     expect(titles([Can.ordersView]), isEmpty);

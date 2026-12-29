@@ -98,7 +98,10 @@ abstract class SettingsPage extends Page
             return;
         }
 
+        $before = Arr::only(ShopSettings::current(), array_keys($values));
         ShopSettings::setMany($values);
+        ShopSettings::log($this->getTitle(), collect($values)->filter(fn (mixed $value, string $key): bool => $value != $before[$key])
+            ->map(fn (mixed $value, string $key): array => [$before[$key], $value])->all());
 
         Notification::make()->success()->title(__('admin.common.saved'))->send();
     }

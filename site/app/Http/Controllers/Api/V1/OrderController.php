@@ -7,6 +7,7 @@ use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\OrderResource;
 use App\Models\Order;
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -20,6 +21,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class OrderController extends Controller
 {
+    /** From five minutes to one day. */
+    private const ARRIVAL_RULES = ['integer', 'min:5', 'max:1440'];
+
     /**
      * Today's orders (shop time), newest first, every status, with the day's count and sales.
      */
@@ -50,7 +54,19 @@ class OrderController extends Controller
 
     public function accept(Request $request, Order $order): JsonResponse
     {
-        return $this->move($request, $order, OrderStatus::Confirmed);
+        $data = $request->validate(['arrival_minutes' => ['nullable', ...self::ARRIVAL_RULES]]);
+
+        return $this->move($request, $order, OrderStatus::Confirmed, arrivalMinutes: isset($data['arrival_minutes']) ? (int) $data['arrival_minutes'] : null);
+    }
+
+    /**
+     * The team changes the arrival time of an accepted delivery.
+     */
+    public function arrival(Request $request, Order $order): JsonResponse
+    {
+        $data = $request->validate(['minutes' => ['required', ...self::ARRIVAL_RULES]]);
+
+        return $this->attempt($order, fn () => $order->setArrival((int) $data['minutes'], $request->user()));
     }
 
     public function cancel(Request $request, Order $order): JsonResponse
@@ -76,10 +92,15 @@ class OrderController extends Controller
         return Storage::disk('local')->response($order->receipt_path);
     }
 
-    private function move(Request $request, Order $order, OrderStatus $to, ?string $reason = null): JsonResponse
+    private function move(Request $request, Order $order, OrderStatus $to, ?string $reason = null, ?int $arrivalMinutes = null): JsonResponse
+    {
+        return $this->attempt($order, fn () => $order->moveTo($to, $request->user(), $reason, $arrivalMinutes));
+    }
+
+    private function attempt(Order $order, Closure $change): JsonResponse
     {
         try {
-            $order->moveTo($to, $request->user(), $reason);
+            $change();
         } catch (InvalidArgumentException) {
             return response()->json([
                 'message' => __('admin.order.stale', ['n' => $order->number]),

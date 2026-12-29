@@ -4270,3 +4270,176 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Start with this logo. Ask Baianati about an antivirus exception for the site folder before the first test run.
+
+## Step: Phone trial over Wi-Fi, checkout and map fixes (2026-12-29)
+
+### Prompt (copied in full)
+
+> خليها هسا بدي التطبيق والويب مع الماب اعمل تيست
+
+> افهمك شيء
+> هلا في توصيل سريع لنفس المنطقه وع بعد 20كيلو  هاد اسمه توصيل سريع
+> باقي المناطق توصيل عادي
+> وصلت ؟
+
+### Problems and fixes
+- **"Page expired" (419) right after signing in at checkout.** Signing in renews the session token, but the open page kept the old one. It was hidden on 127.0.0.1 because Laravel accepts the browser's `Sec-Fetch-Site: same-origin` there; browsers do not send it on a plain http network address, and old phones never do. The page now receives the new token (`csrf-renewed`).
+- **Old distance and fee after picking a search result.** The pin moved but `setPoint` was never sent: `this.$wire` was read from the result button after the list had closed. `address-map.js` now takes `$wire` once, when the map starts.
+
+### Checks
+- At phone size on the Wi-Fi address, picked from the search: Yarmouk University 2.07 km, 3 JOD, fast; Ramtha 16.61 km, 5 JOD, fast; Jerash 35.41 km, 5 JOD, normal; Mafraq 45.68 km, 3 JOD (its own area price), normal. This matches the rule of fast delivery up to 20 km. No order was sent.
+
+### For the next shop's migration
+- Test checkout on the network address too, not only on 127.0.0.1, and pick a place from the search rather than only moving the map.
+
+## Step: Bookings, settings and delivery prices in sight (2026-12-29)
+
+### Prompt (copied in full)
+
+> لا لستاند والسيارات ما فيهم حجوزات ليه 
+> وليه لوحة الاداره ما بتفتح فيها شيء 
+> كمان شيء الوقت المتوقع للتوصيل الادمن بضيفها واسعار التوصيل مش مبينه ليه زبطهم
+
+### Causes and fixes (decision: BRIEF 8.28)
+- **Bookings** worked for both categories, but the button stood below the photo and the description, out of sight on a phone. It is now in the item sheet's fixed foot, and every bookable card on the menu has «احجز موعداً».
+- **The admin's settings**: the panel opened and answered over Wi-Fi when tested the way the app opens it, but the server had no request for it from the user's phone since 2026-12-26. The settings were only behind the three lines, and the phone probably still has a build from before that menu. They are now large cards in «الإدارة» too. The app is version 1.1.0, so builds can be told apart.
+- **Delivery prices and times**: the customer saw them only after setting an address. A table of what the admin set now stands on the home page («طرق الطلب») and at checkout.
+- The phone build is 105 MB instead of 209 MB.
+
+### Checks
+- Site: 329 tests pass, plus one added afterwards for checkout (that file: 19 pass). App: analyzer clean, 50 tests pass. Menu, item sheet, home table and the panel's delivery page were looked at in phone size. Not checked: the app on a real phone.
+
+### For the next shop's migration
+- Put what customers and the admin look for where it shows without scrolling or opening a menu, and raise the app's version with every build given to someone.
+
+## Step: Area names, arrival time set in the app, map button (2026-12-29)
+
+### Prompt (copied in full)
+
+> مسموح لمدير المحل يضيف منتج ويضيف صور ع الويب ؟
+> اسعار التوصيل انا حاكييتلك عنهم
+> داخل اربد 3 دنانير
+> عمان 5 دنانير
+> المفرق 3 دنانير
+>
+> وقت التوصيل تظهرر للادمن ع التطبيق وهو يحدد الوقت المنتوقع للوصول مع الطلب
+>
+> وكمان ليه الموقع ما بيظهر ع الابلكيشين
+
+### What was produced (decision: BRIEF 8.29)
+- Site: names for delivery bands and areas, `orders.arrival_set`, `arrival_minutes` on accept, `PUT /orders/{order}/arrival` (docs/API.md).
+- App 1.2.0: the arrival time sheet, the map button on the order card, the website button in «الإدارة».
+
+### Problems and fixes
+- The customer's map button existed, but only inside the order's details, under the address.
+
+### Checks
+- Site: 332 tests pass. App: analyzer clean, 53 tests pass, including the new sheet on a small phone with large text. Not checked: a real phone.
+
+### For the next shop's migration
+- Show delivery prices by area name from the start; customers do not think in kilometres.
+
+## Step: The admin edits everything, products added in the app only (2026-12-29)
+
+### Prompt (copied in full)
+
+> كمان شغله الادمن الها صلاحيه بكل الخصائص شو مبده بعدل اسماء الاصناف
+> كل الخصائص الادمن اله الصلاحيه فيها يعدل عليها ع اي شيء
+
+> بس من التطبيق بيقدر الادمن يضيف بس
+
+> اه
+
+(The last one confirmed: only the admin adds products, and only in the app.)
+
+### What was produced (decision: BRIEF 8.30)
+- Item and category names were already editable by the admin, in the app and on the web.
+- `App\Shop\SiteTexts` with the page `settings/texts`; `HomeSettings` with the page `settings/home`; both open from the app.
+- `Permission::forStaff()` without `products.add`; no create page for products in the web admin.
+- Settings changes in the change log. App 1.3.0. The user guide covers the new pages.
+
+### Problems and fixes
+- Laravel takes a lang file as loaded once lines are added to it, and then never reads the rest. `SiteTexts::apply()` loads the file first.
+- Filament shows a red cross for "not changed" in a yes/no column; the column now stays empty.
+
+### Checks
+- Site: all 339 tests ran; one expected the old number of switches, was corrected and passes, and the admin tests ran again after the last change. App: analyzer clean, 53 tests pass. The new pages and the product list were looked at in phone size. Not checked: a real phone.
+
+### For the next shop's migration
+- Ask at the start who adds products and where, and make shop texts editable from the first version.
+
+## Step: Fast delivery for the team only (2026-12-29)
+
+### Prompt (copied in full)
+
+> نعدل موضوع التوصيل الشريع
+> ما يظهر للزبون انه في توصيل سريع ابدا لما يحدد  موقعه اذا بنفس المنطقه او ع بعد 20 كيلو يظهر للادمن او مستقبل الطلبات انه توصيل سريع بس
+
+### What was produced (decision: BRIEF 8.31)
+- The words and the ⚡ mark left the checkout, the address sheet, the tracking page and the receipt. The label moved from the customers' texts to the team's (`admin.fast`). The API and the app are unchanged.
+
+### Checks
+- Site: all tests pass, with new ones for both sides.
+
+### For the next shop's migration
+- Ask which delivery labels are for customers and which are for the team only.
+
+## Step: No online payment, and the settings open in the app again (2026-12-29)
+
+### Prompt (copied in full)
+
+> وموضوع الدفع عبر الانترنت شيلها
+>
+> كمان مشكله اعدادات المحل مش شغاله ع الابلكيشن ليه
+
+### Problems and fixes
+- **Settings in the app**: every card answered "could not open". Laravel's `throttle:6,1` counts all requests of one user together with every other unnamed limit. The app refreshes the live orders all the time, so the 6 a minute for the panel's link were always used up (429). Each limit now has its own name (`throttle:30,1,login-link:`), so it has its own count, and 30 a minute are enough to open one card after another. The same is fixed for sign-in, the older unlock, the panel link, the cart and calling the waiter.
+- It was missed twice because the link was tested alone, without the app refreshing next to it. A test now does both. The fix is on the site, so the app needs no new build.
+
+### What was produced (decision: BRIEF 8.32)
+- Online card payment removed from the checkout, the payment settings, the config and the texts.
+
+### For the next shop's migration
+- Give every `throttle:` in the routes a name from the start, and test a screen while the live orders refresh.
+
+## Step: The first scroll lands on «ما هي المناسبة؟» (2026-12-29)
+
+### Prompt (copied in full)
+
+> حركة السكرول بعد ما يخلص وينزل ع ما هي المناسبه بنزل عنها بسرعه خليها تنزل ع ما هي المناسبه
+
+### What was produced (decision: BRIEF 8.33)
+- `home.js`: the glide's target is `#occasions` instead of `#cats`, `GLIDE_MS` 8000 instead of 9000 (same speed over a shorter way), and a wheel that keeps turning after the landing is held for a moment.
+
+### Checks
+- In the browser at 1366×768 (wheel) and 375×812 (swipe): the glide takes 8 s and stops with the section exactly under the header. The wheel and the swipe were simulated by script; not checked on a real phone.
+
+### For the next shop's migration
+- When a section is added between the story and the glide's target, ask at once where the glide should stop.
+
+## Step: WhatsApp number (2026-12-29)
+
+### Prompt (copied in full)
+
+> رقم الواتساب شيل الرقم الموجود واربطلي الرقم هاد 0777388085
+
+### What was produced (decision: BRIEF 8.34)
+- `contact.whatsapp` in `config/shop.php`; every button reads it from there.
+- The contact page wrote the first call number under «واتساب»; it now writes the number the link opens.
+
+### For the next shop's migration
+- Check that the platform's WhatsApp link is in the form `962` plus the number without its first zero.
+
+## Step: Save everything and push to GitHub (2026-12-29)
+
+### Prompt (copied in full)
+
+> بدي خلص نرفعه ع git بكامل التعديلات خلص
+
+### What was produced
+- One commit on `app-admin`, and the branch pushed to the private repository. `main` is not changed; nothing is merged or deployed.
+- Checked before the push: no keys, `.env` or Baianati reference files in the new commits.
+- The waiter-call test failed when a second passed in the middle of it; the time is now frozen there.
+
+### For the next shop's migration
+- Push the working branch at the end of every step, so the laptop is never the only copy.

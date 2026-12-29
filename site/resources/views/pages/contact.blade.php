@@ -15,7 +15,7 @@
       @foreach (config('shop.contact.phones') as $phone)
         <a class="pg-card pg-line" href="tel:{{ $phone }}"><span>{{ __('pages.contact.phone') }}</span><b dir="ltr">{{ $phone }}</b></a>
       @endforeach
-      <a class="pg-card pg-line" href="{{ config('shop.contact.whatsapp') }}" target="_blank" rel="noopener"><span>{{ __('pages.contact.whatsapp') }}</span><b dir="ltr">{{ config('shop.contact.phones')[0] }}</b></a>
+      <a class="pg-card pg-line" href="{{ config('shop.contact.whatsapp') }}" target="_blank" rel="noopener"><span>{{ __('pages.contact.whatsapp') }}</span><b dir="ltr">{{ preg_replace(['/\D/', '/^962/'], ['', '0'], (string) parse_url((string) config('shop.contact.whatsapp'), PHP_URL_PATH)) }}</b></a>
       <a class="pg-card pg-line" href="mailto:{{ config('shop.contact.email') }}"><span>{{ __('pages.contact.email') }}</span><b class="pg-break">{{ config('shop.contact.email') }}</b></a>
       <div class="pg-card pg-line"><span>{{ __('pages.contact.location') }}</span><b>{{ config('shop.contact.address.'.app()->getLocale()) }}</b></div>
       <div class="pg-card">

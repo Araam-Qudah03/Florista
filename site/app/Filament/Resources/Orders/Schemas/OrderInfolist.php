@@ -55,7 +55,7 @@ class OrderInfolist
                             ->url(fn (Order $record): string => $record->mapUrl(), shouldOpenInNewTab: true),
                         TextEntry::make('arrival')->label(__('admin.order.arrival'))->state(fn (Order $record): ?string => $record->arrivalLabel())
                             ->color(fn (Order $record): ?string => $record->isLate() ? 'danger' : null)->placeholder('—'),
-                        TextEntry::make('express')->hiddenLabel()->badge()->state(fn (Order $record): ?string => $record->express ? __('checkout.fast') : null),
+                        TextEntry::make('express')->hiddenLabel()->badge()->state(fn (Order $record): ?string => $record->express ? __('admin.fast') : null),
                         TextEntry::make('address.directions')->label(__('admin.order.directions'))->placeholder('—')->columnSpanFull(),
                     ]),
 

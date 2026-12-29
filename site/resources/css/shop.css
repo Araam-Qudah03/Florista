@@ -1344,3 +1344,20 @@ html[dir="ltr"] .en-hero .en-hero-ltr{display:block;object-position:right center
 }
 .ord-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .ord-who .btn{min-height:44px;padding:8px 18px;width:auto}
+
+/* ===== booking buttons in sight: on the card, and in the item sheet's fixed foot ===== */
+.item-sheet .sh-foot{flex-wrap:wrap}
+.item-sheet .sh-foot .is-book{flex:1 0 100%;margin:0;padding:9px 14px}
+@media(max-width:560px){.item-sheet .sh-foot .is-book small{display:none}}
+.row-book{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--rose);color:var(--rose-deep);font-weight:700;font-size:14.5px;text-decoration:none}
+body.look .row-book{box-shadow:inset 0 0 0 1.5px rgba(255,184,156,.7);color:#FFB89C}
+
+/* ===== delivery prices (home «طرق الطلب», checkout) ===== */
+.dl-info{max-width:520px;margin:12px auto;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:start}
+body.look .dl-info{background:rgba(20,26,18,.86)}
+.dl-info summary{padding:14px 0;font-weight:700;cursor:pointer}
+.dl-info dl{margin:0}
+.dl-info dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
+.dl-info dt{margin:0}
+.dl-info dd{margin:0;font-weight:700;white-space:nowrap}
+.dl-info small{display:block;padding:10px 0 14px;color:var(--stone)}

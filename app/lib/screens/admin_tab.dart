@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/admin_models.dart';
 import '../api/models.dart';
+import '../config.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'admin/admin_drawer.dart';
 import 'admin/products_screen.dart';
 import 'admin/reviews_screen.dart';
 import 'admin/sales_screen.dart';
+import 'admin_panel_screen.dart';
 import 'categories_screen.dart';
 
 /// The "الإدارة" tab: only the tools this account may use, each a native screen. Hidden when there are none.
@@ -38,6 +41,27 @@ class AdminTab extends StatelessWidget {
             title: tr(context, tool.title),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: tool.screen)),
           ),
+        ToolCard(icon: Icons.public, title: tr(context, 'website'), onTap: () => openLink(context, Uri.parse('${AppConfig.apiBase}/home'))),
+        // The shop's settings, in sight and not only behind the three lines
+        if (user?.isOwner ?? false) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+            child: Text(
+              tr(context, 'menu_settings'),
+              style: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w900, fontSize: 18),
+            ),
+          ),
+          for (final setting in AdminDrawer.settings)
+            ToolCard(
+              icon: setting.icon,
+              title: tr(context, setting.title),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AdminPanelScreen(page: setting.page, title: setting.title),
+                ),
+              ),
+            ),
+        ],
         if (!(user?.isOwner ?? true))
           Padding(
             padding: const EdgeInsets.all(10),

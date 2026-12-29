@@ -25,14 +25,15 @@ use Illuminate\Support\Facades\Route;
 | Documented in docs/API.md.
 */
 Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (): void {
-    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login:')->name('login');
 
     Route::middleware(['auth:sanctum', 'staff', 'throttle:300,1'])->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
 
+        // Its own count (the last part): limits without a name share one count, which the live orders use up
         Route::post('/admin/login-link', [AdminLoginLinkController::class, 'store'])
-            ->middleware(['owner', 'throttle:6,1'])->name('admin.login-link');
+            ->middleware(['owner', 'throttle:30,1,login-link:'])->name('admin.login-link');
 
         Route::get('/live', LiveController::class)->name('live');
 
@@ -49,6 +50,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('permission:orders.cancel')->name('orders.cancel');
         Route::middleware('permission:orders.status')->group(function (): void {
             Route::post('/orders/{order}/accept', [OrderController::class, 'accept'])->name('orders.accept');
+            Route::put('/orders/{order}/arrival', [OrderController::class, 'arrival'])->name('orders.arrival');
             Route::post('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
             Route::post('/waiter-calls/{waiterCall}/handle', [WaiterCallController::class, 'handle'])->name('waiter-calls.handle');
             Route::put('/settings/receiving', [ReceivingController::class, 'update'])->name('receiving.update');
@@ -99,7 +101,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
         // «لوحة الأدمن»: the owner. The app no longer asks for the password again (BRIEF 8.20); the two unlock routes stay
         // for older builds, which do.
         Route::middleware('owner')->prefix('admin')->name('admin.')->group(function (): void {
-            Route::post('/unlock', [UnlockController::class, 'store'])->middleware('throttle:10,1')->name('unlock');
+            Route::post('/unlock', [UnlockController::class, 'store'])->middleware('throttle:10,1,unlock:')->name('unlock');
             Route::delete('/unlock', [UnlockController::class, 'destroy'])->name('lock');
 
             Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');

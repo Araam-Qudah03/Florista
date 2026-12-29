@@ -42,7 +42,7 @@ Route::post('/orders/sign-out', [OrderController::class, 'signOut'])->name('orde
 
 // "Call the waiter" from a table session
 Route::get('/waiter-calls/status', [WaiterCallController::class, 'status'])->name('waiter.status');
-Route::post('/waiter-calls', [WaiterCallController::class, 'store'])->middleware('throttle:10,1')->name('waiter.store');
+Route::post('/waiter-calls', [WaiterCallController::class, 'store'])->middleware('throttle:10,1,waiter:')->name('waiter.store');
 
 // «طرق الطلب» on the home page: remember delivery or pickup for checkout, then open the menu
 Route::get('/order/{channel}', function (Request $request, string $channel) {
@@ -58,7 +58,7 @@ Route::get('/storefront/locale/toggle', [LocaleController::class, 'toggle']);
 // Cart (session) for the menu, the item sheet and the home page
 Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(function (): void {
     Route::get('/', 'show')->name('show');
-    Route::post('/lines', 'store')->middleware('throttle:120,1')->name('lines.store');
+    Route::post('/lines', 'store')->middleware('throttle:120,1,cart:')->name('lines.store');
     Route::patch('/lines/{key}', 'update')->name('lines.update');
     Route::delete('/lines/{key}', 'destroy')->name('lines.destroy');
     Route::post('/products/{product}/decrement', 'decrement')->whereNumber('product')->name('products.decrement');
@@ -93,4 +93,4 @@ Route::prefix('ops')->name('ops.')->middleware('ops.arabic')->group(function ():
 Route::get('/admin-language', LanguageController::class)->middleware(['auth', 'staff'])->name('admin.language');
 
 // One-time link from the dashboard app: 60 seconds, single use, owners only
-Route::get('/app-login/{token}', AdminAppLoginController::class)->middleware('throttle:10,1')->name('admin.app-login');
+Route::get('/app-login/{token}', AdminAppLoginController::class)->middleware('throttle:30,1,app-login:')->name('admin.app-login');

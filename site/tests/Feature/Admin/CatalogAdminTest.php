@@ -2,8 +2,9 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Filament\Resources\Products\Pages\ListProducts;
+use App\Filament\Resources\Products\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\CatalogSeeder;
@@ -19,13 +20,14 @@ class CatalogAdminTest extends AdminTestCase
         $this->seed(CatalogSeeder::class);
     }
 
-    public function test_the_owner_adds_a_product_with_options_and_it_shows_on_the_menu(): void
+    public function test_the_owner_edits_everything_of_a_product_and_it_shows_on_the_menu(): void
     {
         $this->asOwner();
         $category = Category::where('visible', true)->orderBy('sort')->first();
+        $new = Product::factory()->create(['category_id' => $category->id]);
         $undoFake = Repeater::fake();
 
-        Livewire::test(CreateProduct::class)
+        Livewire::test(EditProduct::class, ['record' => $new->id])
             ->fillForm([
                 'name_ar' => 'باقة تجربة',
                 'name_en' => 'Test bouquet',
@@ -43,7 +45,7 @@ class CatalogAdminTest extends AdminTestCase
                     ],
                 ]],
             ])
-            ->call('create')
+            ->call('save')
             ->assertHasNoFormErrors();
 
         $undoFake();
@@ -53,6 +55,15 @@ class CatalogAdminTest extends AdminTestCase
         $this->assertTrue($product->optionGroups->first()->required);
 
         $this->get('/menu')->assertSee('باقة تجربة');
+    }
+
+    public function test_products_are_not_added_in_the_web_admin(): void
+    {
+        $this->asOwner();
+
+        $this->assertFalse(ProductResource::canCreate());
+        Livewire::test(ListProducts::class)->assertOk()->assertSee(__('admin.product.add_in_app'))->assertActionDoesNotExist('create');
+        $this->get('/admin/products/create')->assertNotFound();
     }
 
     public function test_a_price_change_reaches_the_menu_and_the_cart(): void

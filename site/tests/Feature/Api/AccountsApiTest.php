@@ -32,7 +32,17 @@ class AccountsApiTest extends TestCase
     public function test_the_signed_in_admin_opens_the_panel_directly_and_nobody_else(): void
     {
         $this->getJson('/api/v1/admin/accounts')->assertUnauthorized();
-        $this->withToken($this->token)->getJson('/api/v1/admin/accounts')->assertOk()->assertJsonCount(12, 'permissions');
+        $this->withToken($this->token)->getJson('/api/v1/admin/accounts')->assertOk()->assertJsonCount(11, 'permissions');
+    }
+
+    public function test_the_settings_open_while_the_app_keeps_refreshing_the_orders(): void
+    {
+        $this->withToken($this->token);
+        for ($i = 0; $i < 15; $i++) {
+            $this->getJson('/api/v1/live')->assertOk();
+        }
+
+        $this->postJson('/api/v1/admin/login-link')->assertCreated();
     }
 
     public function test_older_builds_can_still_unlock_and_lock(): void

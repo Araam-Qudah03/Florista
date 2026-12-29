@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../api/admin_models.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/arrival_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/order_actions.dart';
 import 'receipt_screen.dart';
@@ -37,6 +39,15 @@ class _OrderScreenState extends State<OrderScreen> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
+  }
+
+  Future<void> _changeArrival(Order order) async {
+    final minutes = await askArrival(context, order);
+    if (minutes == null || !mounted) return;
+    final error = await AppScope.read(context).setArrival(order, minutes);
+    if (!mounted) return;
+    toast(context, error ?? tr(context, 'arrival_saved'));
+    await _load();
   }
 
   @override
@@ -89,6 +100,15 @@ class _OrderScreenState extends State<OrderScreen> {
         ],
       ),
       ArrivalLine(order),
+      if (order.channel == 'delivery' && order.isOpen && !order.isPending && (state.user?.can(Can.ordersStatus) ?? false))
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: state.busy.contains(order.reference) ? null : () => _changeArrival(order),
+            icon: const Icon(Icons.schedule),
+            label: Text(tr(context, 'arrival_change')),
+          ),
+        ),
       const SizedBox(height: 12),
       _Section(tr(context, 'customer'), [
         Row(
@@ -132,12 +152,7 @@ class _OrderScreenState extends State<OrderScreen> {
             if ((order.address![key] ?? '').toString().isNotEmpty) _Row(tr(context, key), '${order.address![key]}'),
           if (order.address!['distance_km'] != null) _Row(tr(context, 'distance'), '${order.address!['distance_km']} ${tr(context, 'km')}'),
           const SizedBox(height: 8),
-          if (order.address!['map_url'] != null)
-            OutlinedButton.icon(
-              onPressed: () => launchUrl(Uri.parse(order.address!['map_url']), mode: LaunchMode.externalApplication),
-              icon: const Icon(Icons.map),
-              label: Text(tr(context, 'open_map')),
-            ),
+          CustomerMapButton(order),
         ]),
       _Section(tr(context, 'items'), [
         for (final line in order.lines)

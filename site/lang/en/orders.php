@@ -38,6 +38,7 @@ return [
     'prep' => 'Expected preparation time',
     'arrival' => 'Expected arrival',
     'arrival_between' => 'between :from and :to',
+    'arrival_about' => 'about :time',
     'arrival_wait' => 'Counted from the moment the shop confirms your order.',
     'arrival_left' => 'About :m left',
     'arrival_late' => 'Your order is later than expected. Call the shop if you would like to ask about it.',

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/models.dart';
 import '../l10n.dart';
@@ -71,6 +72,40 @@ class ArrivalLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens the customer's place in the phone's maps.
+class CustomerMapButton extends StatelessWidget {
+  const CustomerMapButton(this.order, {super.key});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = Uri.tryParse('${order.address?['map_url'] ?? ''}');
+    if (url == null || !url.hasScheme) return const SizedBox.shrink();
+    final km = order.address!['distance_km'];
+
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: () => openLink(context, url),
+        icon: const Icon(Icons.location_on),
+        label: Text([tr(context, 'customer_map'), if (km != null) '$km ${tr(context, 'km')}'].join(' · ')),
+      ),
+    );
+  }
+}
+
+/// Opens a link outside the app, and says so when the phone has nothing to open it with.
+Future<void> openLink(BuildContext context, Uri url) async {
+  var opened = false;
+  try {
+    opened = await launchUrl(url, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    // Reported below
+  }
+  if (!opened && context.mounted) toast(context, tr(context, 'link_failed'));
 }
 
 /// Baianati's logo at the end of a screen, straight on the app's light background.

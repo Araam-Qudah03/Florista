@@ -89,7 +89,7 @@
               @if ($o->channel !== OrderChannel::Pickup) {{ $o->placeLabel() }} @endif
             </p>
             @if ($arrival = $o->arrivalLabel())
-              <p @class(['due', 'late' => $o->isLate()])>@if ($o->express)<span class="express">⚡ {{ __('checkout.fast') }}</span>@endif {{ __('ops.arrival') }}: <b>{{ $arrival }}</b></p>
+              <p @class(['due', 'late' => $o->isLate()])>@if ($o->express)<span class="express">⚡ {{ __('admin.fast') }}</span>@endif {{ __('ops.arrival') }}: <b>{{ $arrival }}</b></p>
             @endif
             <p class="pay">{{ $o->payment_method->label() }}@if ($o->payment_method === PaymentMethod::Cliq) · <span class="warn">{{ $o->payment_status->label() }}</span>@endif</p>
             <ul class="items">
@@ -155,7 +155,7 @@
           @endif
           @if ($d->channel === OrderChannel::Delivery)
             <div><dt>{{ __('ops.address') }}</dt><dd>{{ collect([$d->address['building'] ?? '', $d->address['street'] ?? '', __('checkout.apartment').' '.($d->address['apartment'] ?? ''), __('checkout.floor').' '.($d->address['floor'] ?? '')])->filter()->implode('، ') }}@if (! empty($d->address['directions']))<br><small>{{ $d->address['directions'] }}</small>@endif</dd></div>
-            <div><dt>{{ __('ops.distance') }}</dt><dd>{{ (float) $d->distance_km }} {{ __('ops.km') }}@if ($d->express) · ⚡ {{ __('checkout.fast') }}@endif</dd></div>
+            <div><dt>{{ __('ops.distance') }}</dt><dd>{{ (float) $d->distance_km }} {{ __('ops.km') }}@if ($d->express) · ⚡ {{ __('admin.fast') }}@endif</dd></div>
             @if ($d->arrivalLabel())<div><dt>{{ __('ops.arrival') }}</dt><dd>{{ $d->arrivalLabel() }}</dd></div>@endif
           @endif
           <div><dt>{{ __('ops.payment') }}</dt><dd>{{ $d->payment_method->label() }}@if ($d->payment_status !== \App\Enums\PaymentStatus::Unpaid) · <span class="warn">{{ $d->payment_status->label() }}</span>@endif</dd></div>

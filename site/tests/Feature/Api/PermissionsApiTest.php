@@ -52,7 +52,6 @@ class PermissionsApiTest extends TestCase
             'close day' => [Permission::OrdersStatus, 'post', 'bookings/blocks', ['date' => '{day}']],
             'products' => [Permission::ProductsView, 'get', 'products', []],
             'one product' => [Permission::ProductsView, 'get', 'products/{product}', []],
-            'add product' => [Permission::ProductsAdd, 'post', 'products', ['name_ar' => 'ورد', 'category_id' => '{category}', 'client_key' => '5f0f0b0e-0000-4000-8000-000000000001']],
             'texts' => [Permission::ProductsEdit, 'put', 'products/{product}', ['name_ar' => 'جديد']],
             'price' => [Permission::ProductsPrice, 'put', 'products/{product}', ['price' => 9]],
             'old price' => [Permission::ProductsPrice, 'put', 'products/{product}', ['old_price' => 900]],

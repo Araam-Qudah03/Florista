@@ -12,6 +12,7 @@
   <div class="row-body">
     <h3>{{ $product->tr('name') }}</h3>
     <span class="row-price">@include('partials.price', ['product' => $product])</span>
+    @if ($orderable && in_array($category->id, config('shop.booking_categories'), true))<a class="row-book" href="{{ route('booking', $product) }}">{{ __('shop.book_short') }}</a>@endif
     @if ($product->tr('description'))<p>{{ $product->tr('description') }}</p>@endif
   </div>
 </article>
