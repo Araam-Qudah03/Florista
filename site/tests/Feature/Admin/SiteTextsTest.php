@@ -4,10 +4,13 @@ namespace Tests\Feature\Admin;
 
 use App\Filament\Pages\Settings\HomeSettings;
 use App\Filament\Pages\Settings\TextSettings;
+use App\Models\Booking;
 use App\Models\Category;
 use App\Models\ChangeLog;
 use App\Models\Product;
 use App\Shop\Bookings;
+use App\Shop\MenuText;
+use App\Shop\Money;
 use App\Shop\ShopSettings;
 use App\Shop\SiteTexts;
 use Livewire\Livewire;
@@ -45,6 +48,37 @@ class SiteTextsTest extends AdminTestCase
 
         $this->assertSame('توصيل فوري', __('checkout.pickup', [], 'ar'));
         $this->assertSame('رقم الهاتف', __('checkout.phone', [], 'ar'));
+    }
+
+    public function test_the_shop_name_counts_clock_and_form_errors_are_in_the_same_list(): void
+    {
+        $this->asOwner();
+        $page = Livewire::test(TextSettings::class);
+
+        foreach ([
+            'setting.name' => 'ورد فلوريستا', 'setting.policies.wrong_order' => 'راسلنا خلال ساعة', 'story.stage.text.title' => 'فلوريستا',
+            'words.instagram' => 'إنستغرام', 'words.count.two' => 'قطعتان', 'words.pm' => 'مساءً', 'shop.jod' => 'دينار',
+            'validation.required' => 'نسيت :attribute.',
+        ] as $key => $text) {
+            $page->filterTable('group', explode('.', $key)[0])->searchTable(SiteTexts::all()[$key]['ar'])->callTableAction('editText', TextSettings::recordKey($key), ['ar' => $text])->assertHasNoTableActionErrors();
+        }
+
+        $this->get('/home')->assertOk()->assertSee('ورد فلوريستا')->assertSee('إنستغرام')->assertSee('<h1 class="fl-word">فلوريستا</h1>', false);
+        $this->get('/terms')->assertOk()->assertSee('راسلنا خلال ساعة');
+        app()->setLocale('ar');
+        $this->assertSame(['قطعتان', '6:05 مساءً', '3.00 دينار'], [MenuText::count(2), Booking::timeLabel('18:05'), Money::format(3)]);
+        $this->assertSame('نسيت الاسم.', __('validation.required', ['attribute' => 'الاسم']));
+
+        SiteTexts::save('setting.name', []);
+        $this->assertSame('أزهار فلوريستا', config('shop.name.ar'));
+        $this->assertFalse(SiteTexts::all()['setting.name']['changed']);
+    }
+
+    public function test_every_text_has_both_languages(): void
+    {
+        $optional = fn (string $key): bool => str_contains($key, 'order_popup');
+
+        $this->assertSame([], array_keys(array_filter(SiteTexts::all(), fn (array $text, string $key): bool => ! $optional($key) && ($text['ar'] === '' || $text['en'] === ''), ARRAY_FILTER_USE_BOTH)));
     }
 
     public function test_a_text_keeps_the_parts_the_site_fills_in(): void

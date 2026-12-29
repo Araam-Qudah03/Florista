@@ -95,10 +95,10 @@ class _OrderScreenState extends State<OrderScreen> {
         children: [
           StatusChip(order),
           Chip2(order.channelLabel, color: Brand.amber),
-          if (order.createdAt != null)
-            Text('${clock(order.createdAt)} · ${waited(order.createdAt, state.locale)}', style: const TextStyle(color: Brand.stone)),
+          if (order.createdAt != null) Text(waited(order.createdAt, state.locale), style: const TextStyle(color: Brand.stone)),
         ],
       ),
+      OrderDate(order),
       ArrivalLine(order),
       if (order.channel == 'delivery' && order.isOpen && !order.isPending && (state.user?.can(Can.ordersStatus) ?? false))
         Align(
@@ -230,7 +230,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          [if (change.at != null) clock(change.at!), if (change.by != null) change.by!].join(' · '),
+                          [if (change.at != null) dateTimeText(change.at, state.locale), if (change.by != null) change.by!].join(' · '),
                           style: const TextStyle(color: Brand.stone),
                         ),
                         if (change.reason != null) Text(change.reason!, style: const TextStyle(color: Brand.red)),

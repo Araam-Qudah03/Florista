@@ -37,7 +37,7 @@
     <div class="fl-garden-frame" aria-hidden="true">
       <img class="fl-garden" src="{{ asset($sg['garden']) }}" alt="" fetchpriority="high" decoding="async">
     </div>
-    <h1 class="fl-word">FLORISTA</h1>
+    <h1 class="fl-word">{{ $tx($stageText['title'] ?? null) }}</h1>
     <img class="fl-hero" src="{{ asset($sg['hero']) }}" srcset="{{ asset($sg['hero_small']) }} 820w, {{ asset($sg['hero']) }} 1536w" sizes="(max-width: 760px) 136vw, 68vw" alt="{{ $tx($sg['hero_alt'] ?? null) }}" fetchpriority="high">
     <img class="fl-macro" src="{{ asset($sg['macro']) }}" alt="" decoding="async">
     <div class="fl-title fl-composed">{{ $stageText['composed']['en'] ?? '' }}<span lang="ar">{{ $stageText['composed']['ar'] ?? '' }}</span></div>

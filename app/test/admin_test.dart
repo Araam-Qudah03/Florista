@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:florista_dashboard/api/admin_models.dart';
@@ -11,6 +10,7 @@ import 'package:florista_dashboard/l10n_admin.dart';
 import 'package:florista_dashboard/screens/admin/accounts_screen.dart';
 import 'package:florista_dashboard/screens/admin/admin_drawer.dart';
 import 'package:florista_dashboard/screens/admin/changes_screen.dart';
+import 'package:florista_dashboard/screens/admin/messages_screen.dart';
 import 'package:florista_dashboard/screens/admin/product_form_screen.dart';
 import 'package:florista_dashboard/screens/admin/product_preview_screen.dart';
 import 'package:florista_dashboard/screens/admin/products_screen.dart';
@@ -19,6 +19,7 @@ import 'package:florista_dashboard/screens/admin/sales_screen.dart';
 import 'package:florista_dashboard/screens/admin_tab.dart';
 import 'package:florista_dashboard/state/app_state.dart';
 import 'package:florista_dashboard/theme.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -109,6 +110,82 @@ Future<void> settle(WidgetTester tester, [bool Function()? done]) async {
 bool shown(Finder finder) => finder.evaluate().isNotEmpty;
 
 void main() {
+  // The sound player's channels, which tests do not have
+  setUp(() {
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final name in [
+      'xyz.luan/audioplayers',
+      'xyz.luan/audioplayers.global',
+      'xyz.luan/audioplayers.global/events',
+      'xyz.luan/audioplayers/events/florista-alarm',
+    ]) {
+      messenger.setMockMethodCallHandler(MethodChannel(name), (_) async => null);
+    }
+  });
+
+  testWidgets('the admin reads a customer message and the reply is saved before WhatsApp opens', (tester) async {
+    final message = {
+      'id': 7,
+      'name': 'ليلى',
+      'phone': '0791234567',
+      'whatsapp': '962791234567',
+      'email': 'laila@example.com',
+      'message': 'هل يوجد توصيل؟',
+      'new': true,
+      'reply': null,
+      'created_at': '2026-12-27T18:54:00',
+    };
+    var fails = true;
+    final site = FakeSite(
+      (request) => switch (request.path) {
+        '/admin/messages' => (
+          200,
+          {
+            'data': [message],
+          },
+        ),
+        '/admin/messages/7/reply' when fails => (0, null),
+        '/admin/messages/7/reply' => (
+          200,
+          {
+            'data': {...message, 'new': false, 'reply': 'نعم', 'replied_by': 'رنا', 'replied_at': '2026-12-27T19:05:00'},
+          },
+        ),
+        // The live screen is not part of this test, and would start its timer
+        _ => (0, null),
+      },
+    );
+    await show(tester, site, account(Can.all, role: 'owner'), const MessagesScreen());
+    await settle(tester, () => shown(find.text('هل يوجد توصيل؟')));
+    expect(find.text('27/12/2026 – 6:54 م'), findsOneWidget);
+    expect(find.byIcon(Icons.call), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.reply));
+    await settle(tester);
+    await tester.tap(find.byIcon(Icons.chat_outlined));
+    await tester.pump();
+    expect(site.sent('PUT', '/admin/messages/7/reply'), isEmpty, reason: 'an empty reply is not sent');
+
+    await tester.enterText(find.byType(TextField), 'نعم');
+    await tester.tap(find.byIcon(Icons.chat_outlined));
+    await settle(tester);
+    expect(find.byType(TextField), findsOneWidget, reason: 'a failed save keeps the sheet and its text');
+
+    fails = false;
+    await tester.tap(find.byIcon(Icons.chat_outlined));
+    await settle(tester);
+    expect(site.sent('PUT', '/admin/messages/7/reply').last.data, {'reply': 'نعم'});
+    expect(find.byType(TextField), findsNothing);
+    expect(find.textContaining('رنا · 27/12/2026 – 7:05 م'), findsOneWidget);
+  });
+
+  test('a reply link carries the customer and the text', () {
+    final message = ContactMessage.fromJson({'id': 1, 'whatsapp': '962791234567', 'email': 'a@b.jo', 'locale': 'en'});
+    expect(message.whatsappLink('نعم & أهلاً').queryParameters['text'], 'نعم & أهلاً');
+    expect('${message.whatsappLink('x')}', startsWith('https://wa.me/962791234567?'));
+    expect('${message.emailLink('a b')}', 'mailto:a@b.jo?subject=Reply%20from%20Florista%20Flowers&body=a%20b');
+  });
+
   test('an account reads its permissions; an older site gives the old rights', () {
     final now = TeamUser.fromJson({
       'role': 'staff',
@@ -127,8 +204,8 @@ void main() {
     expect(AdminTab.showsFor(account([])), isFalse);
     expect(AdminTab.showsFor(account([Can.ordersView, Can.ordersStatus])), isFalse);
     expect(titles(account([Can.reviews])), ['reviews']);
-    expect(titles(account(Can.all)), ['products', 'cat_title', 'reviews', 'sales_title']);
-    expect(titles(account(Can.all, role: 'owner')), ['products', 'cat_title', 'reviews', 'sales_title']);
+    expect(titles(account(Can.all)), ['messages', 'products', 'cat_title', 'reviews', 'sales_title']);
+    expect(titles(account(Can.all, role: 'owner')), ['messages', 'products', 'cat_title', 'reviews', 'sales_title']);
   });
 
   test('a switch brings what it needs and takes what depends on it', () {
@@ -234,6 +311,24 @@ void main() {
             ],
           },
         ),
+        '/admin/messages' => (
+          200,
+          {
+            'data': [
+              {
+                'id': 1,
+                'name': 'ليلى عبد الرحمن أبو الهيجاء',
+                'phone': '0791234567',
+                'whatsapp': '962791234567',
+                'email': 'a-long-address@florista.test',
+                'message': 'هل يوجد توصيل إلى المفرق؟',
+                'new': true,
+                'reply': null,
+                'created_at': '2026-12-27T18:54:00',
+              },
+            ],
+          },
+        ),
         '/reviews' => (
           200,
           {
@@ -301,6 +396,7 @@ void main() {
       AccountFormScreen(permissions: permissions, account: Account.fromJson({'id': 1, 'role': 'owner', 'is_last_admin': true})),
       const ProductsScreen(),
       const ReviewsScreen(),
+      const MessagesScreen(),
       const SalesScreen(),
       const ChangesScreen(),
       const Scaffold(body: NothingAllowed()),
@@ -331,6 +427,7 @@ void main() {
     for (final title in [
       'accounts',
       'changes',
+      'messages',
       'products',
       'cat_title',
       'reviews',
@@ -347,8 +444,8 @@ void main() {
     expect(find.byType(AccountsScreen), findsOneWidget);
   });
 
-  testWidgets('the management tab shows the shop settings to the admin only', (tester) async {
-    for (final (role, found) in [('owner', findsOneWidget), ('staff', findsNothing)]) {
+  testWidgets('the management tab holds the messages and never the shop settings', (tester) async {
+    for (final role in ['owner', 'staff']) {
       await show(
         tester,
         FakeSite((_) => (200, {'data': [], 'permissions': []})),
@@ -356,10 +453,10 @@ void main() {
         const Scaffold(body: AdminTab()),
       );
       await tester.pumpAndSettle();
-      for (final title in ['set_delivery', 'set_bookings']) {
-        final text = find.text(tr(tester.element(find.byType(AdminTab)), title));
-        if (role == 'owner') await tester.scrollUntilVisible(text, 200);
-        expect(text, found, reason: '$role $title');
+      String word(String key) => tr(tester.element(find.byType(AdminTab)), key);
+      expect(find.text(word('messages')), findsOneWidget, reason: role);
+      for (final title in ['menu_settings', 'set_delivery', 'set_texts']) {
+        expect(find.text(word(title)), findsNothing, reason: '$role $title');
       }
       await tester.pumpWidget(const SizedBox());
     }

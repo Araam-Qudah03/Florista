@@ -83,6 +83,7 @@ A push for a new order triggers an early refresh.
   "pending": [ {Order} ],
   "working": [ {Order} ],
   "bookings_waiting": 1,
+  "messages_new": 2,
   "waiter_calls": [ {WaiterCall} ],
   "poll_seconds": 2,
   "server_time": "2026-12-23T18:42:05+03:00"
@@ -90,7 +91,7 @@ A push for a new order triggers an early refresh.
 ```
 
 `bookings_waiting` is the number of booking requests nobody answered yet (0 without `orders.view`). It is not part of
-the orders or their alarm.
+the orders or their alarm. `messages_new` counts the contact page messages nobody read yet (0 without `messages.manage`).
 
 `shop_status` is the shop status (see "Shop status" below). `receiving` stays for apps installed before it.
 
@@ -430,6 +431,7 @@ A refusal is `422` with `message` and `reason` (`taken`, `blocked`, `blocked_day
 | `products.hide` | hide and show a published product |
 | `categories.manage` | list, add, edit, show and hide categories; deleting stays with the owner |
 | `reviews.manage` | reviews |
+| `messages.manage` | customer messages: read, reply (only the owner deletes) |
 | `sales.view` | `/sales`, and the day's sales in `/orders/today` |
 
 A permission brings the one it needs (`orders.view` or `products.view`). Accounts and the change log are
@@ -448,6 +450,10 @@ No route needs the secret any more; the routes below need the owner's token.
 | PUT | `/admin/accounts/{id}` | the same without `password` |
 | PUT | `/admin/accounts/{id}/password` | `password`; signs the account out everywhere |
 | POST | `/admin/accounts/{id}/disable`, `/enable` | disabling signs out at once and stops pushes |
+| GET | `/admin/messages?status=&page=` | with `messages.manage`: contact page messages, newest first; `status`: `new`, `replied` or none. Each has `id`, `name`, `phone`, `whatsapp` (for wa.me, null without a phone), `email`, `message`, `locale`, `new`, `reply`, `replied_by`, `replied_at`, `created_at` |
+| POST | `/admin/messages/{id}/read` | marks it as read |
+| PUT | `/admin/messages/{id}/reply` | `reply` (up to 1000). Keeps the reply and marks the message as read. It sends nothing: the app opens WhatsApp or email with the text |
+| DELETE | `/admin/messages/{id}` | owner only: deletes it for good |
 | GET | `/admin/changes?page=` | who changed what and when; a password is only ever "changed" |
 
 The last active owner cannot be disabled, downgraded or deleted, and nobody disables or downgrades themselves (`422`).

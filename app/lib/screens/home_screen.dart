@@ -97,7 +97,14 @@ class _HomeScreenState extends State<HomeScreen> {
       if (AdminTab.showsFor(user))
         'admin': (
           body: const AdminTab(),
-          button: NavigationDestination(icon: const Icon(Icons.admin_panel_settings_outlined), label: tr(context, 'tab_admin')),
+          button: NavigationDestination(
+            icon: Badge(
+              isLabelVisible: (state.live?.messagesNew ?? 0) > 0,
+              label: Text('${state.live?.messagesNew ?? 0}'),
+              child: const Icon(Icons.admin_panel_settings_outlined),
+            ),
+            label: tr(context, 'tab_admin'),
+          ),
         ),
     };
     final names = tabs.keys.toList();
@@ -137,6 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
             status: state.live?.shopStatus,
             onTap: (user?.can(Can.ordersStatus) ?? false) ? () => showShopStatusSheet(context) : null,
           ),
+          if (state.updatedAt != null) _LastUpdate(at: state.updatedAt!, connected: !state.offline),
           if (state.offline) _Banner(tr(context, 'offline'), Brand.red),
           if (!state.push.available)
             _Banner(tr(context, 'push_off'), Brand.stone)
@@ -183,6 +191,43 @@ class _Banner extends StatelessWidget {
       style: const TextStyle(color: Brand.onRose, fontSize: 13),
     ),
   );
+}
+
+/// «متصل · آخر تحديث 2:48 م»: when the orders were last read from the site.
+class _LastUpdate extends StatelessWidget {
+  const _LastUpdate({required this.at, required this.connected});
+
+  final DateTime at;
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = connected ? Brand.sage : Brand.red;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+      child: Row(
+        children: [
+          Icon(Icons.circle, size: 10, color: color),
+          const SizedBox(width: 8),
+          // One line always: the largest text sizes stop here, so it does not push the orders off a small screen
+          Expanded(
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  '${tr(context, connected ? 'connected' : 'disconnected')} · ${tr(context, 'last_update')} ${clock(at, AppScope.of(context).locale)}',
+                  style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _LiveTab extends StatelessWidget {

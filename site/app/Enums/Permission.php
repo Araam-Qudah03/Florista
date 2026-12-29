@@ -20,6 +20,7 @@ enum Permission: string
     case ProductsHide = 'products.hide';
     case CategoriesManage = 'categories.manage';
     case ReviewsManage = 'reviews.manage';
+    case MessagesManage = 'messages.manage';
     case SalesView = 'sales.view';
 
     /**

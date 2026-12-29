@@ -16,6 +16,7 @@ class Can {
   static const productsHide = 'products.hide';
   static const categories = 'categories.manage';
   static const reviews = 'reviews.manage';
+  static const messages = 'messages.manage';
   static const sales = 'sales.view';
 
   static const all = [
@@ -30,6 +31,7 @@ class Can {
     productsHide,
     categories,
     reviews,
+    messages,
     sales,
   ];
 
@@ -290,4 +292,45 @@ class ChangeEntry {
   final String name;
   final List<String> fields;
   final DateTime? at;
+}
+
+/// A message from the site's contact page.
+class ContactMessage {
+  ContactMessage.fromJson(Map<String, dynamic> json)
+    : id = json['id'],
+      name = json['name'] ?? '',
+      phone = json['phone'],
+      whatsapp = json['whatsapp'],
+      email = json['email'] ?? '',
+      text = json['message'] ?? '',
+      locale = json['locale'] ?? 'ar',
+      isNew = json['new'] == true,
+      reply = json['reply'],
+      repliedBy = json['replied_by'],
+      repliedAt = _time(json['replied_at']),
+      createdAt = _time(json['created_at']);
+
+  final int id;
+  final String name;
+  final String? phone;
+
+  /// The number as wa.me wants it; null when the customer left no phone.
+  final String? whatsapp;
+  final String email;
+  final String text;
+  final String locale;
+  final bool isNew;
+  final String? reply;
+  final String? repliedBy;
+  final DateTime? repliedAt;
+  final DateTime? createdAt;
+
+  Uri whatsappLink(String reply) => Uri.parse('https://wa.me/$whatsapp?text=${Uri.encodeComponent(reply)}');
+
+  /// The subject is in the customer's language.
+  Uri emailLink(String reply) {
+    final subject = locale == 'en' ? 'Reply from Florista Flowers' : 'رد من أزهار فلوريستا';
+
+    return Uri.parse('mailto:$email?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(reply)}');
+  }
 }

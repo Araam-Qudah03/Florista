@@ -130,7 +130,10 @@ class _BookingScreenState extends State<BookingScreen> {
               Chip2(entry.label, color: statusColor(entry.status)),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('${entry.by ?? ''} ${day(entry.at)} ${clock(entry.at)}'.trim(), style: const TextStyle(color: Brand.stone)),
+                child: Text(
+                  '${entry.by ?? ''} ${dateTimeText(entry.at, AppScope.of(context).locale)}'.trim(),
+                  style: const TextStyle(color: Brand.stone),
+                ),
               ),
             ],
           ),

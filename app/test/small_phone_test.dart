@@ -273,6 +273,14 @@ void main() {
     expect(Order.fromJson({...json}..remove('delivery')).delivery, isNull);
   });
 
+  test('times are told with a 12-hour clock', () {
+    String at(int hour, [String locale = 'ar']) => clock(DateTime(2026, 12, 27, hour, 5), locale);
+
+    expect([at(0), at(9), at(12), at(18)], ['12:05 ص', '9:05 ص', '12:05 م', '6:05 م']);
+    expect([at(0, 'en'), at(18, 'en')], ['12:05 AM', '6:05 PM']);
+    expect(dateTimeText(DateTime(2026, 12, 7, 18, 54), 'ar'), '07/12/2026 – 6:54 م');
+  });
+
   test('a long wait is told in hours and days', () {
     String ago(Duration time) => waited(DateTime.now().subtract(time), 'ar');
 

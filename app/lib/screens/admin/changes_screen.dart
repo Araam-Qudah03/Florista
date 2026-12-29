@@ -22,7 +22,7 @@ class ChangesScreen extends StatelessWidget {
           title: Text('${entry.actionLabel} · ${entry.subjectLabel}: ${entry.name}', style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text(
             [
-              '${entry.by.isEmpty ? '—' : entry.by} · ${day(entry.at)} ${clock(entry.at)}',
+              '${entry.by.isEmpty ? '—' : entry.by} · ${dateTimeText(entry.at, AppScope.of(context).locale)}',
               if (entry.fields.isNotEmpty) entry.fields.join('، '),
             ].join('\n'),
             style: const TextStyle(color: Brand.stone, height: 1.5),

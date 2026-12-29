@@ -87,6 +87,7 @@ class OrderCard extends StatelessWidget {
                       Chip2(order.paymentMethodLabel, color: order.paymentStatus == 'awaiting_review' ? Brand.rose : Brand.stone),
                     ],
                   ),
+                  OrderDate(order),
                   ArrivalLine(order),
                   if (order.channel == 'delivery') ...[const SizedBox(height: 10), CustomerMapButton(order)],
                   const SizedBox(height: 10),

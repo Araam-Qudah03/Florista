@@ -92,9 +92,8 @@ class Booking extends Model
     public static function timeLabel(string $time, ?string $locale = null): string
     {
         $at = Carbon::createFromFormat('H:i', $time);
-        $arabic = ($locale ?? app()->getLocale()) === 'ar';
 
-        return $at->format('g:i').' '.($arabic ? ($at->hour < 12 ? 'ص' : 'م') : $at->format('A'));
+        return $at->format('g:i').' '.__($at->hour < 12 ? 'words.am' : 'words.pm', [], $locale);
     }
 
     public function whatsappUrl(?string $text = null): string

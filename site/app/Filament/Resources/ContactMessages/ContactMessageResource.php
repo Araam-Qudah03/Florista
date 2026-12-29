@@ -80,13 +80,13 @@ class ContactMessageResource extends Resource
                 TernaryFilter::make('read_at')->label(__('admin.contact.read'))->nullable(),
             ])
             ->recordActions([
-                ViewAction::make()->after(fn (ContactMessage $record) => $record->read_at ?? $record->update(['read_at' => now()])),
+                ViewAction::make()->after(fn (ContactMessage $record) => $record->markRead()),
                 Action::make('markRead')
                     ->label(__('admin.contact.mark_read'))
                     ->icon(Heroicon::OutlinedCheck)
                     ->visible(fn (ContactMessage $record): bool => $record->read_at === null)
                     ->authorize(fn (ContactMessage $record): bool => auth()->user()->can('update', $record))
-                    ->action(fn (ContactMessage $record) => $record->update(['read_at' => now()])),
+                    ->action(fn (ContactMessage $record) => $record->markRead()),
                 DeleteAction::make(),
             ]);
     }

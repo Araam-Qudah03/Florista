@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\AccountController;
 use App\Http\Controllers\Api\V1\Admin\ChangeLogController;
+use App\Http\Controllers\Api\V1\Admin\ContactMessageController;
 use App\Http\Controllers\Api\V1\Admin\UnlockController;
 use App\Http\Controllers\Api\V1\AdminLoginLinkController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -94,6 +95,14 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             Route::post('/{review}/approve', [ReviewController::class, 'approve'])->name('approve');
             Route::post('/{review}/hide', [ReviewController::class, 'hide'])->name('hide');
             Route::put('/{review}/reply', [ReviewController::class, 'reply'])->name('reply');
+        });
+
+        // Under /admin because the first app with them (1.4.0) asks there; the admin may let other accounts in
+        Route::middleware('permission:messages.manage')->prefix('admin/messages')->name('admin.messages.')->group(function (): void {
+            Route::get('/', [ContactMessageController::class, 'index'])->name('index');
+            Route::post('/{message}/read', [ContactMessageController::class, 'read'])->name('read');
+            Route::put('/{message}/reply', [ContactMessageController::class, 'reply'])->name('reply');
+            Route::delete('/{message}', [ContactMessageController::class, 'destroy'])->middleware('owner')->name('destroy');
         });
 
         Route::get('/sales', SalesController::class)->middleware('permission:sales.view')->name('sales');

@@ -8,6 +8,7 @@ use App\Http\Resources\V1\OrderResource;
 use App\Http\Resources\V1\UserResource;
 use App\Http\Resources\V1\WaiterCallResource;
 use App\Models\Booking;
+use App\Models\ContactMessage;
 use App\Shop\LiveOrders;
 use App\Shop\ShopStatus;
 use Illuminate\Http\JsonResponse;
@@ -35,6 +36,8 @@ class LiveController extends Controller
             ],
             // New booking requests to answer; not part of the orders or their alarm
             'bookings_waiting' => $request->user()->allows(Permission::OrdersView) ? Booking::waiting()->count() : 0,
+            // Contact page messages nobody read yet, for the accounts that may see them
+            'messages_new' => $request->user()->allows(Permission::MessagesManage) ? ContactMessage::whereNull('read_at')->count() : 0,
             'pending' => OrderResource::collection($pending),
             'working' => OrderResource::collection($working),
             'waiter_calls' => WaiterCallResource::collection($calls),

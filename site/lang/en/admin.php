@@ -262,6 +262,7 @@ return [
         'empty' => 'Leave it empty to go back to the original text.',
         'missing_parts' => 'These parts must stay in the text, because the site fills them in: :parts',
         'groups' => [
+            'setting' => 'Shop name, address and main texts',
             'shop' => 'Home and menu',
             'pages' => 'About, terms, privacy and contact',
             'checkout' => 'Cart and checkout',
@@ -269,6 +270,8 @@ return [
             'booking' => 'Booking',
             'loyalty' => 'Loyalty points',
             'story' => 'Home page story',
+            'words' => 'Common words (counts, clock, links)',
+            'validation' => 'Error messages in forms',
         ],
     ],
 
@@ -419,6 +422,7 @@ return [
         'products_hide' => 'Hide products',
         'categories_manage' => 'Manage categories (no deleting)',
         'reviews_manage' => 'Manage reviews',
+        'messages_manage' => 'Customer messages: read and reply',
         'sales_view' => 'See sales',
     ],
 
@@ -443,6 +447,7 @@ return [
             'order' => 'Order',
             'setting' => 'Setting',
             'booking' => 'Booking',
+            'contact_message' => 'Customer message',
             'booking_block' => 'Closed time',
             'option_value' => 'Product option',
             'category' => 'Category',

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
 import '../l10n.dart';
+import '../state/app_state.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -73,7 +74,7 @@ class _ArrivalSheetState extends State<_ArrivalSheet> {
                       style: const TextStyle(color: Brand.rose, fontSize: 30, fontWeight: FontWeight.w900),
                     ),
                     Text(
-                      '${tr(context, 'arrival')}: ${clock(DateTime.now().add(Duration(minutes: _minutes)))}',
+                      '${tr(context, 'arrival')}: ${clock(DateTime.now().add(Duration(minutes: _minutes)), AppScope.of(context).locale)}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w700),
                     ),

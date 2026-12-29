@@ -18,14 +18,17 @@ final class SiteTexts
     public const LOCALES = ['ar', 'en'];
 
     /** The storefront's lang files. */
-    private const GROUPS = ['shop', 'pages', 'checkout', 'orders', 'booking', 'loyalty'];
+    private const GROUPS = ['shop', 'pages', 'checkout', 'orders', 'booking', 'loyalty', 'words', 'validation'];
 
-    /** Texts with a place of their own: the shop's name and home page settings. */
-    private const ELSEWHERE = ['shop.tagline', 'shop.oc.'];
+    /** Not listed: the tagline and the occasions are settings; the custom validation messages are the admin's own forms. */
+    private const ELSEWHERE = ['shop.tagline', 'shop.oc.', 'validation.custom.'];
+
+    /** Texts kept as shop settings of their own (also on the settings pages): listed here too, saved there. */
+    private const SETTINGS = ['name', 'tagline', 'contact.address', 'policies.wrong_order', 'sales_units.order_popup.title', 'sales_units.order_popup.text'];
 
     /** The story texts the home page shows, as paths inside a scene, by the scene's layout. */
     private const STORY = [
-        'stage' => ['text.composed', 'text.bound', 'buttons.0.label'],
+        'stage' => ['text.title', 'text.composed', 'text.bound', 'buttons.0.label', 'stage.hero_alt'],
         'channels' => ['text.title', 'text.body'],
     ];
 
@@ -38,6 +41,17 @@ final class SiteTexts
     {
         $changed = self::changed();
         $texts = [];
+
+        foreach (self::settingOriginals() as $key => $original) {
+            $now = (array) config('shop.'.Str::after($key, 'setting.'));
+            $texts[$key] = [
+                'group' => 'setting',
+                'original' => $original,
+                'ar' => (string) ($now['ar'] ?? ''),
+                'en' => (string) ($now['en'] ?? ''),
+                'changed' => (string) ($now['ar'] ?? '') !== $original['ar'] || (string) ($now['en'] ?? '') !== $original['en'],
+            ];
+        }
 
         foreach (self::originals() as $key => $original) {
             $texts[$key] = [
@@ -59,6 +73,14 @@ final class SiteTexts
      */
     public static function save(string $key, array $values): void
     {
+        if ($original = self::settingOriginals()[$key] ?? null) {
+            ShopSettings::setMany(collect(self::LOCALES)->mapWithKeys(fn (string $locale): array => [
+                Str::after($key, 'setting.').'.'.$locale => trim((string) ($values[$locale] ?? '')) ?: $original[$locale],
+            ])->all());
+
+            return;
+        }
+
         $original = self::originals()[$key] ?? abort(404);
         $changed = self::changed();
 
@@ -130,6 +152,21 @@ final class SiteTexts
         }
 
         return $scene;
+    }
+
+    /**
+     * The setting texts as config/shop.php has them, under the values the admin saved.
+     *
+     * @return array<string, array{ar: string, en: string}>
+     */
+    private static function settingOriginals(): array
+    {
+        $config = require config_path('shop.php');
+
+        return collect(self::SETTINGS)->mapWithKeys(fn (string $path): array => ['setting.'.$path => [
+            'ar' => (string) Arr::get($config, $path.'.ar'),
+            'en' => (string) Arr::get($config, $path.'.en'),
+        ]])->all();
     }
 
     /**

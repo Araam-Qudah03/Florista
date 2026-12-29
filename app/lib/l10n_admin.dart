@@ -134,6 +134,19 @@ const adminStrings = <String, Map<String, String>>{
 
   // Reviews
   'reviews': {'ar': 'التقييمات', 'en': 'Reviews'},
+  'messages': {'ar': 'رسائل العملاء', 'en': 'Customer messages'},
+  'msg_none': {'ar': 'لا توجد رسائل', 'en': 'No messages'},
+  'msg_new': {'ar': 'جديدة', 'en': 'New'},
+  'msg_replied': {'ar': 'تم الرد', 'en': 'Replied'},
+  'msg_read': {'ar': 'تمت القراءة', 'en': 'Mark as read'},
+  'msg_write': {'ar': 'اكتب الرد أولاً.', 'en': 'Write the reply first.'},
+  'msg_whatsapp': {'ar': 'إرسال بواتساب', 'en': 'Send by WhatsApp'},
+  'msg_email': {'ar': 'إرسال بالبريد', 'en': 'Send by email'},
+  'msg_hint': {
+    'ar': 'يُفتح واتساب أو البريد والرد مكتوب فيه، ثم اضغط إرسال هناك.',
+    'en': 'WhatsApp or email opens with the reply written. Press send there.',
+  },
+  'msg_delete_ask': {'ar': 'ستُحذف الرسالة نهائياً. هل أنت متأكد؟', 'en': 'The message will be deleted for good. Are you sure?'},
   'reviews_none': {'ar': 'لا توجد تقييمات', 'en': 'No reviews'},
   'review_pending': {'ar': 'بانتظار الموافقة', 'en': 'Waiting'},
   'review_approved': {'ar': 'ظاهر', 'en': 'Approved'},

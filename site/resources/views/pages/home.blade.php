@@ -146,7 +146,7 @@
         <ul class="ow-list">
           <li><a class="ow-wa" href="{{ config('shop.contact.whatsapp') }}" target="_blank" rel="noopener">{!! $waIcon !!}<span>{{ __('shop.ow_wa') }}</span></a></li>
           <li><span class="ow-k">{{ __('shop.ow_call') }}</span>@foreach (config('shop.contact.phones') as $phone)<a href="tel:{{ $phone }}" dir="ltr">{{ $phone }}</a>@if (! $loop->last) · @endif @endforeach</li>
-          <li><a href="{{ config('shop.contact.instagram') }}" target="_blank" rel="noopener">Instagram</a> · <a href="{{ config('shop.contact.facebook') }}" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="{{ config('shop.contact.instagram') }}" target="_blank" rel="noopener">{{ __('words.instagram') }}</a> · <a href="{{ config('shop.contact.facebook') }}" target="_blank" rel="noopener">{{ __('words.facebook') }}</a></li>
           <li><span class="ow-k">{{ __('shop.ow_shop') }}</span>{{ config('shop.contact.address.'.$locale) }}</li>
         </ul>
         @if ($bookCats->isNotEmpty())

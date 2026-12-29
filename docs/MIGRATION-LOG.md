@@ -4443,3 +4443,73 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Push the working branch at the end of every step, so the laptop is never the only copy.
+
+## Step: Customer messages in the app, order date and 12-hour clock (2026-12-29)
+
+### Prompt (copied in full)
+
+> لوحة الادمن والتعديلات ع الابلكيشن بدي اعدل اخحر تعديلات
+>
+> بدي الوقت يبين صباحا ومساء
+> وتاريخ الطلب
+>  وكونه فيه بالويب اتصل بنا بدي ع الابلكيشن رسائل العملاء يقدر الادمن يرد ع العملاء ويتواصل معهم من الابلكيشين
+>
+> يلي بالصور اخر تحديث وتاريخ الطلب
+> ونظام الوقت 12 ساعه
+
+(With two photos of another shop's app, as a sample of the "last update" line and the order date. Only the idea was used.)
+
+### What was produced (decision: BRIEF 8.35)
+- Site: reply columns on `contact_messages`, `Api/V1/Admin/ContactMessageController` (`docs/API.md`), `messages_new` in `/live`.
+- App 1.4.0: `messages_screen.dart`, `OrderDate`, `clock()` and `dateTimeText()` in `widgets/common.dart`, the last update line on the home screen.
+- Tests: `ContactMessagesApiTest`, the messages screen with a failed save, the clock at midnight and noon.
+
+### Problems and fixes
+- The new line on the home screen pushed the content off a 320-pixel phone with the largest text. It now stays on one small line; the small-phone tests found it.
+
+### For the next shop's migration
+- Start with one 12-hour date helper for the app.
+- Put the contact messages in the app together with the reviews; the two screens work the same way.
+
+## Step: A field for every website text (2026-12-29)
+
+### Prompt (copied in full)
+
+> اي تعديل باي مكان داخل الويب سايت شوووووو ما كان من نصوص اضف ليه خانات اقدر اعدلها بلوحة الادمن بس
+
+### What was produced (decision: BRIEF 8.36)
+- Every view and class of the storefront was searched for words written directly in the code; they moved to `lang/…/words.php`.
+- `SiteTexts` also lists the texts kept as shop settings (saved in their own setting) and the form error messages.
+- A test checks that every text in the list has both languages.
+
+### For the next shop's migration
+- Write no word directly in a view or a class, from the first page on. Then the admin's text list is complete by itself.
+
+## Step: Web changes removed, app only (2026-12-29)
+
+### Prompt (copied in full)
+
+> اعملها
+
+> لا لا شيلهاااااااااا التعديلات يلي طلبتها منك بس ع الابلكيشن بس
+
+### What was produced (decision: BRIEF 8.37)
+- The "page not found" page was made after the first message and removed after the second, with its texts and route.
+- The site's dates and times are back as they were; the 12-hour clock and the order date are in the app only.
+- The API for customer messages stays, because the app needs it. The admin's text fields stay (asked for separately).
+
+### For the next shop's migration
+- When a request says "in the app", change the app only, and ask before the same change goes to the site.
+
+## Step: Messages for management accounts, no settings in «الإدارة» (2026-12-29)
+
+### Prompt (copied in full)
+
+> لا تمام خليهل بس رسائل العملاء مش موجوده بلوحة الادمن والاداراه الاداره مبدي تظهرلها اعدادات المحل
+
+### What was produced (decision: BRIEF 8.38)
+- Permission `messages.manage`, checked by the site on every request; the message routes keep their address for app 1.4.0.
+- App 1.4.1: messages first in both menus, and the shop's settings only in the admin's menu.
+
+### For the next shop's migration
+- Give every tool in the app its own permission from the start, also when only the admin uses it at first.

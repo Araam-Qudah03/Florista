@@ -210,6 +210,20 @@ class ApiClient {
   Future<ShopReview> replyToReview(int id, String reply) async =>
       ShopReview.fromJson(_map((await _send(() => _dio.put('/reviews/$id/reply', data: {'reply': reply})))['data']));
 
+  Future<PageOf<ContactMessage>> messages({String? status, int page = 1}) async {
+    final data = await _send(() => _dio.get('/admin/messages', queryParameters: {'page': page, 'status': ?status}));
+
+    return PageOf([for (final row in data['data'] as List) ContactMessage.fromJson(_map(row))], (data['meta']?['last_page'] ?? 1) > page);
+  }
+
+  Future<ContactMessage> readMessage(int id) async =>
+      ContactMessage.fromJson(_map((await _send(() => _dio.post('/admin/messages/$id/read')))['data']));
+
+  Future<ContactMessage> replyToMessage(int id, String reply) async =>
+      ContactMessage.fromJson(_map((await _send(() => _dio.put('/admin/messages/$id/reply', data: {'reply': reply})))['data']));
+
+  Future<void> deleteMessage(int id) => _send(() => _dio.delete('/admin/messages/$id'));
+
   Future<SalesData> sales(int days) async =>
       SalesData.fromJson(_map(await _send(() => _dio.get('/sales', queryParameters: {'days': days}))));
 

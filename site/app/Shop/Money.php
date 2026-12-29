@@ -16,6 +16,6 @@ class Money
     {
         $locale = $locale ?? app()->getLocale();
 
-        return number_format(self::round($amount), 2, '.', '').' '.($locale === 'en' ? 'JOD' : 'د.أ');
+        return number_format(self::round($amount), 2, '.', '').' '.__('shop.jod', [], $locale);
     }
 }

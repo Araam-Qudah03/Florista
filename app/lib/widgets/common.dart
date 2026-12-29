@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api/models.dart';
 import '../l10n.dart';
+import '../state/app_state.dart';
 import '../theme.dart';
 
 /// Status colours in the admin's spirit: new = rose, in progress = blue-ish, ready = green, closed = grey/red.
@@ -108,6 +109,35 @@ Future<void> openLink(BuildContext context, Uri url) async {
   if (!opened && context.mounted) toast(context, tr(context, 'link_failed'));
 }
 
+/// The day and time an order was placed.
+class OrderDate extends StatelessWidget {
+  const OrderDate(this.order, {super.key});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    if (order.createdAt == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.calendar_today_outlined, size: 18, color: Brand.stone),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${tr(context, 'order_date')}: ${dateTimeText(order.createdAt, AppScope.of(context).locale)}',
+              style: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Baianati's logo at the end of a screen, straight on the app's light background.
 class MadeBy extends StatelessWidget {
   const MadeBy({super.key});
@@ -162,9 +192,20 @@ class EmptyNote extends StatelessWidget {
   );
 }
 
-String clock(DateTime? time) => time == null ? '' : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+/// 6:54 م
+String clock(DateTime? time, String locale) {
+  if (time == null) return '';
+  final half = time.hour < 12 ? (locale == 'en' ? 'AM' : 'ص') : (locale == 'en' ? 'PM' : 'م');
 
-/// 2026-12-26
+  return '${(time.hour + 11) % 12 + 1}:${time.minute.toString().padLeft(2, '0')} $half';
+}
+
+/// 27/12/2026 – 6:54 م
+String dateTimeText(DateTime? time, String locale) => time == null
+    ? ''
+    : '${time.day.toString().padLeft(2, '0')}/${time.month.toString().padLeft(2, '0')}/${time.year} – ${clock(time, locale)}';
+
+/// 2026-12-26, as the site's API writes a date
 String day(DateTime? time) =>
     time == null ? '' : '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')}';
 

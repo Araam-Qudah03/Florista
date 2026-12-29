@@ -257,6 +257,7 @@ class LiveData {
       calls = ((json['waiter_calls'] as List?) ?? []).map((c) => WaiterCall.fromJson(c)).toList(),
       user = json['user'] is Map ? TeamUser.fromJson(Map<String, dynamic>.from(json['user'] as Map)) : null,
       bookingsWaiting = (json['bookings_waiting'] as num?)?.toInt(),
+      messagesNew = (json['messages_new'] as num?)?.toInt() ?? 0,
       pollSeconds = json['poll_seconds'] ?? 5;
 
   final bool receiving;
@@ -270,6 +271,9 @@ class LiveData {
 
   /// Booking requests nobody answered yet; null from a site without bookings.
   final int? bookingsWaiting;
+
+  /// Contact messages nobody read yet; the site sends 0 to an account that may not see them.
+  final int messagesNew;
   final int pollSeconds;
 }
 

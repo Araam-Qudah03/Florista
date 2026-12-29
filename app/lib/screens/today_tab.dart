@@ -174,7 +174,10 @@ class _OrderRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 5),
-          Text('${clock(order.createdAt)}  ${order.customerName}، ${order.channelLabel}', style: const TextStyle(color: Brand.stone)),
+          Text(
+            '${clock(order.createdAt, AppScope.of(context).locale)}  ${order.customerName}، ${order.channelLabel}',
+            style: const TextStyle(color: Brand.stone),
+          ),
         ],
       ),
     ),

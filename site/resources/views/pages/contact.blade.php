@@ -20,7 +20,7 @@
       <div class="pg-card pg-line"><span>{{ __('pages.contact.location') }}</span><b>{{ config('shop.contact.address.'.app()->getLocale()) }}</b></div>
       <div class="pg-card">
         <span class="pg-k">{{ __('pages.contact.social') }}</span>
-        <p class="pg-social"><a href="{{ config('shop.contact.instagram') }}" target="_blank" rel="noopener">Instagram</a><a href="{{ config('shop.contact.facebook') }}" target="_blank" rel="noopener">Facebook</a></p>
+        <p class="pg-social"><a href="{{ config('shop.contact.instagram') }}" target="_blank" rel="noopener">{{ __('words.instagram') }}</a><a href="{{ config('shop.contact.facebook') }}" target="_blank" rel="noopener">{{ __('words.facebook') }}</a></p>
       </div>
     </div>
 

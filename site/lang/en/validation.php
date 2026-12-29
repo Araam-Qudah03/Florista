@@ -198,7 +198,9 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'email' => 'email',
+    ],
 
     'custom' => [
         'name_ar' => ['unique' => 'This Arabic name is already used by another category.'],

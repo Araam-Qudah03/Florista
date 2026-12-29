@@ -7,20 +7,21 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'admin/admin_drawer.dart';
+import 'admin/messages_screen.dart';
 import 'admin/products_screen.dart';
 import 'admin/reviews_screen.dart';
 import 'admin/sales_screen.dart';
-import 'admin_panel_screen.dart';
 import 'categories_screen.dart';
 
-/// The "الإدارة" tab: only the tools this account may use, each a native screen. Hidden when there are none.
+/// The "الإدارة" tab: only the tools this account may use, each a native screen. Hidden when there are none. The shop's
+/// settings are not here: they are in «لوحة الأدمن», the admin's menu behind the three lines.
 class AdminTab extends StatelessWidget {
   const AdminTab({super.key});
 
   static bool showsFor(TeamUser? user) => user != null && tools(user).isNotEmpty;
 
   static List<({String title, IconData icon, WidgetBuilder screen})> tools(TeamUser user) => [
+    if (user.can(Can.messages)) (title: 'messages', icon: Icons.mail_outline, screen: (_) => const MessagesScreen()),
     if (user.can(Can.productsView)) (title: 'products', icon: Icons.local_florist_outlined, screen: (_) => const ProductsScreen()),
     if (user.isOwner || user.can(Can.categories))
       (title: 'cat_title', icon: Icons.category_outlined, screen: (_) => const CategoriesScreen()),
@@ -39,29 +40,10 @@ class AdminTab extends StatelessWidget {
           ToolCard(
             icon: tool.icon,
             title: tr(context, tool.title),
+            count: tool.title == 'messages' ? AppScope.of(context).live?.messagesNew ?? 0 : 0,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: tool.screen)),
           ),
         ToolCard(icon: Icons.public, title: tr(context, 'website'), onTap: () => openLink(context, Uri.parse('${AppConfig.apiBase}/home'))),
-        // The shop's settings, in sight and not only behind the three lines
-        if (user?.isOwner ?? false) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
-            child: Text(
-              tr(context, 'menu_settings'),
-              style: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w900, fontSize: 18),
-            ),
-          ),
-          for (final setting in AdminDrawer.settings)
-            ToolCard(
-              icon: setting.icon,
-              title: tr(context, setting.title),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AdminPanelScreen(page: setting.page, title: setting.title),
-                ),
-              ),
-            ),
-        ],
         if (!(user?.isOwner ?? true))
           Padding(
             padding: const EdgeInsets.all(10),
@@ -75,11 +57,14 @@ class AdminTab extends StatelessWidget {
 
 /// A large row that opens a tool.
 class ToolCard extends StatelessWidget {
-  const ToolCard({super.key, required this.icon, required this.title, required this.onTap});
+  const ToolCard({super.key, required this.icon, required this.title, required this.onTap, this.count = 0});
 
   final IconData icon;
   final String title;
   final VoidCallback onTap;
+
+  /// How many wait for an answer; none shows no number.
+  final int count;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -90,7 +75,13 @@ class ToolCard extends StatelessWidget {
         minTileHeight: 84,
         leading: ArchIcon(icon, size: 48),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-        trailing: const Icon(Icons.chevron_right, color: Brand.stone),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (count > 0) Chip2('$count', color: Brand.rose, filled: true),
+            const Icon(Icons.chevron_right, color: Brand.stone),
+          ],
+        ),
         onTap: onTap,
       ),
     ),

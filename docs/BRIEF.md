@@ -484,3 +484,23 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 
 ### 8.34 WhatsApp number (2026-12-29, Baianati)
 - From: `wa.me/9620797359626` (the platform's link, with an extra zero, so it did not open a chat). To: `wa.me/962777388085` (0777388085), on every WhatsApp button. The admin can change it in «الموقع والتواصل». The two call numbers are unchanged.
+
+### 8.35 Customer messages in the app, order date, 12-hour clock (2026-12-29, Baianati)
+- **Messages.** From: messages from «اتصل بنا» could only be read in the web admin. To: «الإدارة» > «رسائل العملاء» in the app: read, reply, call, mark as read, delete, with the number of new ones on the tab. For the admin only, as on the web.
+- **Replies** are kept on the site with who wrote them and when, and in the change log. The site has no mail or WhatsApp service, so the app opens WhatsApp or email with the reply written and the admin presses send there. «تم الرد» means the reply was written, not that it was delivered.
+- **Clock.** From: 24-hour times (18:54). To: 12-hour times with ص/م (AM/PM in English), and dates as 27/12/2026 in the app only (8.37).
+- **Order date** («تاريخ الطلب») is on every order card and order page, and **«متصل · آخر تحديث»** is under the shop status.
+
+### 8.36 Every website text has a field in the admin (2026-12-29, Baianati)
+- From: «نصوص الموقع» held the texts of the pages, but not a few fixed words, the form error messages, the first scene's title, or the texts kept on other settings pages. To: all of them are in the same list, for the admin only: shop name, tagline, address, the wrong-order policy, the table pop-up, item counts, ص/م, the currency, Instagram / Facebook / WhatsApp, form errors and the picture description of the story.
+- Texts that belong to one item stay with it: product, option and category names (Products, Categories), occasions (home page settings), delivery areas (delivery settings), reward names (loyalty settings).
+- Not editable: Baianati's credit in the footer, pictures with writing in them (the logo), and the phone number example (07XXXXXXXX). The app's own texts and the team's screens are not website texts.
+
+### 8.37 The changes of 8.35 are for the app only (2026-12-29, Baianati)
+- The 12-hour clock and the date form of 8.35 were taken out of the web admin, the orders screen, the printed ticket and the customer's order pages, which look as before. The app keeps them. Arrival and booking times on the site were already 12-hour and stay so.
+- The "page not found" page was made and then removed on request.
+- The text fields of 8.36 stay: they were asked for the web admin.
+
+### 8.38 Messages for the management accounts, settings only in the admin menu (2026-12-29, Baianati)
+- **Messages.** From: for the admin only. To: also for a management account when the admin turns on «رسائل العملاء: القراءة والرد» in its permissions (off until then, like every permission). They come first in «الإدارة» and in «لوحة الأدمن». Only the admin deletes a message.
+- **Shop settings.** From: in the «الإدارة» tab too, for the admin. To: only in «لوحة الأدمن» (the three lines), which management accounts do not have.

@@ -95,6 +95,10 @@ const _strings = <String, Map<String, String>>{
   'sales': {'ar': 'المبيعات', 'en': 'Sales'},
   'open_now': {'ar': 'مفتوحة', 'en': 'Open'},
   'cancelled': {'ar': 'ملغاة', 'en': 'Cancelled'},
+  'connected': {'ar': 'متصل', 'en': 'Connected'},
+  'disconnected': {'ar': 'غير متصل', 'en': 'Not connected'},
+  'last_update': {'ar': 'آخر تحديث', 'en': 'last update'},
+  'order_date': {'ar': 'تاريخ الطلب', 'en': 'Order date'},
   'offline': {'ar': 'لا يوجد اتصال بالخادم — نعيد المحاولة…', 'en': 'No connection to the server — retrying…'},
   'push_off': {
     'ar': 'إشعارات الجهاز غير مفعّلة في هذه النسخة — يعمل التنبيه والتطبيق مفتوح فقط.',
