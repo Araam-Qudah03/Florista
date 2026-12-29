@@ -4253,3 +4253,20 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Ask for the returns rule early, and write policies from what the site really does.
+
+## Step: New Baianati logo (2026-12-29)
+
+### Prompt (copied in full)
+
+> هاد اللوغو يلي بدنا نضيفه شيل القديم وحط هاد
+
+(with the picture of the "powered by baianati" logo)
+
+### What was produced (decision: BRIEF 8.27)
+- `site/public/images/site/baianati.png` and `baianati-light.png`, `app/assets/images/baianati.png`: replaced under the same names, 800 px wide.
+
+### Problems and fixes
+- Avast quarantined project files (`IDP.Generic`), including `bootstrap/app.php`. Restored from git, with a copy of the repository kept outside OneDrive in `baianati-data\florista-backup`.
+
+### For the next shop's migration
+- Start with this logo. Ask Baianati about an antivirus exception for the site folder before the first test run.

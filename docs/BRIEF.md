@@ -446,3 +446,6 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - Returns: none, and no refund once an order is prepared. Also said in one line under the confirm button, with a link.
 - Wrong or damaged orders: the admin writes that text in both languages (Settings, storefront and contact). Default: contact the shop with a picture, and the shop decides.
 - New statements beyond the old texts, to be confirmed before launch: Jordanian law, the Arabic text prevails, and customers may ask to see, correct or delete their data. The no-returns rule needs a legal check against Jordan's consumer protection law.
+
+### 8.27 New Baianati logo (2026-12-29, Baianati)
+- From: the earlier logo. To: the "powered by baianati" logo Baianati sent, everywhere the old one stood: storefront, team screens, web admin, app and user guide. Its white outline was removed so it stands on the page itself; dark pages use white letters and a lighter purple, as before. A little wider (200 px on the site) so "powered by" can be read.

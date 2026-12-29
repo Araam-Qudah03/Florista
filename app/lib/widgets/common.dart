@@ -81,7 +81,7 @@ class MadeBy extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Image.asset('assets/images/baianati.png', width: 160, semanticLabel: 'Baianati'),
+      child: Image.asset('assets/images/baianati.png', width: 190, semanticLabel: 'Powered by Baianati'),
     ),
   );
 }
