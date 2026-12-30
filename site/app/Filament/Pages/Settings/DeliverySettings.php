@@ -5,7 +5,6 @@ namespace App\Filament\Pages\Settings;
 use App\Shop\AreaFinder;
 use App\Shop\DeliveryPricing;
 use BackedEnum;
-use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
@@ -52,7 +51,6 @@ class DeliverySettings extends SettingsPage
             'delivery.enabled',
             'pickup.enabled',
             'delivery.zones',
-            'delivery.bands',
             'delivery.prep_minutes',
             'delivery.express.enabled',
             'delivery.express.area',
@@ -106,7 +104,7 @@ class DeliverySettings extends SettingsPage
                 Repeater::make('delivery.zones')->hiddenLabel()
                     ->addActionLabel(__('admin.settings.zone_add'))
                     ->reorderable(false)
-                    ->defaultItems(0)
+                    ->minItems(1)
                     ->maxItems(100)
                     ->columns(3)
                     ->schema([
@@ -116,21 +114,6 @@ class DeliverySettings extends SettingsPage
                         $radius('radius_km'),
                         Hidden::make('lat'),
                         Hidden::make('lng'),
-                        ...self::hours(),
-                    ]),
-            ]),
-            Section::make(__('admin.settings.bands'))->description(__('admin.settings.bands_help'))->schema([
-                Repeater::make('delivery.bands')->hiddenLabel()
-                    ->addActionLabel(__('admin.settings.band'))
-                    ->reorderable(false)
-                    ->minItems(1)
-                    ->columns(3)
-                    ->schema([
-                        TextInput::make('name')->label(__('admin.settings.band_name'))->maxLength(60),
-                        TextInput::make('name_en')->label(__('admin.settings.area_name_en'))->maxLength(60),
-                        $from(),
-                        $to(),
-                        $fee(),
                         ...self::hours(),
                     ]),
             ]),
@@ -210,17 +193,13 @@ class DeliverySettings extends SettingsPage
             return ['data.delivery.zones' => __('admin.settings.zone_twice', ['name' => $names->duplicates()->first()])];
         }
 
-        foreach (['delivery.bands', 'delivery.express.bands'] as $key) {
-            if (! self::inOrder($values[$key])) {
-                return ['data.'.$key => __('admin.settings.bands_order')];
-            }
+        if (! self::inOrder($values['delivery.express.bands'])) {
+            return ['data.delivery.express.bands' => __('admin.settings.bands_order')];
         }
 
-        foreach (['delivery.zones', 'delivery.bands'] as $key) {
-            foreach ($values[$key] as $row) {
-                if ($problem = self::hoursProblem($row)) {
-                    return ['data.'.$key => __($problem, ['name' => $row['name'] ?? DeliveryPricing::kmLabel($row['from']).'–'.DeliveryPricing::kmLabel($row['to'])])];
-                }
+        foreach ($values['delivery.zones'] as $zone) {
+            if ($problem = self::hoursProblem($zone)) {
+                return ['data.delivery.zones' => __($problem, ['name' => $zone['name']])];
             }
         }
 
@@ -332,7 +311,6 @@ class DeliverySettings extends SettingsPage
             ->values()
             ->all();
 
-        $values['delivery.bands'] = self::bands($values['delivery.bands'] ?? [], fn (array $band): array => self::names($band, ['name', 'name_en']), self::keptHours(...));
         $values['delivery.express.bands'] = self::bands($values['delivery.express.bands'] ?? []);
         $values['delivery.express.area'] = self::place($values['delivery.express.area']);
 
@@ -347,20 +325,18 @@ class DeliverySettings extends SettingsPage
     }
 
     /**
-     * Prices by distance as numbers, nearest first, each with what else is kept of its row.
+     * Prices by distance as numbers, nearest first.
      *
      * @param  array<array-key, array<string, mixed>>  $bands
-     * @param  Closure(array<string, mixed>): array<string, mixed>  ...$extras
      * @return list<array<string, mixed>>
      */
-    private static function bands(array $bands, Closure ...$extras): array
+    private static function bands(array $bands): array
     {
         return collect($bands)
             ->map(fn (array $band): array => [
                 'from' => (float) $band['from'],
                 'to' => (float) $band['to'],
                 'fee' => round((float) $band['fee'], 2),
-                ...array_merge(...array_map(fn (Closure $extra): array => $extra($band), array_values($extras))),
             ])
             ->sortBy('from')
             ->values()

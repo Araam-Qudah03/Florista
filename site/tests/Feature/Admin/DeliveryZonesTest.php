@@ -37,13 +37,12 @@ class DeliveryZonesTest extends TestCase
         return $page->set('data.delivery.zones.new.name', $name);
     }
 
-    public function test_mafraq_pays_three_and_its_neighbours_pay_by_distance(): void
+    public function test_an_address_in_no_area_gets_a_message_until_the_owner_adds_it(): void
     {
-        $pricing = app(DeliveryPricing::class);
+        Http::fake(['routes.googleapis.com/*' => Http::response(['routes' => [['distanceMeters' => 29400]]])]);
 
-        $this->assertSame(3.0, $pricing->feeForAddress(['km' => 48, 'lat' => 32.343, 'lng' => 36.21]));
-        $this->assertSame(5.0, $pricing->feeForAddress(['km' => 48, 'lat' => 32.277, 'lng' => 35.896]));
-        $this->assertSame(5.0, $pricing->feeForAddress(['km' => 48]));
+        $checkout = Livewire::test(Checkout::class)->call('setPoint', 32.335, 35.75);
+        $this->assertSame(__('checkout.out_range'), $checkout->instance()->draftQuotes()['normal']->problem);
     }
 
     public function test_the_owner_adds_an_area_by_name_and_the_customer_pays_its_price(): void
@@ -55,7 +54,7 @@ class DeliveryZonesTest extends TestCase
 
         $this->add('عجلون', 4)->assertSet('data.delivery.zones.new.lat', 32.33256)->call('save')->assertHasNoErrors();
 
-        $this->assertSame(['المفرق', 'عجلون'], array_column(ShopSettings::get('delivery.zones'), 'name'));
+        $this->assertSame(['إربد', 'عمان', 'المفرق', 'عجلون'], array_column(ShopSettings::get('delivery.zones'), 'name'));
         $checkout = Livewire::test(Checkout::class)->call('setPoint', 32.335, 35.75);
         $this->assertSame(4.0, $checkout->instance()->draftQuotes()['normal']->fee);
     }

@@ -5,35 +5,12 @@ namespace App\Shop;
 use App\Models\Booking;
 
 /**
- * The prices of normal home delivery, by area. An area with its own price (shop.delivery.zones) comes first, by the
- * pin on the map; every other address pays by driving distance (source/admin-audit.md): the band's price is a flat fee
- * for the whole band. A distance on a boundary belongs to the lower band (6 km pays the 0–6 band). Past the last band
- * delivery is blocked. Fast delivery has prices of its own (DeliveryQuote).
+ * The prices of normal home delivery, from area to area (shop.delivery.zones): an address pays the price of the area its
+ * pin is in, whatever its distance, and an address in no area is not delivered to (docs/BRIEF.md 8.50). Fast delivery is
+ * the one priced from kilometre to kilometre (DeliveryQuote).
  */
 class DeliveryPricing
 {
-    /**
-     * @return list<array{from: float, to: float, fee: float}>
-     */
-    public function bands(): array
-    {
-        return array_map(fn (array $band): array => [
-            'from' => (float) $band['from'],
-            'to' => (float) $band['to'],
-            'fee' => (float) $band['fee'],
-        ], config('shop.delivery.bands'));
-    }
-
-    /**
-     * The fee for a distance in km, or null when the address is outside the delivery area.
-     */
-    public function feeFor(float $km): ?float
-    {
-        $band = self::bandFor(config('shop.delivery.bands'), $km);
-
-        return $band ? (float) $band['fee'] : null;
-    }
-
     /**
      * The row of a distance in a list of prices from kilometre to kilometre.
      *
@@ -47,7 +24,7 @@ class DeliveryPricing
     }
 
     /**
-     * The fee for an address: its area's when the pin is inside one, otherwise by distance.
+     * The fee for an address: its area's, or null outside every area.
      *
      * @param  array{km?: float|int|string, lat?: float, lng?: float}  $address
      */
@@ -59,16 +36,16 @@ class DeliveryPricing
     }
 
     /**
-     * The area or the band an address belongs to, with its delivery days and hours.
+     * The area an address belongs to, with its delivery days and hours.
      *
      * @param  array{km?: float|int|string, lat?: float, lng?: float}  $address
      * @return array<string, mixed>|null
      */
     public function rowFor(array $address): ?array
     {
-        $zone = isset($address['lat'], $address['lng']) ? $this->zoneAt((float) $address['lat'], (float) $address['lng']) : null;
-
-        return $zone ?? self::bandFor(config('shop.delivery.bands'), (float) ($address['km'] ?? 0));
+        return isset($address['lat'], $address['lng'])
+            ? $this->zoneAt((float) $address['lat'], (float) $address['lng'])
+            : $this->zoneAtDistance((float) ($address['km'] ?? 0));
     }
 
     /**
@@ -85,6 +62,23 @@ class DeliveryPricing
             ->first();
     }
 
+    /**
+     * The area at a distance from the shop: only for the demo slider, which has no pin (Checkout never saves an address
+     * without a pin while the Google map is on).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function zoneAtDistance(float $km): ?array
+    {
+        $shop = config('shop.delivery.origin');
+        $off = fn (array $zone): float => abs($km - self::straightKm((float) $shop['lat'], (float) $shop['lng'], (float) $zone['lat'], (float) $zone['lng']));
+
+        return $km < 0 ? null : collect(config('shop.delivery.zones'))
+            ->filter(fn (array $zone): bool => $off($zone) <= (float) $zone['radius_km'])
+            ->sortBy($off)
+            ->first();
+    }
+
     public static function straightKm(float $lat, float $lng, float $toLat, float $toLng): float
     {
         $a = sin(deg2rad($toLat - $lat) / 2) ** 2
@@ -93,29 +87,18 @@ class DeliveryPricing
         return 2 * 6371 * asin(min(1, sqrt($a)));
     }
 
-    public function isDeliverable(float $km): bool
-    {
-        return $this->feeFor($km) !== null;
-    }
-
-    public function maxDistance(): float
-    {
-        return max(array_column($this->bands(), 'to'));
-    }
-
     /**
-     * The prices as customers read them: each band by its name (or its distance), then the areas with their own price,
-     * each with its delivery days and hours when it has them.
+     * The prices as customers read them: each area by its name, with its delivery days and hours when it has them.
      *
      * @return list<array{label: string, fee: float, when: ?string}>
      */
     public function priceList(): array
     {
         return array_map(fn (array $row): array => [
-            'label' => self::rowName($row) ?: self::bandLabel($row),
+            'label' => (string) self::rowName($row),
             'fee' => (float) $row['fee'],
             'when' => self::whenLabel($row),
-        ], [...array_values(config('shop.delivery.bands')), ...array_values(config('shop.delivery.zones'))]);
+        ], array_values(config('shop.delivery.zones')));
     }
 
     /**
@@ -167,7 +150,6 @@ class DeliveryPricing
     public function lowestFee(): float
     {
         return (float) min([
-            ...array_column($this->bands(), 'fee'),
             ...array_column(config('shop.delivery.zones'), 'fee'),
             ...(config('shop.delivery.express.enabled') ? array_column(config('shop.delivery.express.bands'), 'fee') : []),
         ]);

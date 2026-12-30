@@ -55,19 +55,17 @@ return [
             'lng' => 35.867269,
             'address' => 'GVH8+GV9, Irbid, Jordan',
         ],
-        'bands' => [
-            // Inside Irbid, then every other city up to Amman (docs/BRIEF.md 8.22)
-            ['name' => 'داخل إربد', 'name_en' => 'Inside Irbid', 'from' => 0, 'to' => 10, 'fee' => 3.00],
-            ['name' => 'عمان', 'name_en' => 'Amman', 'from' => 10, 'to' => 150, 'fee' => 5.00],
-        ],
         /*
-        | Areas with their own fee, added by the owner in the web admin (docs/BRIEF.md 8.23). An address whose pin is
-        | within radius_km of the area's centre pays the area's fee, whatever its distance band says.
+        | Normal delivery goes from area to area, set by the owner in the web admin (docs/BRIEF.md 8.23, 8.50). An address
+        | whose pin is within radius_km of the area's centre pays the area's fee; one in no area is not delivered to.
+        | The places come from Google Places; Amman is the city itself, without the towns around it.
         |
-        | An area or a band may have delivery days and hours: days (0 = Sunday, empty = every day), time_from, time_to.
+        | An area may have delivery days and hours: days (0 = Sunday, empty = every day), time_from, time_to.
         | Without hours the customer is told the usual estimate. The owner has given none yet (docs/BRIEF.md 8.44).
         */
         'zones' => [
+            ['name' => 'إربد', 'name_en' => 'Irbid', 'lat' => 32.556810, 'lng' => 35.846887, 'radius_km' => 16.5, 'fee' => 3.00],
+            ['name' => 'عمان', 'name_en' => 'Amman', 'lat' => 31.954379, 'lng' => 35.910578, 'radius_km' => 18, 'fee' => 5.00],
             ['name' => 'المفرق', 'name_en' => 'Mafraq', 'lat' => 32.341673, 'lng' => 36.202003, 'radius_km' => 9.5, 'fee' => 3.00],
         ],
         /*

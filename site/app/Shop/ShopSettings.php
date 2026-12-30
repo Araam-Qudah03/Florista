@@ -42,7 +42,6 @@ final class ShopSettings
         'payments.cliq.alias',
         'payments.cliq.account_name',
         'delivery.enabled',
-        'delivery.bands',
         'delivery.zones',
         'delivery.prep_minutes',
         'delivery.express.enabled',

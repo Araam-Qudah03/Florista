@@ -4778,3 +4778,23 @@ Added while it was being built:
 
 ### For the next shop's migration
 - Write the guide as picture and explanation side by side from the start.
+
+## Step: Normal delivery from area to area only (2026-12-30)
+
+### Prompt (copied in full)
+
+> في كمان موضوع التوصيل هل السريع من كيلو لكيلو والعادي من منطقه لمنطقه ؟
+
+> باقي المناطق: يظهر السعر بعد تحديد موقعك على الخريطة. هاي الادمن بيقدر يحددها ؟
+
+> اه بس من منطقه لمنطقه بس
+
+### What was produced (decision: BRIEF 8.50)
+- The distance prices of normal delivery are gone from the settings, the price list and the calculation. Irbid and Amman are areas like Mafraq.
+- The user guide has the new pictures and text, and a line in the quick solutions for "delivery is not available for your location".
+
+### Problems and fixes
+- The size Google gives for a big city reaches its neighbours. Amman's was set by hand.
+
+### For the next shop's migration
+- Ask early whether normal delivery is priced by area or by distance, and never name a distance after a city.

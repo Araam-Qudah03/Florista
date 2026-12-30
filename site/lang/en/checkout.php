@@ -36,7 +36,7 @@ return [
     'list_h' => 'Delivery prices',
     'list_up_to' => 'Up to :km km from the shop',
     'list_between' => 'From :a to :b km',
-    'list_note' => 'Other areas: the price shows once you set your place on the map.',
+    'list_note' => 'Normal delivery covers the areas listed only.',
     'type_h' => 'Kind of delivery',
     'fast' => 'Fast delivery',
     'normal' => 'Normal delivery',

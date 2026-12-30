@@ -61,7 +61,7 @@ class DeliveryTypesTest extends TestCase
 
     public function test_an_address_too_far_for_fast_delivery_gets_a_message_and_can_take_the_normal_one(): void
     {
-        $page = $this->checkout(20.5)->set('deliveryType', 'fast')
+        $page = $this->checkout(60)->set('deliveryType', 'fast')
             ->assertSee('التوصيل السريع غير متاح لعنوانك. هو داخل إربد، وحتى 20 كم من المحل فقط.')
             ->call('placeOrder')->assertHasErrors('savedAddress');
         $this->assertSame(0, Order::count());
@@ -121,7 +121,7 @@ class DeliveryTypesTest extends TestCase
     public function test_an_order_keeps_the_hours_of_its_area_until_the_driver_leaves(): void
     {
         $this->travelTo('2027-01-12 10:00');
-        ShopSettings::set('delivery.bands', [['from' => 0, 'to' => 150, 'fee' => 5, 'days' => [4], 'time_from' => '16:00', 'time_to' => '20:00']]);
+        $this->hours([4]);
         $label = 'الخميس 14 يناير 2027، بين 4:00 م و 8:00 م';
         $this->checkout(40)->assertSet('totals.eta', $label)->call('placeOrder')->assertHasNoErrors();
         $order = Order::first();
@@ -143,7 +143,7 @@ class DeliveryTypesTest extends TestCase
     public function test_the_owner_sets_the_days_hours_prices_and_preparation(): void
     {
         $page = Livewire::actingAs(User::factory()->owner()->create())->test(DeliverySettings::class);
-        $zone = array_key_first($page->get('data.delivery.zones'));
+        $zone = array_key_last($page->get('data.delivery.zones'));
 
         $page->set("data.delivery.zones.$zone.days", ['4', '1'])->call('save')->assertHasErrors('data.delivery.zones')
             ->set("data.delivery.zones.$zone.time_from", '16:00')->set("data.delivery.zones.$zone.time_to", '15:00')
@@ -155,16 +155,16 @@ class DeliveryTypesTest extends TestCase
             ->set('data.delivery.express.bands', [['from' => 5, 'to' => 20, 'fee' => 4], ['from' => 0, 'to' => 5, 'fee' => 2]])
             ->call('save')->assertHasNoErrors();
 
-        $saved = ShopSettings::get('delivery.zones')[0];
+        $saved = ShopSettings::get('delivery.zones')[2];
         $this->assertSame([[1, 4], '16:00', '20:00'], [$saved['days'], $saved['time_from'], $saved['time_to']]);
         $this->assertSame(25, ShopSettings::get('delivery.prep_minutes'));
         $this->assertSame(2.0, DeliveryQuote::for('fast', ['km' => 5])->fee);
-        $this->assertArrayNotHasKey('days', ShopSettings::get('delivery.bands')[0]);
+        $this->assertArrayNotHasKey('days', ShopSettings::get('delivery.zones')[0]);
     }
 
     /** @param list<int> $days */
     private function hours(array $days): void
     {
-        ShopSettings::set('delivery.zones', [[...config('shop.delivery.zones')[0], 'days' => $days, 'time_from' => '16:00', 'time_to' => '20:00']]);
+        ShopSettings::set('delivery.zones', [[...config('shop.delivery.zones')[2], 'days' => $days, 'time_from' => '16:00', 'time_to' => '20:00']]);
     }
 }

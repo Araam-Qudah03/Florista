@@ -559,3 +559,9 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 
 ### 8.49 The guide explains every step beside its picture (2026-12-30, Baianati)
 - From: a short line under each picture. To: beside each picture a title, what to press, what each field means, and what happens next or an example.
+
+### 8.50 Normal delivery from area to area only (2026-12-30, Baianati)
+- From: areas with their price, and every other address by distance (0–10 km "Inside Irbid" 3 JOD, 10–150 km "Amman" 5 JOD). To: areas only: Irbid 3 JOD, Amman 5 JOD, Mafraq 3 JOD. An address in no area cannot order normal delivery until the admin adds its area. Fast delivery stays from kilometre to kilometre. Why: Baianati asked for it; an address in Jerash was paying the "Amman" price.
+- Sizes: Irbid 16.5 km around its centre, the same as the fast area. Amman 18 km: Google's box gives 40 km, which would take in Zarqa, Salt and Jerash. The admin changes both.
+- Without the Google map (the demo slider) the area is guessed from the distance. With the map a pin is always required.
+- Replaces the distance prices of 8.22 and 8.23.

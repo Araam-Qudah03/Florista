@@ -30,9 +30,7 @@ class SettingsAdminTest extends AdminTestCase
             'payments.cliq.alias' => 'MZY87 / AHLI BANK',
         ], 'form');
 
-        $bands = Livewire::test(DeliverySettings::class)->get('data.delivery.bands');
-        $this->assertCount(2, $bands);
-        $this->assertEquals(['name' => 'عمان', 'name_en' => 'Amman', 'from' => 10, 'to' => 150, 'fee' => 5, 'days' => [], 'time_from' => null, 'time_to' => null], end($bands));
+        $this->assertSame(['إربد', 'عمان', 'المفرق'], array_values(array_column(Livewire::test(DeliverySettings::class)->get('data.delivery.zones'), 'name')));
     }
 
     public function test_payment_methods_follow_the_settings(): void
@@ -61,23 +59,17 @@ class SettingsAdminTest extends AdminTestCase
         $this->assertNull(ShopSettings::get('payments.cash.enabled'));
     }
 
-    public function test_new_delivery_bands_change_the_fee(): void
+    public function test_the_price_of_an_area_changes_the_fee_and_one_area_must_stay(): void
     {
         $this->asOwner();
+        $page = Livewire::test(DeliverySettings::class);
+        $irbid = array_key_first($page->get('data.delivery.zones'));
 
-        Livewire::test(DeliverySettings::class)
-            ->set('data.delivery.bands', [
-                ['name' => ' داخل إربد ', 'name_en' => '', 'from' => 0, 'to' => 3, 'fee' => 1.25],
-                ['from' => 3, 'to' => 10, 'fee' => 2.5],
-            ])
-            ->call('save')
-            ->assertHasNoErrors();
+        $page->set("data.delivery.zones.$irbid.fee", 2.5)->call('save')->assertHasNoErrors();
+        $this->assertSame(2.5, app(DeliveryPricing::class)->feeForAddress(['km' => 4, 'lat' => 32.54, 'lng' => 35.85]));
 
-        $pricing = app(DeliveryPricing::class);
-        $this->assertSame(['داخل إربد', 'من 3 إلى 10 كم'], array_slice(array_column($pricing->priceList(), 'label'), 0, 2));
-        $this->assertSame(1.25, $pricing->feeFor(2));
-        $this->assertSame(2.5, $pricing->feeFor(4));
-        $this->assertNull($pricing->feeFor(12));
+        $page->set('data.delivery.zones', [])->call('save')->assertHasErrors('data.delivery.zones');
+        $this->assertCount(3, ShopSettings::get('delivery.zones'));
     }
 
     public function test_the_owner_writes_the_fast_delivery_time(): void
@@ -97,19 +89,19 @@ class SettingsAdminTest extends AdminTestCase
         $this->assertFalse(DeliveryQuote::for('fast', ['km' => 12.5])->available());
     }
 
-    public function test_bands_cannot_overlap(): void
+    public function test_fast_prices_cannot_overlap(): void
     {
         $this->asOwner();
 
         Livewire::test(DeliverySettings::class)
-            ->set('data.delivery.bands', [
+            ->set('data.delivery.express.bands', [
                 ['from' => 0, 'to' => 5, 'fee' => 1],
-                ['from' => 4, 'to' => 10, 'fee' => 2],
+                ['from' => 4, 'to' => 20, 'fee' => 2],
             ])
             ->call('save')
-            ->assertHasErrors('data.delivery.bands');
+            ->assertHasErrors('data.delivery.express.bands');
 
-        $this->assertNull(ShopSettings::get('delivery.bands'));
+        $this->assertNull(ShopSettings::get('delivery.express.bands'));
     }
 
     public function test_switching_delivery_off_leaves_pickup(): void
