@@ -408,7 +408,7 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - Still needed before going live: the WhatsApp code at sign-in. Without it a customer is known only by the phone typed. The live site refuses sign-in until the code exists, so this cannot leak there; local and test builds accept any phone.
 - «لوحة الأدمن» in the app. From: email and password again, and a lock after 10 idle minutes. To: opens directly for the signed-in admin. Baianati chose this after being told that whoever holds the admin's unlocked phone can change accounts, passwords and prices. Signing in to the app and to the web admin still needs the password, and the site still refuses every non-admin account. The unlock routes stay for older builds.
 - Fast delivery is told only for addresses up to 20 km. The about page's general promise «توصيل سريع وآمن» became «توصيل آمن».
-- User guide (since 8.43 also in the panel): docs/user-guide-ar.pdf, in Arabic because the shop's team reads it.
+- User guide (since 8.46 site/resources/guide/user-guide-ar.pdf), in Arabic because the shop's team reads it.
 
 ### 8.21 Google Maps at checkout (2026-12-28, Baianati's request)
 - From: a demo distance slider. To: the platform's address sheet with the Google map: search, "use current location", and a pin in the middle while the map moves. The slider stays only on local builds without keys.
@@ -470,6 +470,8 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - Still not editable, on purpose: orders, bookings and points already recorded, products that were ordered (hide them instead), the last admin account. Logo and home-page pictures stay with Baianati.
 
 ### 8.31 Fast delivery is told to the team only (2026-12-29, Baianati)
+> Replaced by 8.44: the customer picks fast or normal delivery.
+
 - From: «توصيل سريع» shown to customers at checkout, in the address sheet, on the tracking page and on the printed receipt. To: never shown to customers. The team still sees ⚡ on the order in the app, the live orders screen and the web admin.
 - The rule is unchanged (8.17, 8.20): it is automatic for addresses up to 20 km from the shop, which is also how "the same area" is read, and the admin can change the distance or turn it off.
 - Customers still see the expected time. The printed receipt leaves the word out because it can go with the order to the customer.
@@ -531,3 +533,23 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 ### 8.43 Order of the review and message filters, user guide in the panel (2026-12-30, Baianati)
 - App reviews. From: all, waiting, shown, hidden. To: waiting, all, shown, hidden. App messages. From: all, new, answered. To: new, all, answered. Each screen opens on the first one, because that is what needs the team.
 - User guide. From: only a PDF in docs/. To: also the page «دليل المستخدم» in the web admin, and in the app's admin menu. The panel page and the PDF come from one file, site/resources/guide/user-guide-ar.html, so they cannot differ.
+
+### 8.44 Fast and normal delivery, picked by the customer (2026-12-30, Baianati)
+- From: one delivery, fast by itself up to 20 km and told to the team only. To: the customer picks «توصيل سريع» or «توصيل عادي» at checkout, each with its price and time.
+- Fast: only while the admin has it on, inside the shop's area and up to 20 km by road, with prices from kilometre to kilometre. Otherwise the customer reads that it is not available for their address and picks normal. The server checks it again when the order is placed.
+- Normal: from area to area. Each area may have delivery days and hours; the customer is told the next one. An area without them keeps the calculated time.
+- Preparation: a default in minutes, used for every product without its own, and part of the time the customer sees.
+- The admin edits all of it in «التوصيل: الأسعار والأوقات». No new Google API: only the three in use.
+- Defaults, to be changed by the admin: "same area" is a circle around Irbid (16.5 km); fast prices equal what those distances already cost (0-10 km 3 JOD, 10-20 km 5 JOD); no area has days or hours yet; the default preparation is 0. None of these was invented.
+- The "not available" message and the prices on the cards were dark red and green on the dark page; they are now light enough to read.
+
+### 8.45 Completed orders have their own place, and the app does not lead to the web (2026-12-30, Baianati)
+- "Today" in the app. From: one list. To: «المكتملة» (first), «قيد العمل», «الملغاة», with the count of each. An order completed today is there even when it was placed on an earlier day.
+- From: the admin menu and the "Admin" tab opened the whole web panel. To: no such link. The settings still open inside the app, one page at a time, without the panel's menu. Reviewing a CliQ receipt stays on the web admin.
+
+### 8.46 The user guide is a file (2026-12-30, Baianati)
+- From: a page in the panel, text only. To: a tap downloads the PDF, from the app's admin menu and from the web admin. Every step has a picture. The pictures show a test shop with demo names, never real customers.
+- The guide has the look of Baianati's own documents (purple corners, logo, light cards, page numbers), as Baianati asked. Their font (Janna LT) is not installed here, so the free Almarai stands in.
+
+### 8.47 No "development build" strip on the site (2026-12-30, Baianati)
+- From: local builds showed «نسخة تطوير — الطلبات تُحفظ هنا فقط ولا تصل للمحل» on every page. To: removed. Test orders still stay on this computer only.

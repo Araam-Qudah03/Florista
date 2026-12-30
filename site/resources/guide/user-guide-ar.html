@@ -1,75 +1,167 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>دليل المستخدم — أزهار فلوريستا</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap">
 <style>
-@page{size:A4;margin:16mm 15mm}
+/* The look of Baianati's own documents: purple #5e4781 and #8a77b3, light cards. build.py adds the corners, logo and page numbers. */
+@page{size:A4;margin:29mm 15mm 21mm}
 *{box-sizing:border-box}
-body{font:12.5pt/1.75 "Segoe UI",Tahoma,sans-serif;color:#2b2627;max-width:780px;margin:0 auto;padding:16px}
-header{border-bottom:3px solid #b8345c;padding-bottom:14px;margin-bottom:18px}
-header img{height:46px}
-h1{font-size:25pt;margin:10px 0 0}
-h2{font-size:17pt;color:#b8345c;margin:26px 0 6px;break-after:avoid}
-h3{font-size:13.5pt;margin:16px 0 2px;break-after:avoid}
-p{margin:4px 0 8px}ol,ul{margin:4px 0 10px;padding-inline-start:26px}li{margin:3px 0;break-inside:avoid}
-table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:11.5pt}
-th,td{border:1px solid #e2d3d3;padding:7px 10px;text-align:start;vertical-align:top}th{background:#fbeef1}tr{break-inside:avoid}
-.note{background:#fbf3e4;border-radius:10px;padding:10px 14px;margin:10px 0;break-inside:avoid}
-#help{break-before:page}nav a{color:inherit}footer{margin-top:30px;text-align:center;break-inside:avoid}footer img{width:190px}
+body{font:11.5pt/1.75 Almarai,"Segoe UI",Tahoma,sans-serif;color:#35303c;margin:0}
+.eyebrow{color:#8a77b3;font-weight:700;margin:6mm 0 0}h1{font-size:27pt;line-height:1.4;margin:2mm 0 3mm}.lead{color:#77727f;margin:0 0 8mm}
+h2{font-size:19pt;color:#35303c;margin:22px 0 6px;break-after:avoid}h3{font-size:13pt;color:#5e4781;margin:14px 0 2px;break-after:avoid}
+p{margin:4px 0 8px}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0 14px;font-size:10.5pt;border:1px solid #e4dfec;border-radius:10px;overflow:hidden}
+th,td{padding:7px 12px;text-align:start;vertical-align:top;border-bottom:1px solid #e4dfec}tr:last-child>*{border-bottom:0}th{background:#f6f3f9;color:#5e4781}tr{break-inside:avoid}
+.note{background:#5e4781;color:#fff;border-radius:10px;padding:10px 16px;margin:10px 0;break-inside:avoid;font-size:10.5pt}
+nav ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;counter-reset:n}
+nav a{display:block;background:#f6f3f9;border:1px solid #e4dfec;border-radius:10px;padding:14px;color:#5e4781;font-weight:700;text-decoration:none;text-align:center}
+nav a::before{counter-increment:n;content:counter(n);display:block;color:#8a77b3;font-size:15pt}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:11px 12px;margin:8px 0 14px}
+figure{margin:0;break-inside:avoid}figure img{display:block;width:100%;height:auto;border:1px solid #d9d2e4;border-radius:10px}
+figcaption{display:flex;gap:6px;font-size:9.3pt;line-height:1.55;margin-top:6px}
+figcaption>b{flex:none;width:21px;height:21px;border-radius:50%;background:#5e4781;color:#fff;line-height:21px;text-align:center}
+#start,#orders,#bookings,#admin,#settings,#customer,#help{break-before:page}
+.end{background:#5e4781;color:#fff;border-radius:10px;text-align:center;padding:16px;margin-top:24px;break-inside:avoid;font-weight:700}
 </style></head><body>
-<header><img src="../../public/images/site/wordmark-pink.png" alt="Florista"><h1>دليل المستخدم</h1>
-<p>للأدمن وفريق المحل: تطبيق الموبايل، لوحة الويب، وما يراه الزبون على الموقع.</p></header>
+<p class="eyebrow">أزهار فلوريستا</p><h1>دليل المستخدم</h1>
+<p class="lead">للأدمن وفريق المحل: كل خطوة في التطبيق مع صورتها، وما يراه الزبون على الموقع. الأسماء والأرقام في الصور للتجربة فقط.</p>
 
 <nav><ol><li><a href="#start">الدخول إلى التطبيق</a></li><li><a href="#orders">الطلبات</a></li><li><a href="#status">حالة المحل</a></li><li><a href="#bookings">الحجوزات</a></li><li><a href="#manage">تبويب «الإدارة»</a></li><li><a href="#admin">لوحة الأدمن</a></li><li><a href="#settings">إعدادات المحل</a></li><li><a href="#customer">ما يراه الزبون</a></li><li><a href="#help">حلول سريعة</a></li></ol></nav>
 
 <h2 id="start">1. الدخول إلى التطبيق</h2>
-<ol><li>افتح التطبيق واكتب بريدك وكلمة المرور، ثم اضغط «دخول».</li><li>وافق على الإشعارات عندما يسألك الهاتف. بدونها لا يصلك صوت الطلب الجديد والتطبيق مغلق.</li><li>تبقى داخل التطبيق حتى تضغط «تسجيل الخروج» من أيقونة الحساب في الأعلى. من المكان نفسه تغيّر اللغة.</li></ol>
-<table><tr><th>نوع الحساب</th><th>ماذا يستطيع</th></tr><tr><td><b>أدمن</b></td><td>كل شيء، ومعه لوحة الأدمن (الشحطات الثلاث).</td></tr><tr><td><b>إدارة</b></td><td>ما فتحه له الأدمن فقط. الأقسام غير المسموحة لا تظهر عنده.</td></tr></table>
+<div class="steps">
+<figure><img src="img/app-login.jpg" alt=""><figcaption><b>1</b><span>اكتب بريدك وكلمة المرور، ثم اضغط <b>دخول</b>.</span></figcaption></figure>
+<figure><img src="img/app-orders.jpg" alt=""><figcaption><b>2</b><span>وافق على الإشعارات عندما يسألك الهاتف، حتى يصلك صوت الطلب والتطبيق مغلق. الأقسام في أسفل الشاشة.</span></figcaption></figure>
+<figure><img src="img/app-menu.jpg" alt=""><figcaption><b>3</b><span>للأدمن فقط: الشحطات الثلاث في زاوية الشاشة تفتح <b>لوحة الأدمن</b>. من هناك تتحكم بكل شيء.</span></figcaption></figure>
+</div>
+<p>تبقى داخل التطبيق حتى تضغط «تسجيل الخروج» من أيقونة الحساب في الأعلى. من المكان نفسه تغيّر اللغة.</p>
+<table><tr><th>نوع الحساب</th><th>ماذا يستطيع</th></tr><tr><td><b>أدمن</b></td><td>كل شيء، ومعه لوحة الأدمن.</td></tr><tr><td><b>إدارة</b></td><td>ما فتحه له الأدمن فقط. الأقسام غير المسموحة لا تظهر عنده.</td></tr></table>
 
 <h2 id="orders">2. الطلبات</h2>
-<p>تبويب «الطلبات» يعرض الطلبات الجديدة ثم التي قيد العمل، ويتحدّث وحده كل ثانيتين تقريباً. تبويب «اليوم» يعرض كل طلبات اليوم. تحت حالة المحل يظهر «متصل · آخر تحديث» مع الوقت، وعلى كل طلب يظهر «تاريخ الطلب».</p>
-<ol><li>يصل طلب جديد: يرنّ الهاتف حتى يُقبل الطلب.</li><li>اضغط على الطلب لترى الأصناف والعنوان وطريقة الدفع. من هنا تتصل بالزبون أو تفتح العنوان على الخريطة.</li><li>اضغط «قبول». من هذه اللحظة يبدأ الوقت المتوقع الذي يراه الزبون.</li><li>انقل الطلب خطوة خطوة بالزر الموجود عليه: «بدء التحضير»، «جاهز»، «خرج مع السائق»، «تم التسليم». الحالات التي يراها الزبون:</li></ol>
+<h3>من وصول الطلب حتى يكتمل</h3>
+<div class="steps">
+<figure><img src="img/app-orders.jpg" alt=""><figcaption><b>1</b><span>يصل طلب جديد ويرنّ الهاتف حتى يُقبل. على الطلب ترى نوع التوصيل: <b>سريع</b> أو <b>عادي</b>.</span></figcaption></figure>
+<figure><img src="img/app-order.jpg" alt=""><figcaption><b>2</b><span>اضغط على الطلب لترى الأصناف والعنوان والدفع. <b>اتصال</b> يفتح رقم الزبون، و<b>موقع الزبون على الخريطة</b> يفتح عنوانه.</span></figcaption></figure>
+<figure><img src="img/app-arrival.jpg" alt=""><figcaption><b>3</b><span>اضغط <b>قبول</b>، اختر متى يصل الطلب، ثم <b>قبول</b>. الزبون يرى هذا الوقت. إذا كان للمنطقة أيام وساعات فلن يسألك.</span></figcaption></figure>
+<figure><img src="img/app-working.jpg" alt=""><figcaption><b>4</b><span>انقل الطلب خطوة خطوة بالزر الموجود عليه: بدء التحضير، جاهز، خرج مع السائق، تم التسليم.</span></figcaption></figure>
+<figure><img src="img/app-completed.jpg" alt=""><figcaption><b>5</b><span>بعد <b>تم التسليم</b> ينتقل الطلب إلى تبويب <b>اليوم</b>، تحت <b>المكتملة</b>. بجانبها «قيد العمل» و«الملغاة».</span></figcaption></figure>
+<figure><img src="img/app-cancel.jpg" alt=""><figcaption><b>6</b><span>للإلغاء: <b>إلغاء الطلب</b>، ثم اكتب السبب. الزبون يقرأ هذا السبب.</span></figcaption></figure>
+</div>
 <table><tr><th>توصيل</th><td>قيد الانتظار ← مؤكد ← قيد التحضير ← جاهز ← في الطريق ← مكتمل</td></tr><tr><th>استلام من المحل</th><td>قيد الانتظار ← مؤكد ← قيد التحضير ← جاهز ← مكتمل</td></tr></table>
-<p>كل ضغطة تظهر للزبون خلال ثوانٍ. اضغط «تم التسليم» فقط بعد أن يستلم الزبون، لأن نقاط الولاء تُضاف عندها.</p>
-<p><b>الإلغاء:</b> افتح الطلب، «إلغاء الطلب»، واكتب السبب. الزبون يقرأ هذا السبب.</p>
-<p><b>علامات على الطلب:</b> ⚡ توصيل سريع (لفريق المحل فقط، الزبون لا يراها)، و«متأخر» إذا مضى الوقت الذي وُعد به الزبون.</p>
-<div class="note"><b>الدفع عبر CliQ:</b> يرفع الزبون صورة التحويل. راجعها ثم أكّدها أو ارفضها من لوحة الويب: الطلبات، ثم «CliQ للمراجعة».</div>
+<p>اضغط «تم التسليم» فقط بعد أن يستلم الزبون، لأن نقاط الولاء تُضاف عندها. كلمة «متأخر» على الطلب تعني أن الوقت الذي وُعد به الزبون مضى.</p>
+<div class="note"><b>الدفع عبر CliQ:</b> يرفع الزبون صورة التحويل وتظهر داخل الطلب. تأكيدها أو رفضها يكون من موقع الإدارة على الكمبيوتر: الطلبات، ثم «CliQ للمراجعة».</div>
 
 <h2 id="status">3. حالة المحل</h2>
-<p>اللافتة في أعلى التطبيق. اضغط عليها لتغيّرها.</p>
-<table><tr><th>مفتوح</th><td>يستقبل الطلبات بشكل عادي.</td></tr><tr><th>مشغول</th><td>يستقبل الطلبات ويضيف دقائق إضافية على الوقت الذي يراه الزبون. تختار الدقائق والمدة.</td></tr><tr><th>متوقف</th><td>الموقع لا يستقبل طلبات حتى تفتحه من جديد.</td></tr></table>
+<div class="steps">
+<figure><img src="img/app-orders.jpg" alt=""><figcaption><b>1</b><span>اضغط <b>تغيير</b> على اللافتة في أعلى التطبيق.</span></figcaption></figure>
+<figure><img src="img/app-status.jpg" alt=""><figcaption><b>2</b><span>اختر الحالة. عند <b>مشغول</b> اختر الدقائق الإضافية والمدة، ثم <b>اجعله مشغولاً</b>.</span></figcaption></figure>
+</div>
+<table><tr><th>مفتوح</th><td>يستقبل الطلبات بشكل عادي.</td></tr><tr><th>مشغول</th><td>يستقبل الطلبات ويضيف دقائق على الوقت الذي يراه الزبون.</td></tr><tr><th>متوقف</th><td>الموقع لا يستقبل طلبات حتى تفتحه من جديد.</td></tr></table>
+<p>الحجوزات والتقييمات ورسائل العملاء تصل بصوت رسالة عادي، والطلب الجديد يبقى بصوته العالي. الرقم على التبويب هو عدد الجديد الذي لم تفتحه بعد.</p>
 
-<p>الحجوزات والتقييمات ورسائل العملاء تصل بصوت رسالة عادي، والطلب الجديد يبقى بصوته العالي. الرقم على التبويب هو عدد الجديد الذي لم تفتحه بعد، ويختفي عندما تفتح القسم.</p>
-<h2 id="bookings">4. الحجوزات (زينة السيارات وستاندات الافتتاح)</h2>
-<ol><li>يصل طلب الحجز في تبويب «الحجوزات»، تحت «بانتظار الرد»، مع إشعار بصوت رسالة عادي.</li><li>إذا كان الموعد مناسباً اضغط «تأكيد الحجز».</li><li>إذا لم يناسب اضغط «اقترح وقتاً آخر». يفتح واتساب برسالة جاهزة، وأنت تضغط إرسال.</li><li>عندما يوافق الزبون اضغط «الزبون وافق: تأكيد»، وبعد العمل «تم التنفيذ».</li></ol>
-<p>لإغلاق يوم أو وقت: «الأيام المغلقة للحجز» ثم «أغلق يوماً أو وقتاً». الحجوزات الموجودة لا تتغيّر.</p>
+<h2 id="bookings">4. الحجوزات</h2>
+<p>زينة السيارات وستاندات الافتتاح.</p>
+<div class="steps">
+<figure><img src="img/app-bookings.jpg" alt=""><figcaption><b>1</b><span>افتح تبويب <b>الحجوزات</b>. الجديدة تحت <b>بانتظار الرد</b>.</span></figcaption></figure>
+<figure><img src="img/app-booking.jpg" alt=""><figcaption><b>2</b><span>افتح الحجز. إذا كان الموعد مناسباً اضغط <b>تأكيد الحجز</b>.</span></figcaption></figure>
+<figure><img src="img/app-booking-suggest.jpg" alt=""><figcaption><b>3</b><span>إذا لم يناسب: <b>اقترح وقتاً آخر</b>، اختر اليوم والوقت، ثم أرسله من واتساب. عندما يوافق الزبون اضغط <b>الزبون وافق: تأكيد</b>.</span></figcaption></figure>
+<figure><img src="img/app-closed.jpg" alt=""><figcaption><b>4</b><span>لإغلاق يوم: أيقونة التقويم في صفحة الحجوزات تفتح <b>الأيام المغلقة للحجز</b>.</span></figcaption></figure>
+<figure><img src="img/app-close-day.jpg" alt=""><figcaption><b>5</b><span>اضغط <b>أغلق يوماً أو وقتاً</b>، اختر اليوم كاملاً أو ساعة واحدة، ثم أكّد. الحجوزات الموجودة لا تتغيّر.</span></figcaption></figure>
+</div>
+<p>بعد تنفيذ العمل افتح الحجز واضغط «تم التنفيذ».</p>
 
 <h2 id="manage">5. تبويب «الإدارة»</h2>
-<p>يظهر فيه ما سمح به الأدمن لكل حساب فقط. إذا لم يسمح بشيء يختفي التبويب.</p>
-<table><tr><th>المنتجات</th><td>«إضافة منتج» (للأدمن فقط، ومن التطبيق فقط): الاسم والوصف بالعربي والإنجليزي، التصنيف، السعر، المخزون والصور. «حفظ كمسودة» لا يظهر للزبائن، و«نشر على الموقع» يظهر فوراً. لإيقاف منتج مؤقتاً: «إخفاء من الموقع».</td></tr><tr><th>التصنيفات</th><td>إضافة وتعديل وترتيب وإظهار أو إخفاء. الحذف للأدمن فقط، ولا يُحذف تصنيف فيه منتجات.</td></tr><tr><th>التقييمات</th><td>تفتح على «بانتظار الموافقة»، وبعدها «الكل» و«ظاهر» و«مخفي». وافق على التقييم أو أخفه أو ردّ عليه. لا يظهر على الموقع قبل الموافقة.</td></tr><tr><th>رسائل العملاء</th><td>للأدمن، ولكل حساب إدارة سمح له الأدمن (الحذف للأدمن فقط): الرسائل من صفحة «اتصل بنا». تفتح على «جديدة»، وبعدها «الكل» و«تم الرد». اضغط «رد» واكتب الرد، ثم «إرسال بواتساب» أو «إرسال بالبريد». يُفتح واتساب أو البريد والرد مكتوب فيه، واضغط إرسال هناك. «اتصال» يفتح رقم الزبون.</td></tr><tr><th>المبيعات</th><td>ملخص المبيعات.</td></tr></table>
+<div class="steps">
+<figure><img src="img/app-manage.jpg" alt=""><figcaption><b>1</b><span>يظهر فيه ما سمح به الأدمن لكل حساب فقط. اضغط على القسم لتفتحه.</span></figcaption></figure>
+</div>
+<h3>المنتجات</h3>
+<div class="steps">
+<figure><img src="img/app-products.jpg" alt=""><figcaption><b>1</b><span>ابحث عن المنتج أو اختره لتعديله. للأدمن: <b>إضافة منتج</b>.</span></figcaption></figure>
+<figure><img src="img/app-product-new.jpg" alt=""><figcaption><b>2</b><span>أضف الصور من الكاميرا أو المعرض، واكتب الاسم والوصف بالعربي والإنجليزي، واختر التصنيف.</span></figcaption></figure>
+<figure><img src="img/app-product-save.jpg" alt=""><figcaption><b>3</b><span>اكتب السعر والمخزون. <b>نشر على الموقع</b> يظهر فوراً، و<b>حفظ كمسودة</b> لا يظهر للزبائن. لإيقافه لاحقاً: «إخفاء من الموقع».</span></figcaption></figure>
+</div>
+<h3>التصنيفات</h3>
+<div class="steps">
+<figure><img src="img/app-categories.jpg" alt=""><figcaption><b>1</b><span>مفتاح <b>ظاهر بالمنيو</b> يظهر التصنيف أو يخفيه. اضغط على التصنيف لتعديله، أو <b>إضافة تصنيف</b>.</span></figcaption></figure>
+<figure><img src="img/app-category-new.jpg" alt=""><figcaption><b>2</b><span>أضف الصورة والاسم والترتيب، ثم <b>حفظ</b>. الحذف للأدمن فقط، ولا يُحذف تصنيف فيه منتجات.</span></figcaption></figure>
+</div>
+<h3>التقييمات</h3>
+<div class="steps">
+<figure><img src="img/app-reviews.jpg" alt=""><figcaption><b>1</b><span>اضغط <b>موافقة</b> ليظهر التقييم على الموقع، أو <b>إخفاء</b>. لا يظهر شيء قبل موافقتك.</span></figcaption></figure>
+<figure><img src="img/app-review-reply.jpg" alt=""><figcaption><b>2</b><span>اضغط <b>رد</b>، اكتب رد المحل، ثم <b>حفظ</b>.</span></figcaption></figure>
+</div>
+<h3>رسائل العملاء</h3>
+<div class="steps">
+<figure><img src="img/app-messages.jpg" alt=""><figcaption><b>1</b><span>الرسائل من صفحة «اتصل بنا». <b>اتصال</b> يفتح رقم الزبون.</span></figcaption></figure>
+<figure><img src="img/app-message-reply.jpg" alt=""><figcaption><b>2</b><span>اضغط <b>رد</b> واكتب الرد، ثم <b>إرسال بواتساب</b> أو <b>إرسال بالبريد</b>. يُفتح والرد مكتوب فيه، واضغط إرسال هناك.</span></figcaption></figure>
+</div>
+<h3>المبيعات</h3>
+<div class="steps">
+<figure><img src="img/app-sales.jpg" alt=""><figcaption><b>1</b><span>اختر اليوم أو 7 أيام أو 30 يوماً: المبيعات وعدد الطلبات والأكثر مبيعاً.</span></figcaption></figure>
+</div>
 
 <h2 id="admin">6. لوحة الأدمن</h2>
-<p>اضغط الشحطات الثلاث في زاوية الشاشة. تظهر للأدمن فقط، وتفتح مباشرة بدون كلمة مرور ثانية. هذا الدليل موجود فيها أيضاً: «دليل المستخدم».</p>
-<div class="note"><b>مهم:</b> من يمسك هاتف الأدمن وهو مفتوح يستطيع تغيير الحسابات والأسعار. اترك قفل الشاشة مفعّلاً على الهاتف، وإذا ضاع الهاتف غيّر كلمة المرور فوراً: هذا يُخرجه من كل الأجهزة.</div>
+<p>تظهر للأدمن فقط، وتفتح مباشرة بدون كلمة مرور ثانية.</p>
 <h3>إضافة حساب وتحديد صلاحياته</h3>
-<ol><li>«الحسابات والصلاحيات» ثم «إضافة حساب».</li><li>اكتب الاسم والبريد وكلمة مرور من 12 حرفاً أو أكثر.</li><li>اختر النوع: «إدارة» أو «أدمن».</li><li>للحساب من نوع «إدارة» افتح ما تريده: «الطلبات والحجوزات»، ثم «ماذا يظهر في تبويب الإدارة».</li><li>اضغط «حفظ». الحساب الجديد يبدأ بدون أي صلاحية.</li></ol>
-<p>نسي موظف كلمة المرور؟ افتح حسابه ثم «تغيير كلمة المرور». ترك العمل؟ «تعطيل الحساب» يخرجه فوراً.</p>
-<h3>سجل التغييرات</h3><p>من غيّر ماذا ومتى: الأسعار والمنتجات والحسابات والصلاحيات.</p>
+<div class="steps">
+<figure><img src="img/app-accounts.jpg" alt=""><figcaption><b>1</b><span><b>الحسابات والصلاحيات</b>، ثم <b>إضافة حساب</b>.</span></figcaption></figure>
+<figure><img src="img/app-account-new.jpg" alt=""><figcaption><b>2</b><span>اكتب الاسم والبريد وكلمة مرور من 12 حرفاً أو أكثر، واختر النوع: إدارة أو أدمن.</span></figcaption></figure>
+<figure><img src="img/app-account-permissions.jpg" alt=""><figcaption><b>3</b><span>للإدارة: شغّل ما تريد أن يراه الحساب، ثم <b>حفظ</b>. الحساب الجديد يبدأ بدون أي صلاحية.</span></figcaption></figure>
+<figure><img src="img/app-account-edit.jpg" alt=""><figcaption><b>4</b><span>نسي موظف كلمة المرور؟ افتح حسابه ثم <b>تغيير كلمة المرور</b>. ترك العمل؟ <b>تعطيل الحساب</b> يخرجه فوراً.</span></figcaption></figure>
+<figure><img src="img/app-changes.jpg" alt=""><figcaption><b>5</b><span><b>سجل التغييرات</b>: من غيّر ماذا ومتى.</span></figcaption></figure>
+<figure><img src="img/app-menu-guide.jpg" alt=""><figcaption><b>6</b><span><b>دليل المستخدم</b> في آخر القائمة ينزّل هذا الملف على هاتفك.</span></figcaption></figure>
+</div>
+<div class="note"><b>مهم:</b> من يمسك هاتف الأدمن وهو مفتوح يستطيع تغيير الحسابات والأسعار. اترك قفل الشاشة مفعّلاً على الهاتف، وإذا ضاع الهاتف غيّر كلمة المرور فوراً: هذا يُخرجه من كل الأجهزة.</div>
 
 <h2 id="settings">7. إعدادات المحل</h2>
-<p>من لوحة الأدمن في التطبيق، أو من لوحة الويب. اضغط «حفظ» بعد كل تغيير.</p>
+<p>من لوحة الأدمن، تحت «إعدادات المحل». اضغط «حفظ» في آخر الصفحة بعد كل تغيير.</p>
 <h3>التوصيل: الأسعار والأوقات</h3>
-<ul><li><b>مناطق بسعر خاص:</b> «إضافة منطقة»، اكتب اسمها (مثل المفرق) ثم السعر، وتأكد منها على الخريطة. كل عنوان داخلها يدفع سعرها مهما كانت المسافة.</li><li><b>باقي العناوين:</b> سطر لكل مسافة: من كم، إلى كم، والسعر. العناوين الأبعد من آخر سطر لا يمكن التوصيل إليها.</li><li><b>التوصيل السريع:</b> للعناوين القريبة فقط، حتى المسافة التي تحددها (الآن 20 كم). اكتب الوقت «من» و«إلى» بالدقائق، والزبون يراه كما هو.</li><li><b>التوصيل العادي:</b> للعناوين الأبعد. وقته = الوقت الثابت + المسافة × دقائق الكيلومتر.</li></ul>
-<h3>اسم المحل والصفحة الرئيسية</h3><p>اسم المحل والجملة التعريفية، ومختارات الصفحة الرئيسية، والمناسبات، والتصنيفات التي تُحجز بموعد، وعدد التقييمات.</p>
-<h3>نصوص الموقع</h3><p>كل نصوص الموقع هنا، ومنها اسم المحل والعنوان ورسائل الخطأ، وللأدمن فقط. ابحث عن أي جملة كما تظهر على الموقع، اضغط «تعديل»، واكتبها بالعربي والإنجليزي. الكلمات التي تبدأ بنقطتين مثل <span dir="ltr">:fee</span> يعبئها الموقع، فاتركها كما هي. «رجّع النص الأصلي» يعيد النص الأول.</p>
+<div class="steps">
+<figure><img src="img/set-delivery.jpg" alt=""><figcaption><b>1</b><span>شغّل أو أوقف التوصيل والاستلام. <b>وقت التحضير الافتراضي</b> يُضاف لكل صنف ليس له وقت خاص به، ويدخل في الوقت الذي يراه الزبون.</span></figcaption></figure>
+<figure><img src="img/set-fast.jpg" alt=""><figcaption><b>2</b><span><b>التوصيل السريع مفعّل</b>: المفتاح يشغّله أو يوقفه. تحته منطقته، وأقصى مسافة (20 كم)، والوقت من وإلى.</span></figcaption></figure>
+<figure><img src="img/set-fast-prices.jpg" alt=""><figcaption><b>3</b><span><b>أسعار السريع من كيلو إلى كيلو</b>: سطر لكل مسافة مع سعرها. <b>إضافة سعر</b> لسطر جديد، والسلة الحمراء تحذف.</span></figcaption></figure>
+<figure><img src="img/set-areas.jpg" alt=""><figcaption><b>4</b><span><b>التوصيل العادي</b>: لكل منطقة اسمها وسعرها. كل عنوان داخلها يدفع سعرها.</span></figcaption></figure>
+<figure><img src="img/set-area-hours.jpg" alt=""><figcaption><b>5</b><span>اختر <b>أيام</b> توصيل المنطقة، ومن أي ساعة إلى أي ساعة. بدون أيام يعني كل يوم. ثم <b>إضافة منطقة</b> لغيرها.</span></figcaption></figure>
+<figure><img src="img/set-bands.jpg" alt=""><figcaption><b>6</b><span>العناوين خارج المناطق تُحسب حسب المسافة من المحل. العناوين الأبعد من آخر سطر لا يمكن التوصيل إليها.</span></figcaption></figure>
+<figure><img src="img/set-normal.jpg" alt=""><figcaption><b>7</b><span>للمناطق بدون ساعات: الوقت = الوقت الثابت + المسافة × دقائق الكيلومتر + التحضير. ثم <b>حفظ</b>.</span></figcaption></figure>
+</div>
+<div class="note"><b>شرط السريع:</b> عنوان الزبون داخل منطقة المحل، والمسافة ضمن الحد الذي كتبته. إذا لم يتحقق الشرط تظهر للزبون رسالة أنه غير متاح لعنوانه، ويختار العادي.</div>
+<h3>اسم المحل ونصوص الموقع</h3>
+<div class="steps">
+<figure><img src="img/set-home.jpg" alt=""><figcaption><b>1</b><span>اسم المحل والجملة التعريفية، ومختارات الصفحة الرئيسية والمناسبات وعدد التقييمات.</span></figcaption></figure>
+<figure><img src="img/set-texts.jpg" alt=""><figcaption><b>2</b><span>ابحث عن أي جملة كما تظهر على الموقع، ثم <b>تعديل</b>، واكتبها بالعربي والإنجليزي. الكلمات مثل <span dir="ltr">:fee</span> يعبئها الموقع، فاتركها كما هي.</span></figcaption></figure>
+</div>
 <h3>نقاط الولاء</h3>
-<ol><li>اكتب عدد النقاط لكل دينار من قيمة المنتجات.</li><li>شغّل «تشغيل تبديل النقاط» واختر الطريقة: <b>قيمة لكل نقطة</b> (مثل كل نقطة = نصف دينار)، أو <b>خصم عند عدد نقاط</b> («إضافة خصم»: كم نقطة، ونوعه، وقيمته، وأعلى خصم بالدينار للنسبة).</li><li>اختياري: أقل عدد نقاط (لطريقة قيمة النقطة)، وأعلى نسبة خصم، ومتى تنتهي النقاط.</li><li>اختياري: «الجوائز»، هدايا مقابل النقاط. تظهر الهدية كسطر في الطلب.</li><li>انظر إلى «كم تكلفك النقاط؟» قبل الحفظ. التحذير الأحمر يعني أكثر من 10%.</li><li>شغّل «نقاط الولاء مفعّلة» واحفظ. لا يرى الزبائن النقاط قبل ذلك.</li></ol>
-<p>عند الدفع يضغط الزبون «استخدم نقاطك» ويختار خصماً واحداً أو هدية واحدة لكل طلب. تُضاف النقاط عندما يكتمل الطلب، وتعود إذا أُلغي طلب استعملها فيه. في تقرير المبيعات رقم خاص لخصومات النقاط.</p>
-<p>لزبون واحد: «نقاط الزبائن»، افتح الزبون، ثم:</p>
-<ul><li><b>تعديل النقاط:</b> إضافة أو خصم مع السبب.</li><li><b>استبدال النقاط:</b> لزبون يشتري من المحل. تُخصم النقاط، وأنت تعطيه الخصم عند الكاشير.</li><li><b>تصفير النقاط:</b> يصبح رصيده صفراً. لتصفير الجميع: «تصفير نقاط كل الزبائن» في صفحة النقاط. لا يمكن التراجع.</li></ul>
-<h3>باقي الإعدادات</h3><p>«طرق الدفع»، «مواعيد الحجوزات» (الأيام والساعات)، و«الموقع والتواصل».</p>
-<p><b>الطلب الخاطئ أو التالف:</b> من «الموقع والتواصل» اكتب ما يراه الزبون عنه في صفحة «الشروط والأحكام»، بالعربي والإنجليزي.</p>
+<div class="steps">
+<figure><img src="img/set-loyalty.jpg" alt=""><figcaption><b>1</b><span>اكتب عدد النقاط لكل دينار، ثم شغّل <b>نقاط الولاء مفعّلة</b>. لا يراها الزبائن قبل ذلك.</span></figcaption></figure>
+<figure><img src="img/set-loyalty-redeem.jpg" alt=""><figcaption><b>2</b><span>شغّل <b>تبديل النقاط</b> واختر: قيمة لكل نقطة، أو خصم عند عدد نقاط. تحته حدود اختيارية.</span></figcaption></figure>
+<figure><img src="img/set-loyalty-cost.jpg" alt=""><figcaption><b>3</b><span>انظر إلى <b>كم تكلفك النقاط؟</b> قبل الحفظ. الجوائز وانتهاء النقاط اختيارية.</span></figcaption></figure>
+<figure><img src="img/web-customers.jpg" alt=""><figcaption><b>4</b><span>لزبون واحد: <b>نقاط الزبائن</b> في أعلى صفحة النقاط، ثم افتح الزبون.</span></figcaption></figure>
+<figure><img src="img/web-customer.jpg" alt=""><figcaption><b>5</b><span>من صفحته: <b>تعديل النقاط</b> مع السبب، أو <b>استبدال النقاط</b> لمن يشتري من المحل، أو <b>تصفير النقاط</b>.</span></figcaption></figure>
+</div>
+<p>تُضاف النقاط عندما يكتمل الطلب، وتعود إذا أُلغي طلب استُعملت فيه. التصفير لا يمكن التراجع عنه.</p>
+<h3>باقي الإعدادات</h3>
+<div class="steps">
+<figure><img src="img/set-payments.jpg" alt=""><figcaption><b>1</b><span><b>طرق الدفع</b>: شغّل ما تقبله، واكتب اسم CliQ المستعار واسم صاحب الحساب.</span></figcaption></figure>
+<figure><img src="img/set-bookings.jpg" alt=""><figcaption><b>2</b><span><b>مواعيد الحجوزات</b>: مدة الموعد، وعدد الحجوزات في نفس الوقت، والأيام والساعات.</span></figcaption></figure>
+<figure><img src="img/set-storefront.jpg" alt=""><figcaption><b>3</b><span><b>الموقع والتواصل</b>: أرقام التواصل، ونص «الطلب الخاطئ أو التالف» الذي يظهر في الشروط والأحكام.</span></figcaption></figure>
+</div>
 
 <h2 id="customer">8. ما يراه الزبون</h2>
-<ol><li>يختار المنتجات ويكمل من السلة باسمه ورقم هاتفه.</li><li>يختار التوصيل ويحدد بيته على الخريطة، أو يختار الاستلام، ويرى السعر والوقت المتوقع قبل التأكيد.</li><li>يتابع طلبه من «طلباتي»، والحالة تتغيّر أمامه وحدها.</li><li>عندما يكتمل الطلب تظهر له النجوم ليقيّمه، مرة واحدة لكل طلب.</li></ol>
+<div class="steps">
+<figure><img src="img/web-menu.jpg" alt=""><figcaption><b>1</b><span>يختار الصنف من صفحة <b>أصناف</b>.</span></figcaption></figure>
+<figure><img src="img/web-product.jpg" alt=""><figcaption><b>2</b><span>يفتح المنتج، يختار الكمية، ثم <b>إضافة الصنف</b>.</span></figcaption></figure>
+<figure><img src="img/web-cart.jpg" alt=""><figcaption><b>3</b><span>يراجع السلة ويضغط <b>متابعة الطلب</b>.</span></figcaption></figure>
+<figure><img src="img/web-signin.jpg" alt=""><figcaption><b>4</b><span>يكتب اسمه ورقم هاتفه. الحساب يُنشأ وحده.</span></figcaption></figure>
+<figure><img src="img/web-method.jpg" alt=""><figcaption><b>5</b><span>يختار توصيل أو استلام، ويرى <b>أسعار التوصيل</b> لكل المناطق.</span></figcaption></figure>
+<figure><img src="img/web-address.jpg" alt=""><figcaption><b>6</b><span>يحدد بيته على الخريطة ويكمل العنوان، فيظهر له سعر ووقت كل نوع.</span></figcaption></figure>
+<figure><img src="img/web-delivery.jpg" alt=""><figcaption><b>7</b><span>يختار <b>توصيل سريع</b> أو <b>توصيل عادي</b>، مع السعر والوقت المتوقع لكل واحد.</span></figcaption></figure>
+<figure><img src="img/web-delivery-no.jpg" alt=""><figcaption><b>8</b><span>إذا كان عنوانه خارج شرط السريع تظهر له الرسالة، ويختار العادي. هنا يرى يوم وساعات منطقته.</span></figcaption></figure>
+<figure><img src="img/web-points.jpg" alt=""><figcaption><b>9</b><span>إذا كانت النقاط مفعّلة يضغط <b>استخدم نقاطك</b>.</span></figcaption></figure>
+<figure><img src="img/web-pay.jpg" alt=""><figcaption><b>10</b><span>يختار طريقة الدفع، يراجع المجموع، ثم <b>التأكيد والدفع</b>.</span></figcaption></figure>
+<figure><img src="img/web-track.jpg" alt=""><figcaption><b>11</b><span>يتابع طلبه والوقت المتوقع. الحالة تتغيّر أمامه وحدها.</span></figcaption></figure>
+<figure><img src="img/web-stars.jpg" alt=""><figcaption><b>12</b><span>عندما يكتمل الطلب تظهر له النجوم ليقيّمه، مرة واحدة لكل طلب.</span></figcaption></figure>
+<figure><img src="img/web-orders-mine.jpg" alt=""><figcaption><b>13</b><span>كل طلباته ونقاطه في <b>طلباتي</b>.</span></figcaption></figure>
+</div>
 <div class="note"><b>الخصوصية:</b> كل زبون يرى طلباته هو فقط. من يفتح رابط طلب ليس له تظهر له صفحة «غير موجود». على جهاز مشترك يضغط الزبون «تسجيل الخروج» في صفحة «طلباتي».</div>
 
 <h2 id="help">9. حلول سريعة</h2>
@@ -79,6 +171,8 @@ th,td{border:1px solid #e2d3d3;padding:7px 10px;text-align:start;vertical-align:
 <tr><td>لا أرى قسماً أحتاجه</td><td>اطلب من الأدمن فتح الصلاحية لحسابك.</td></tr>
 <tr><td>الزبائن لا يستطيعون الطلب</td><td>تأكد أن حالة المحل ليست «متوقف».</td></tr>
 <tr><td>المنتج لا يظهر على الموقع</td><td>تأكد أنه منشور وليس مسودة أو مخفياً، وأن تصنيفه ظاهر.</td></tr>
+<tr><td>التوصيل السريع لا يظهر للزبون</td><td>شغّل «التوصيل السريع مفعّل» من إعدادات التوصيل.</td></tr>
+<tr><td>لا أجد الطلب بعد تسليمه</td><td>تبويب «اليوم»، ثم «المكتملة».</td></tr>
 <tr><td>نسي الموظف كلمة المرور</td><td>الأدمن يغيّرها من «الحسابات والصلاحيات».</td></tr></table>
-<footer><img src="../../public/images/site/baianati.png" alt="Baianati"></footer>
+<div class="end">baianati.com &nbsp;|&nbsp; info@baianati.com</div>
 </body></html>

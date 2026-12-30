@@ -57,7 +57,7 @@ class DeliveryZonesTest extends TestCase
 
         $this->assertSame(['المفرق', 'عجلون'], array_column(ShopSettings::get('delivery.zones'), 'name'));
         $checkout = Livewire::test(Checkout::class)->call('setPoint', 32.335, 35.75);
-        $this->assertSame(4.0, $checkout->instance()->draftFee());
+        $this->assertSame(4.0, $checkout->instance()->draftQuotes()['normal']->fee);
     }
 
     public function test_an_area_that_is_not_on_the_map_is_not_saved(): void

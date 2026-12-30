@@ -50,7 +50,7 @@
             @else
               @if (in_array('delivery', $methods, true))
               <label class="rcard"><input type="radio" name="method" value="delivery" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.delivery') }}</b><small>
-                @if ($savedAddress && $totals['blocked']) {{ __('checkout.out_range') }}
+                @if ($savedAddress && $totals['blocked']) {{ $totals['blocked'] }}
                 @elseif ($savedAddress && $channel === 'delivery') {{ __('checkout.arrives_in', ['range' => $totals['eta']]) }}
                 @else {{ __('checkout.delivery_l') }}
                 @endif
@@ -73,6 +73,16 @@
                   </small></span>
                   <span class="link-btn">{{ $savedAddress ? __('checkout.change') : '+' }}</span>
                 </button>
+                <h2 class="co-h2">{{ __('checkout.type_h') }}</h2>
+                @foreach ($types as $type)
+                  @php($quote = $quotes[$type] ?? null)
+                  <label class="rcard" wire:key="type-{{ $type }}"><input type="radio" name="deliveryType" value="{{ $type }}" wire:model.live="deliveryType"><span class="rc-t"><b>@if ($type === 'fast')<span aria-hidden="true">⚡</span> @endif{{ __('checkout.'.$type) }}</b><small>
+                    @if ($quote?->problem) <span class="blocked">{{ $quote->problem }}</span>
+                    @elseif ($quote) {{ __('checkout.arrives_in', ['range' => $quote->arrival()]) }}
+                    @else {{ $type === 'fast' ? \App\Shop\DeliveryQuote::fastCondition() : __('checkout.normal_l') }}
+                    @endif
+                  </small></span>@if ($quote?->available())<span class="x">{{ $money($quote->fee) }}</span>@endif</label>
+                @endforeach
                 @error('savedAddress') <p class="field-err">{{ $message }}</p> @enderror
               @endif
             @endif
@@ -166,7 +176,7 @@
               <div class="sum"><span>{{ __('loyalty.left_after') }}</span><span>{{ __('loyalty.points_n', ['n' => $totals['points_left']]) }}</span></div>
             @endif
             <div class="sum"><span>{{ __('checkout.shipping') }}</span><span>
-              @if ($totals['blocked']) <span class="blocked">{{ __('checkout.out_range') }}</span>
+              @if ($totals['blocked']) <span class="blocked">{{ __('checkout.not_here') }}</span>
               @elseif ($totals['fee'] === null) —
               @else {{ $money($totals['fee']) }}
               @endif
@@ -237,10 +247,9 @@
       @if ($mapOn ? $point : config('shop.delivery.demo_distance'))
         <p class="hint" @if ($mapOn) wire:loading.remove wire:target="setPoint" @endif>
           @if ($mapOn)<bdi>{{ $point['km'] }} {{ __('shop.km') }}</bdi><br>@endif
-          @if ($this->draftFee() === null) <span class="blocked">{{ __('checkout.out_range') }}</span>
-          @else {{ __('checkout.shipping') }}: <b>{{ $money($this->draftFee()) }}</b>
-            <br>{{ __('checkout.eta') }}: <b>{{ $this->draftEta() }}</b>
-          @endif
+          @foreach ($this->draftQuotes() as $type => $quote)
+            {{ __('checkout.'.$type) }}: @if ($quote->available())<b>{{ $money($quote->fee) }}</b> — <b>{{ $quote->arrival() }}</b>@else <span class="blocked">{{ $quote->problem }}</span>@endif<br>
+          @endforeach
         </p>
       @endif
       @error('point') <p class="field-err" role="alert">{{ $message }}</p> @enderror

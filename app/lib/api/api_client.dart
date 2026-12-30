@@ -307,7 +307,10 @@ class ApiClient {
 
   Future<void> removeDevice(String pushToken) => _send(() => _dio.delete('/devices', data: {'token': pushToken}));
 
-  /// The CliQ receipt (image or PDF), fetched with the token.
+  /// The user guide as a PDF.
+  Future<Uint8List> guide() async => (await receipt('/guide')).bytes;
+
+  /// A file of the site (the CliQ receipt: image or PDF), fetched with the token.
   Future<({Uint8List bytes, String type})> receipt(String url) async {
     try {
       final response = await _dio.get<List<int>>(

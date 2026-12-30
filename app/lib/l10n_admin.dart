@@ -38,7 +38,8 @@ const adminStrings = <String, Map<String, String>>{
   'perm_manage_hint': {'ar': 'يختفي التبويب إذا لم تختر شيئاً.', 'en': 'The tab is hidden when nothing is chosen.'},
   'changes': {'ar': 'سجل التغييرات', 'en': 'Change log'},
   'user_guide': {'ar': 'دليل المستخدم', 'en': 'User guide'},
-  'web_panel': {'ar': 'لوحة الويب الكاملة (الطلبات والإعدادات)', 'en': 'Full web panel (orders and settings)'},
+  'guide_loading': {'ar': 'جاري تحميل دليل المستخدم…', 'en': 'Downloading the user guide…'},
+  'guide_saved': {'ar': 'تم حفظ دليل المستخدم في «التنزيلات».', 'en': 'The user guide is saved in Downloads.'},
   'no_changes': {'ar': 'لا توجد تغييرات بعد', 'en': 'No changes yet'},
 
   // Accounts

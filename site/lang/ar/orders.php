@@ -47,6 +47,7 @@ return [
     'prep' => 'وقت التحضير المتوقع',
     'arrival' => 'الوقت المتوقع للوصول',
     'arrival_between' => 'بين :from و :to',
+    'arrival_day' => ':day، :time',
     'arrival_about' => 'حوالي :time',
     'arrival_wait' => 'يبدأ الوقت من لحظة تأكيد المحل لطلبك.',
     'arrival_left' => 'باقي :m تقريباً',

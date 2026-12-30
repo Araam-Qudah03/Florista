@@ -19,9 +19,15 @@ class OrderActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final busy = state.busy.contains(order.reference);
+    Future<String?> advance() => state.advance(order);
+
+    // The card leaves the live screen when the order is done, so the message is not shown from here
+    final messenger = ScaffoldMessenger.of(context);
+    final movedDone = tr(context, 'moved_done');
 
     Future<void> run(Future<String?> Function() action) async {
       final error = await action();
+      if (error == null && order.nextStatus == 'completed' && action == advance) messenger.showSnackBar(SnackBar(content: Text(movedDone)));
       if (!context.mounted) return;
       if (error != null) toast(context, error);
       onDone?.call();
@@ -29,7 +35,8 @@ class OrderActions extends StatelessWidget {
 
     /// A delivery is accepted together with its arrival time.
     Future<void> accept() async {
-      if (order.channel != 'delivery') return run(() => state.accept(order));
+      // An area with its own delivery hours has its arrival time already
+      if (order.channel != 'delivery' || order.delivery?.dueTo != null) return run(() => state.accept(order));
       final minutes = await askArrival(context, order);
       if (minutes != null) await run(() => state.accept(order, arrivalMinutes: minutes));
     }
@@ -40,7 +47,7 @@ class OrderActions extends StatelessWidget {
           Expanded(
             flex: 3,
             child: FilledButton(
-              onPressed: busy ? null : () => order.isPending ? accept() : run(() => state.advance(order)),
+              onPressed: busy ? null : () => order.isPending ? accept() : run(advance),
               child: busy
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.onRose))
                   : Text(order.nextLabel ?? ''),

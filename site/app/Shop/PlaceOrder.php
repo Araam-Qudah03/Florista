@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\SalesUnit;
 use App\Shop\Push\StaffPush;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,12 +22,13 @@ use Illuminate\Validation\ValidationException;
  */
 class PlaceOrder
 {
-    public function __construct(private Cart $cart, private DeliveryPricing $pricing) {}
+    public function __construct(private Cart $cart) {}
 
     /**
      * @param  string|null  $reward  what the customer uses points for (Loyalty::offer); null when keeping them
      * @param  float|null  $pointsDiscount  the amount they were shown for it
      * @param  int|null  $points  the points they were shown for it
+     * @param  string  $deliveryType  the kind of delivery the customer picked (DeliveryQuote)
      * @param  array{building: string, street: string, apartment: string, floor: string, directions: string, km: float}|null  $address
      */
     public function handle(
@@ -43,6 +45,7 @@ class PlaceOrder
         ?string $reward = null,
         ?float $pointsDiscount = null,
         ?int $points = null,
+        string $deliveryType = DeliveryQuote::NORMAL,
     ): Order {
         $lines = $this->cart->lines();
 
@@ -53,20 +56,21 @@ class PlaceOrder
             throw ValidationException::withMessages(['closed' => __('orders.closed')]);
         }
 
-        $fee = 0.0;
-        if ($channel === OrderChannel::Delivery) {
-            $fee = $address ? $this->pricing->feeForAddress($address) : null;
-            if ($fee === null) {
-                throw ValidationException::withMessages(['savedAddress' => __('checkout.out_range')]);
-            }
+        $prepMinutes = $this->cart->prepMinutes() + ShopStatus::extraMinutes();
+        $quote = $channel === OrderChannel::Delivery && $address ? DeliveryQuote::for($deliveryType, $address, $prepMinutes) : null;
+
+        if ($channel === OrderChannel::Delivery && ! $quote?->available()) {
+            throw ValidationException::withMessages(['savedAddress' => $quote->problem ?? __('checkout.need_addr')]);
         }
 
-        $prepMinutes = $this->cart->prepMinutes() + ShopStatus::extraMinutes();
-        $estimate = $channel === OrderChannel::Delivery ? DeliveryEstimate::minutes((float) $address['km'], $prepMinutes) : null;
+        $fee = $quote->fee ?? 0.0;
+        $window = $quote?->window;
+        // An area's hours are kept as the times themselves; the minutes say how far they were when the order was placed
+        $estimate = $window ? array_map(fn (Carbon $at): int => (int) ceil(now()->diffInMinutes($at)), $window) : $quote?->minutes;
         $subtotal = $this->cart->subtotal();
         $receiptPath = $receipt?->store('receipts', 'local');
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $prepMinutes, $estimate, $reward, $pointsDiscount, $points): Order {
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $prepMinutes, $quote, $window, $estimate, $reward, $pointsDiscount, $points): Order {
             $offer = ['points' => 0, 'discount' => 0.0, 'gift' => null, 'rule' => null];
             $left = null;
             if ($reward !== null) {
@@ -94,9 +98,11 @@ class PlaceOrder
                 'table_code' => $unit ? ($tableCode ?: $unit->code) : null,
                 'address' => $channel === OrderChannel::Delivery ? collect($address)->except('km')->all() : null,
                 'distance_km' => $channel === OrderChannel::Delivery ? $address['km'] : null,
-                'express' => $channel === OrderChannel::Delivery && DeliveryEstimate::isExpress((float) $address['km']),
+                'express' => $quote?->type === DeliveryQuote::FAST,
                 'delivery_from_minutes' => $estimate[0] ?? null,
                 'delivery_to_minutes' => $estimate[1] ?? null,
+                'delivery_due_from' => $window[0] ?? null,
+                'delivery_due_to' => $window[1] ?? null,
                 'car_type' => $channel === OrderChannel::Street ? $carType : null,
                 'car_color' => $channel === OrderChannel::Street ? $carColor : null,
                 'subtotal' => $subtotal,

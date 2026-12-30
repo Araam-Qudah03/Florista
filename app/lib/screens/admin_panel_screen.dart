@@ -12,14 +12,14 @@ import '../services/admin_downloads.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 
-/// The web admin (/admin) inside the app, full screen. The owner gets a single-use link (60 seconds) from the
+/// One settings page of the web admin inside the app, full screen. The owner gets a single-use link (60 seconds) from the
 /// site, so the panel opens already signed in. Links to other hosts open in the phone's browser.
 /// Printing goes to Android's print service; downloads (CSV) are saved and shared.
 class AdminPanelScreen extends StatefulWidget {
-  const AdminPanelScreen({super.key, this.page, this.title = 'web_panel'});
+  const AdminPanelScreen({super.key, required this.page, required this.title});
 
-  /// A settings page to open directly, such as settings/loyalty; the panel's first page otherwise.
-  final String? page;
+  /// The settings page to open, such as settings/loyalty. It shows without the panel's menu.
+  final String page;
   final String title;
 
   @override
@@ -56,7 +56,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       final link = await api.adminLoginLink();
       if (!mounted) return;
       setState(() {
-        _link = widget.page == null ? link : link.replace(queryParameters: {...link.queryParameters, 'to': widget.page!});
+        _link = link.replace(queryParameters: {...link.queryParameters, 'to': widget.page});
         _phase = _Phase.ready;
       });
     } on ApiException catch (e) {

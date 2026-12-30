@@ -4702,3 +4702,49 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Put the user guide in the panel from the start, from one file with the printed copy.
+
+## Step: Fast and normal delivery, completed orders, user guide as a file (2026-12-30)
+
+### Prompt (copied in full)
+
+> ببدي اعدل اشياء
+> اول شيء موضوع المكتمل للطلبات بس يصير مكتمل ينجط عند المكتمل صح
+> بدي اشيل من التطبيق اروح للويب من لوحة الادمن ما بقدر اروح ع الويب
+> بدي اضيف بالويب ثنين توصيل
+> توصيل سريع وتوصيل عادي
+> طبعا التوصيل السريع اله شرط لازم يكون نفس المنطقه والمسافه لحد 20 كيلو والتوصيل السريع من كيلو لكيلو
+> وكمان الادمن بده يكون مدخل defult وقت تحضير وكل شيء اله تحكم فيه ويدخله يدوي
+> والنظام ببعث esmtation للزبون
+> ممنوع تاخذ api من قوقل ماب غير الثلاث يلي اشتغلنا عليهم
+> وطبعا التوصيل السريع فيه active and not activr
+> كمان
+> والتوصيل العادي من منطقه لمنطقه وكل منطقه الها ايام ووقت
+> والزبون بختار التوصيل يلي بده اياع بس اذا ما حقق شرط التوصيل السريع يطلعله انه ما بزبط او شيء هيك
+> طبعا الادمن اله صلاحية التعديل ع التوصيل كله
+> كمان تعديل دليل المستخدم يننعمل ملف يعني لما اكبس عليه يفتح تحميل الملف ويحمل
+> وكل خطوه يكون الها سكرين شوت بكل شيء
+
+Added while it was being built:
+
+> @"C:\Users\User\Downloads\بياناتي للكشكات والفود ترك.pdf"
+> شاييف ثيم بياناتي والوغو كيف بهاد الملف اعملهم هيك بملف دليل المستخدم بس انه الثيم واالوغو يكون نفس الملف هيك
+>
+> الغغيلي بالويب في شيء من فوق اسمه ( نسخة تطوير - الطلبات تحفظ هنا فقط ولا تصل للمحل ) شيلهاااااا
+
+### What was produced (decisions: BRIEF 8.44 to 8.47)
+- Site: `App\Shop\DeliveryQuote` (price, time or refusal of each kind), used by checkout and again by `PlaceOrder`; the delivery settings page; the kind on the tracking page, live screen, receipt and web admin.
+- API: `delivery.type_label`, `completed` in `GET /orders/today`, `GET /guide`.
+- App 1.4.6: places in "Today", no way to the web panel, guide download into the phone's Downloads.
+- Guide: `site/resources/guide/user-guide-ar.html`, its pictures in `img/` and the PDF. `app/tool/guide_shots.dart` draws the app's pictures from its real screens against a test site; `build.py` prints the PDF in the look of Baianati's documents.
+- Checks: 376 site tests, 65 app tests, `flutter analyze` clean, checkout and settings looked at in phone size on the test database, without map calls.
+
+### Problems and fixes
+- An emulator needs more memory than this computer has free: the app's pictures come from a Flutter test that draws the real screens. Buttons and titles that name no font come out as squares there, so the script names one.
+- Red and green text on the dark checkout was hard to read; only the pictures showed it.
+
+### Not tried
+- Saving the guide into Downloads on a real phone.
+
+### For the next shop's migration
+- Ask early whether delivery has kinds, and store areas, days, hours and prices as settings from the start.
+- Keep the guide's pictures scripted, so a new version of the app only needs a new run.

@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Controllers\AdminAppLoginController;
+use App\Http\Controllers\UserGuideController;
 use App\Http\Middleware\SetAdminLocale;
 use Filament\Actions\Action;
 use Filament\FontProviders\GoogleFontProvider;
@@ -22,6 +24,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -30,6 +33,9 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
  */
 class AdminPanelProvider extends PanelProvider
 {
+    /** In the app a settings page is only that page: nothing on it leads to the rest of the web panel. */
+    private const PAGE_ONLY = '<style>.fi-topbar-ctn,.fi-topbar,.fi-sidebar,.fi-breadcrumbs{display:none!important}</style>';
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -48,6 +54,8 @@ class AdminPanelProvider extends PanelProvider
             ->font('Tajawal', provider: GoogleFontProvider::class)
             ->sidebarCollapsibleOnDesktop()
             ->renderHook(PanelsRenderHook::FOOTER, fn (): View => view('partials.made-by', ['adaptive' => true]))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => session(AdminAppLoginController::IN_APP) ? self::PAGE_ONLY : '')
+            ->authenticatedRoutes(fn () => Route::get('/guide', UserGuideController::class)->name('guide'))
             ->navigationGroups([
                 NavigationGroup::make(fn (): string => __('admin.nav.orders')),
                 NavigationGroup::make(fn (): string => __('admin.nav.catalog')),
@@ -62,6 +70,11 @@ class AdminPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedBellAlert)
                     ->group(fn (): string => __('admin.nav.orders'))
                     ->sort(0),
+                NavigationItem::make('guide')
+                    ->label(fn (): string => __('admin.guide'))
+                    ->url(fn (): string => route('filament.admin.guide'))
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->sort(50),
             ])
             ->userMenuItems([
                 Action::make('language')

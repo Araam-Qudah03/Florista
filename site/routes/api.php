@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\SalesController;
 use App\Http\Controllers\Api\V1\SeenController;
 use App\Http\Controllers\Api\V1\ShopStatusController;
 use App\Http\Controllers\Api\V1\WaiterCallController;
+use App\Http\Controllers\UserGuideController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,6 +40,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
 
         Route::get('/live', LiveController::class)->name('live');
         Route::post('/seen', SeenController::class)->name('seen');
+        Route::get('/guide', UserGuideController::class)->name('guide');
 
         Route::middleware('permission:orders.view')->group(function (): void {
             Route::get('/orders/today', [OrderController::class, 'today'])->name('orders.today');

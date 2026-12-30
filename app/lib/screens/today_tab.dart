@@ -8,7 +8,8 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'order_screen.dart';
 
-/// Every order since midnight with the day's count and sales. Reloads when opened and on pull.
+/// The day's count and sales, then its orders, each in its place: completed, in progress and cancelled. Reloads when
+/// opened, on pull and with the live screen.
 class TodayTab extends StatefulWidget {
   const TodayTab({super.key});
 
@@ -19,7 +20,11 @@ class TodayTab extends StatefulWidget {
 class _TodayTabState extends State<TodayTab> {
   TodayData? _data;
   String? _error;
-  DateTime? _liveStamp;
+  /// Never a real one, so the first build loads the day.
+  DateTime? _liveStamp = DateTime(0);
+
+  /// The place shown: the completed orders first, as the ones being worked on have the live screen.
+  int _place = 0;
 
   Future<void> _load() async {
     try {
@@ -53,6 +58,13 @@ class _TodayTabState extends State<TodayTab> {
       return Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator());
     }
 
+    final places = [
+      ('done_orders', 'no_done', data.completed),
+      ('open_orders', 'no_open', data.orders.where((o) => o.isOpen).toList()),
+      ('cancelled_orders', 'no_cancelled', data.orders.where((o) => o.status == 'cancelled').toList()),
+    ];
+    final (_, empty, orders) = places[_place];
+
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
@@ -60,14 +72,27 @@ class _TodayTabState extends State<TodayTab> {
         children: [
           _DayPanel(data),
           const SizedBox(height: 16),
-          if (data.orders.isEmpty)
-            EmptyNote(Icons.receipt_long_outlined, tr(context, 'no_today'))
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (i, (title, _, list)) in places.indexed)
+                ChoiceChip(
+                  label: Text('${tr(context, title)} ${list.length}'),
+                  selected: _place == i,
+                  onSelected: (_) => setState(() => _place = i),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (orders.isEmpty)
+            EmptyNote(Icons.receipt_long_outlined, tr(context, empty))
           else
             Card(
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  for (final (i, order) in data.orders.indexed) ...[
+                  for (final (i, order) in orders.indexed) ...[
                     if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
                     _OrderRow(order),
                   ],

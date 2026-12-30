@@ -99,12 +99,16 @@ class StatusChange {
 class DeliveryTime {
   DeliveryTime.fromJson(Map<String, dynamic> json)
     : express = json['express'] == true,
+      type = json['type_label'],
       label = json['label'],
       late = json['late'] == true,
       minutesTo = json['minutes_to'],
       dueTo = DateTime.tryParse(json['due_to'] ?? '')?.toLocal();
 
   final bool express;
+
+  /// Fast or normal delivery, as the customer picked it; null from an older site.
+  final String? type;
 
   /// Null once the order is finished.
   final String? label;
@@ -296,6 +300,10 @@ class LiveData {
 class TodayData {
   TodayData.fromJson(Map<String, dynamic> json)
     : orders = newestFirst(((json['data'] as List?) ?? []).map((o) => Order.fromJson(o))),
+      completed = newestFirst(
+        // A site from before app 1.4.6 sends the day's orders only
+        ((json['completed'] ?? json['data']) as List? ?? []).map((o) => Order.fromJson(o)).where((o) => o.status == 'completed'),
+      ),
       count = json['summary']?['orders'] ?? 0,
       cancelled = json['summary']?['cancelled'] ?? 0,
       open = json['summary']?['open'] ?? 0,
@@ -303,6 +311,9 @@ class TodayData {
       salesHidden = json['sales_hidden'] == true;
 
   final List<Order> orders;
+
+  /// Completed today, whatever day they were placed.
+  final List<Order> completed;
   final int count;
   final int cancelled;
   final int open;

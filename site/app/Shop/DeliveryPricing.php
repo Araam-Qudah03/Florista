@@ -2,10 +2,13 @@
 
 namespace App\Shop;
 
+use App\Models\Booking;
+
 /**
- * The home-delivery fee. An area with its own price (shop.delivery.zones) comes first, by the pin on the map; every
- * other address pays by driving distance (source/admin-audit.md): the band's price is a flat fee for the whole band.
- * A distance on a boundary belongs to the lower band (6 km pays the 0–6 band). Past the last band delivery is blocked.
+ * The prices of normal home delivery, by area. An area with its own price (shop.delivery.zones) comes first, by the
+ * pin on the map; every other address pays by driving distance (source/admin-audit.md): the band's price is a flat fee
+ * for the whole band. A distance on a boundary belongs to the lower band (6 km pays the 0–6 band). Past the last band
+ * delivery is blocked. Fast delivery has prices of its own (DeliveryQuote).
  */
 class DeliveryPricing
 {
@@ -26,17 +29,21 @@ class DeliveryPricing
      */
     public function feeFor(float $km): ?float
     {
-        if ($km < 0) {
-            return null;
-        }
+        $band = self::bandFor(config('shop.delivery.bands'), $km);
 
-        foreach ($this->bands() as $band) {
-            if (($km > $band['from'] || ($band['from'] == 0.0 && $km >= 0)) && $km <= $band['to']) {
-                return $band['fee'];
-            }
-        }
+        return $band ? (float) $band['fee'] : null;
+    }
 
-        return null;
+    /**
+     * The row of a distance in a list of prices from kilometre to kilometre.
+     *
+     * @param  array<array-key, array<string, mixed>>  $bands
+     * @return array<string, mixed>|null
+     */
+    public static function bandFor(array $bands, float $km): ?array
+    {
+        return $km < 0 ? null : collect($bands)
+            ->first(fn (array $band): bool => ($km > (float) $band['from'] || (float) $band['from'] === 0.0) && $km <= (float) $band['to']);
     }
 
     /**
@@ -46,9 +53,22 @@ class DeliveryPricing
      */
     public function feeForAddress(array $address): ?float
     {
+        $row = $this->rowFor($address);
+
+        return $row ? (float) $row['fee'] : null;
+    }
+
+    /**
+     * The area or the band an address belongs to, with its delivery days and hours.
+     *
+     * @param  array{km?: float|int|string, lat?: float, lng?: float}  $address
+     * @return array<string, mixed>|null
+     */
+    public function rowFor(array $address): ?array
+    {
         $zone = isset($address['lat'], $address['lng']) ? $this->zoneAt((float) $address['lat'], (float) $address['lng']) : null;
 
-        return $zone ? $zone['fee'] : $this->feeFor((float) ($address['km'] ?? 0));
+        return $zone ?? self::bandFor(config('shop.delivery.bands'), (float) ($address['km'] ?? 0));
     }
 
     /**
@@ -84,28 +104,72 @@ class DeliveryPricing
     }
 
     /**
-     * The prices as customers read them: each band by its name (or its distance), then the areas with their own price.
+     * The prices as customers read them: each band by its name (or its distance), then the areas with their own price,
+     * each with its delivery days and hours when it has them.
      *
-     * @return list<array{label: string, fee: float}>
+     * @return list<array{label: string, fee: float, when: ?string}>
      */
     public function priceList(): array
     {
-        $km = fn (mixed $value): string => rtrim(rtrim(number_format((float) $value, 1, '.', ''), '0'), '.');
-        $name = fn (array $row): ?string => (app()->getLocale() === 'en' ? ($row['name_en'] ?? null) : null) ?: ($row['name'] ?? null);
-
-        return [
-            ...array_map(fn (array $band): array => [
-                'label' => $name($band) ?: ((float) $band['from'] === 0.0
-                    ? __('checkout.list_up_to', ['km' => $km($band['to'])])
-                    : __('checkout.list_between', ['a' => $km($band['from']), 'b' => $km($band['to'])])),
-                'fee' => (float) $band['fee'],
-            ], array_values(config('shop.delivery.bands'))),
-            ...array_map(fn (array $zone): array => ['label' => (string) $name($zone), 'fee' => (float) $zone['fee']], array_values(config('shop.delivery.zones'))),
-        ];
+        return array_map(fn (array $row): array => [
+            'label' => self::rowName($row) ?: self::bandLabel($row),
+            'fee' => (float) $row['fee'],
+            'when' => self::whenLabel($row),
+        ], [...array_values(config('shop.delivery.bands')), ...array_values(config('shop.delivery.zones'))]);
     }
 
+    /**
+     * The prices of fast delivery, from kilometre to kilometre.
+     *
+     * @return list<array{label: string, fee: float}>
+     */
+    public function fastPriceList(): array
+    {
+        return array_map(fn (array $band): array => ['label' => self::bandLabel($band), 'fee' => (float) $band['fee']], array_values(config('shop.delivery.express.bands')));
+    }
+
+    public static function rowName(array $row): ?string
+    {
+        return (app()->getLocale() === 'en' ? ($row['name_en'] ?? null) : null) ?: ($row['name'] ?? null);
+    }
+
+    public static function kmLabel(mixed $km): string
+    {
+        return rtrim(rtrim(number_format((float) $km, 1, '.', ''), '0'), '.');
+    }
+
+    /** "Sunday, Tuesday — 4:00 pm to 8:00 pm", or null for an area without hours of its own. */
+    private static function whenLabel(array $row): ?string
+    {
+        if (blank($row['time_from'] ?? null) || blank($row['time_to'] ?? null)) {
+            return null;
+        }
+
+        $days = $row['days'] ?? [];
+
+        return __('checkout.list_when', [
+            'days' => $days === [] || count($days) === 7
+                ? __('checkout.every_day')
+                : collect($days)->sort()->map(fn (int $day): string => __('booking.weekdays')[$day])->implode(__('checkout.comma')),
+            'from' => Booking::timeLabel($row['time_from']),
+            'to' => Booking::timeLabel($row['time_to']),
+        ]);
+    }
+
+    private static function bandLabel(array $band): string
+    {
+        return (float) $band['from'] === 0.0
+            ? __('checkout.list_up_to', ['km' => self::kmLabel($band['to'])])
+            : __('checkout.list_between', ['a' => self::kmLabel($band['from']), 'b' => self::kmLabel($band['to'])]);
+    }
+
+    /** The lowest fee of the kinds of delivery a customer can pick now. */
     public function lowestFee(): float
     {
-        return (float) min([...array_column($this->bands(), 'fee'), ...array_column(config('shop.delivery.zones'), 'fee')]);
+        return (float) min([
+            ...array_column($this->bands(), 'fee'),
+            ...array_column(config('shop.delivery.zones'), 'fee'),
+            ...(config('shop.delivery.express.enabled') ? array_column(config('shop.delivery.express.bands'), 'fee') : []),
+        ]);
     }
 }

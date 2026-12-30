@@ -18,34 +18,28 @@ class DeliveryEstimateTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @return array<string, array{float, int, bool, array{int, int}}> */
+    /** @return array<string, array{float, int, array{int, int}}> */
     public static function distances(): array
     {
         return [
-            'near the shop' => [4, 0, true, [30, 45]],
-            'the edge of the area' => [20, 0, true, [30, 45]],
-            'just past the area' => [20.5, 0, false, [75, 105]],
-            'a far city' => [100, 0, false, [195, 225]],
-            'a busy shop adds its minutes' => [4, 30, true, [60, 75]],
+            'near the shop' => [4, 0, [50, 65]],
+            'a far city' => [100, 0, [195, 225]],
+            'preparation is added' => [4, 30, [80, 110]],
         ];
     }
 
     /** @param array{int, int} $minutes */
     #[DataProvider('distances')]
-    public function test_the_time_follows_the_distance_and_the_area(float $km, int $prep, bool $express, array $minutes): void
+    public function test_the_normal_time_follows_the_distance(float $km, int $prep, array $minutes): void
     {
-        $this->assertSame($express, DeliveryEstimate::isExpress($km));
-        $this->assertSame($minutes, DeliveryEstimate::minutes($km, $prep));
+        $this->assertSame($minutes, DeliveryEstimate::normal($km, $prep));
     }
 
-    public function test_the_owner_changes_the_area_or_turns_fast_delivery_off(): void
+    public function test_the_fast_time_is_the_owners(): void
     {
-        ShopSettings::set('delivery.express.max_km', 10);
-        $this->assertTrue(DeliveryEstimate::isExpress(10));
-        $this->assertFalse(DeliveryEstimate::isExpress(10.5));
-
-        ShopSettings::set('delivery.express.enabled', false);
-        $this->assertFalse(DeliveryEstimate::isExpress(1));
+        $this->assertSame([30, 45], DeliveryEstimate::fast());
+        ShopSettings::setMany(['delivery.express.minutes_from' => 20, 'delivery.express.minutes_to' => 35]);
+        $this->assertSame([50, 65], DeliveryEstimate::fast(30));
     }
 
     public function test_long_times_are_told_in_hours(): void
@@ -140,18 +134,15 @@ class DeliveryEstimateTest extends TestCase
         session(['customer_id' => $order->customer_id]);
 
         Livewire::test(OrderTracker::class, ['order' => $order])
-            ->assertSee(__('orders.arrival'))->assertSee('30–45 دقيقة')->assertDontSee(__('admin.fast'));
+            ->assertSee(__('orders.arrival'))->assertSee('30–45 دقيقة')->assertSee(__('checkout.fast'));
     }
 
-    public function test_only_the_team_is_told_it_is_a_fast_delivery(): void
+    public function test_the_team_sees_the_kind_of_delivery(): void
     {
         $this->order();
         $this->actingAs(User::factory()->owner()->create());
 
-        $this->get('/ops')->assertOk()->assertSee(__('admin.fast'));
-        foreach (['/home', '/menu', '/checkout'] as $url) {
-            $this->get($url)->assertDontSee(__('admin.fast'));
-        }
+        $this->get('/ops')->assertOk()->assertSee('⚡ '.__('admin.fast'));
     }
 
     public function test_the_app_gets_the_time_and_fast_delivery(): void
@@ -161,6 +152,7 @@ class DeliveryEstimateTest extends TestCase
 
         $this->getJson('/api/v1/live')->assertOk()
             ->assertJsonPath('pending.0.delivery.express', true)
+            ->assertJsonPath('pending.0.delivery.type_label', __('checkout.fast'))
             ->assertJsonPath('pending.0.delivery.minutes_from', 30)
             ->assertJsonPath('pending.0.delivery.minutes_to', 45)
             ->assertJsonPath('pending.0.delivery.late', false);

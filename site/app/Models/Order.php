@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Shop\DeliveryEstimate;
+use App\Shop\DeliveryQuote;
 use App\Shop\Loyalty;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -97,7 +98,8 @@ class Order extends Model
             throw new InvalidArgumentException('A cancelled order needs a reason.');
         }
 
-        $chosen = $to === OrderStatus::Confirmed && $this->channel === OrderChannel::Delivery ? $arrivalMinutes : null;
+        // An area with its own delivery hours keeps them when the order is accepted
+        $chosen = $to === OrderStatus::Confirmed && $this->channel === OrderChannel::Delivery && $this->delivery_due_to === null ? $arrivalMinutes : null;
 
         DB::transaction(function () use ($to, $by, $reason, $chosen): void {
             $from = $this->status;
@@ -159,7 +161,7 @@ class Order extends Model
     }
 
     /**
-     * The delivery window starts when the shop accepts the order, and is set again when the driver leaves,
+     * The delivery window starts when the shop accepts the order (an area's own hours stay), and is set again when the driver leaves,
      * unless the team chose the time itself.
      *
      * @return array<string, Carbon>
@@ -171,7 +173,7 @@ class Order extends Model
         }
 
         $minutes = match ($to) {
-            OrderStatus::Confirmed => [$this->delivery_from_minutes, $this->delivery_to_minutes],
+            OrderStatus::Confirmed => $this->delivery_due_to ? null : [$this->delivery_from_minutes, $this->delivery_to_minutes],
             OrderStatus::OnTheWay => DeliveryEstimate::driveMinutes((float) $this->distance_km),
             default => null,
         };
@@ -193,13 +195,18 @@ class Order extends Model
         }
 
         if ($this->arrival_set) {
-            return __('orders.arrival_about', ['time' => Booking::timeLabel($this->delivery_due_to->format('H:i'), $locale)], $locale);
+            $about = __('orders.arrival_about', ['time' => Booking::timeLabel($this->delivery_due_to->format('H:i'), $locale)], $locale);
+
+            return DeliveryQuote::onDay($this->delivery_due_to, $about, $locale);
         }
 
-        return __('orders.arrival_between', [
-            'from' => Booking::timeLabel($this->delivery_due_from->format('H:i'), $locale),
-            'to' => Booking::timeLabel($this->delivery_due_to->format('H:i'), $locale),
-        ], $locale);
+        return DeliveryQuote::windowLabel($this->delivery_due_from, $this->delivery_due_to, $locale);
+    }
+
+    /** The kind of delivery the customer picked; null for other channels. */
+    public function deliveryTypeLabel(?string $locale = null): ?string
+    {
+        return $this->channel === OrderChannel::Delivery ? __($this->express ? 'checkout.fast' : 'checkout.normal', [], $locale) : null;
     }
 
     /**

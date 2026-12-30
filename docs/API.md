@@ -140,6 +140,7 @@ section's permission). `POST /seen` with `{ "section": "bookings" | "reviews" | 
   "points": { "used": 0, "earned": 0, "label": null, "left": null },
   "delivery": {
     "express": true,
+    "type_label": "توصيل سريع",
     "minutes_from": 30,
     "minutes_to": 45,
     "due_from": "2026-12-28T15:40:00+03:00",
@@ -162,6 +163,8 @@ Fields that depend on the order:
   A gift for points is a line of the order with a price of 0.
 - `delivery`: the time told to the customer. `null` for other channels and for orders from before 28 December 2026. `due_from` and
   `due_to` are `null` until the shop accepts the order; `label` (ready to show) is `null` once the order is finished.
+  `express` and `type_label` (ready to show) are the kind the customer picked, fast or normal. An area with its own delivery hours sets
+  `due_from` and `due_to` when the order is placed, and accepting keeps them.
 - `history` appears in `GET /orders/{reference}` and in the answers to the order buttons only. It lists
   `status`, `status_label`, `at`, `by` (team member name or `null`) and `reason` (cancel reason).
 - `payment.status`: `unpaid`, `awaiting_review` (CliQ receipt uploaded), `paid` or `rejected`. CliQ receipts are
@@ -193,9 +196,12 @@ Every order since midnight (shop time), newest first, all statuses, for the "Tod
 {
   "date": "2026-12-20",
   "summary": { "orders": 14, "cancelled": 1, "open": 3, "sales": 96.25 },
-  "data": [ {Order} ]
+  "data": [ {Order} ],
+  "completed": [ {Order} ]
 }
 ```
+
+`completed`: the orders completed today, also those placed on an earlier day.
 
 `orders` and `sales` leave out cancelled orders. Without `sales.view`, `sales` is `0` and `sales_hidden` (next to
 `summary`) is `true`: do not show the number.
@@ -345,6 +351,10 @@ Removes the token from this account. `204`.
 ---
 
 ## Web admin from the app (owner only)
+
+### GET /guide
+
+The user guide as a PDF file (`florista-user-guide.pdf`), for any signed-in account. The web admin has it at `/admin/guide`.
 
 ### POST /admin/login-link
 

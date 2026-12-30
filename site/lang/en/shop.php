@@ -27,7 +27,6 @@ return [
     'min' => 'min',
     'km' => 'km',
     'close' => 'Close',
-    'dev_flag' => 'Development build — orders are saved here only and never reach the shop',
     'error' => 'Something went wrong, please try again.',
 
     // header: category row and drawer

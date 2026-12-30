@@ -35,7 +35,8 @@ class AdminAccessTest extends AdminTestCase
 
         $this->get('/admin')->assertOk()->assertDontSee('/admin/products', false)->assertDontSee('/admin/settings/payments', false);
         $this->get('/admin/orders')->assertOk();
-        $this->get('/admin/guide')->assertOk()->assertSee('دليل المستخدم')->assertSee('حلول سريعة')->assertDontSee('<footer><img', false);
+        $this->get('/admin')->assertSee(route('filament.admin.guide'));
+        $this->get('/admin/guide')->assertOk()->assertDownload('florista-user-guide.pdf');
         $this->get('/admin/orders/'.$order->reference)->assertOk();
         $this->get(route('ops.board'))->assertOk();
 

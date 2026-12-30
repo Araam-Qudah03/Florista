@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n.dart';
+import '../../services/guide.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
@@ -10,8 +11,8 @@ import 'accounts_screen.dart';
 import 'changes_screen.dart';
 
 /// «لوحة الأدمن»: the menu behind the three lines on the admin's home screen, like the categories menu of the site.
-/// It reaches everything: accounts and what each may use, every management tool, the shop's settings, the change log
-/// and the whole web panel. It opens directly for the signed-in admin; the site refuses everyone else.
+/// It reaches the accounts and what each may use, every management tool, the shop's settings, the change log and the
+/// user guide, all inside the app: nothing here leads to the web panel or the shop's website. It opens directly for the signed-in admin; the site refuses everyone else.
 class AdminDrawer extends StatelessWidget {
   const AdminDrawer({super.key});
 
@@ -78,8 +79,16 @@ class AdminDrawer extends StatelessWidget {
                   for (final setting in settings)
                     item(setting.icon, setting.title, (_) => AdminPanelScreen(page: setting.page, title: setting.title)),
                   const Divider(),
-                  item(Icons.menu_book_outlined, 'user_guide', (_) => const AdminPanelScreen(page: 'guide', title: 'user_guide')),
-                  item(Icons.language, 'web_panel', (_) => const AdminPanelScreen()),
+                  ListTile(
+                    minTileHeight: 54,
+                    leading: const Icon(Icons.menu_book_outlined, color: Brand.rose),
+                    title: Text(tr(context, 'user_guide'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    trailing: const Icon(Icons.download, color: Brand.stone),
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      downloadGuide(ScaffoldMessenger.of(context), state);
+                    },
+                  ),
                 ],
               ),
             ),

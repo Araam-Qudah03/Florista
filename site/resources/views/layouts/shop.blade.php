@@ -62,9 +62,6 @@
 <div class="site-garden" aria-hidden="true"></div>
 @yield('skip')
 
-@if (app()->environment('local'))
-  <div class="proto-flag">{{ __('shop.dev_flag') }}</div>
-@endif
 
 @include('partials.header', ['page' => $page])
 

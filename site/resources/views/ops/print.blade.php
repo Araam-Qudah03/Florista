@@ -45,6 +45,7 @@
       <dt>{{ __('ops.address') }}</dt>
       <dd>{{ collect([$address['building'] ?? null, $address['street'] ?? null, $address['apartment'] ?? null, $address['floor'] ?? null])->filter()->implode('، ') }}@if (! empty($address['directions']))<small>{{ $address['directions'] }}</small>@endif</dd>
       @if ($o->distance_km)<dt>{{ __('ops.distance') }}</dt><dd>{{ rtrim(rtrim(number_format((float) $o->distance_km, 2), '0'), '.') }} {{ __('ops.km') }}</dd>@endif
+      <dt>{{ __('checkout.type_h', [], 'ar') }}</dt><dd>{{ $o->deliveryTypeLabel('ar') }}</dd>
       @if ($o->arrivalLabel())<dt>{{ __('ops.arrival') }}</dt><dd>{{ $o->arrivalLabel() }}</dd>@endif
     @endif
     @if ($o->channel === OrderChannel::Street)

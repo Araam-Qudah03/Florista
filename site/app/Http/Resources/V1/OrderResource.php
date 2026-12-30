@@ -78,6 +78,8 @@ class OrderResource extends JsonResource
             // The time told to the customer; null for other channels and for orders from before estimates existed
             'delivery' => $this->delivery_from_minutes === null ? null : [
                 'express' => $this->express,
+                // The kind the customer picked, in words
+                'type_label' => $this->deliveryTypeLabel(),
                 'minutes_from' => $this->delivery_from_minutes,
                 'minutes_to' => $this->delivery_to_minutes,
                 'due_from' => $this->delivery_due_from?->toIso8601String(),

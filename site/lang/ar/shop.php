@@ -27,7 +27,6 @@ return [
     'min' => 'د',
     'km' => 'كم',
     'close' => 'إغلاق',
-    'dev_flag' => 'نسخة تطوير — الطلبات تُحفظ هنا فقط ولا تصل للمحل',
     'error' => 'حدث خطأ، حاول مرة أخرى.',
 
     // header: category row and drawer

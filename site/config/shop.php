@@ -63,16 +63,35 @@ return [
         /*
         | Areas with their own fee, added by the owner in the web admin (docs/BRIEF.md 8.23). An address whose pin is
         | within radius_km of the area's centre pays the area's fee, whatever its distance band says.
+        |
+        | An area or a band may have delivery days and hours: days (0 = Sunday, empty = every day), time_from, time_to.
+        | Without hours the customer is told the usual estimate. The owner has given none yet (docs/BRIEF.md 8.44).
         */
         'zones' => [
             ['name' => 'المفرق', 'name_en' => 'Mafraq', 'lat' => 32.341673, 'lng' => 36.202003, 'radius_km' => 9.5, 'fee' => 3.00],
         ],
         /*
-        | Expected delivery time (App\Shop\DeliveryEstimate) = preparation + base_minutes + distance × minutes_per_km.
-        | Fast delivery, for addresses up to express.max_km, has one time the owner writes as it is told: from–to
-        | minutes, plus preparation. It starts as the platform's own 30–45. All of it is set in the web admin.
+        | Preparation of a product without minutes of its own. 0 until the owner writes it.
         */
-        'express' => ['enabled' => true, 'max_km' => 20, 'minutes_from' => 30, 'minutes_to' => 45],
+        'prep_minutes' => 0,
+        /*
+        | Fast delivery, picked by the customer (App\Shop\DeliveryQuote): only inside the shop's own area and up to
+        | max_km by road, with prices of its own from kilometre to kilometre (they start as what these distances paid
+        | before) and one time the owner writes as it is told, plus preparation; it starts as the platform's own 30–45.
+        | The area is Irbid as Google Places draws it.
+        */
+        'express' => [
+            'enabled' => true,
+            'max_km' => 20,
+            'minutes_from' => 30,
+            'minutes_to' => 45,
+            'area' => ['name' => 'إربد', 'name_en' => 'Irbid', 'lat' => 32.556810, 'lng' => 35.846887, 'radius_km' => 16.5],
+            'bands' => [
+                ['from' => 0, 'to' => 10, 'fee' => 3.00],
+                ['from' => 10, 'to' => 20, 'fee' => 5.00],
+            ],
+        ],
+        // Normal delivery to an area without hours (App\Shop\DeliveryEstimate): preparation + base_minutes + km × minutes_per_km
         'base_minutes' => 45,
         'minutes_per_km' => 1.5,
         // Until the Google keys are set (config/services.php), local builds show a demo distance slider

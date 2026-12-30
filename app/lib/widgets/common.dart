@@ -62,7 +62,10 @@ class ArrivalLine extends StatelessWidget {
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          if (delivery.express) Chip2('⚡ ${tr(context, 'express')}', color: Brand.amber, filled: true),
+          if (delivery.express)
+            Chip2('⚡ ${delivery.type ?? tr(context, 'express')}', color: Brand.amber, filled: true)
+          else if (delivery.type != null)
+            Chip2(delivery.type!, color: Brand.stone),
           if (delivery.label != null)
             Text(
               '${tr(context, 'arrival')}: ${delivery.label}',

@@ -168,7 +168,7 @@ class Cart
      */
     public function prepMinutes(): int
     {
-        return (int) $this->lines()->max(fn (CartLine $line): int => (int) $line->product->prep_time_min);
+        return (int) $this->lines()->max(fn (CartLine $line): int => (int) ($line->product->prep_time_min ?: config('shop.delivery.prep_minutes')));
     }
 
     /**

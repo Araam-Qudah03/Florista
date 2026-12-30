@@ -12,6 +12,7 @@ use App\Models\SalesUnit;
 use App\Shop\Cart;
 use App\Shop\DeliveryEstimate;
 use App\Shop\DeliveryPricing;
+use App\Shop\DeliveryQuote;
 use App\Shop\ShopSettings;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -31,7 +32,7 @@ class SettingsAdminTest extends AdminTestCase
 
         $bands = Livewire::test(DeliverySettings::class)->get('data.delivery.bands');
         $this->assertCount(2, $bands);
-        $this->assertEquals(['name' => 'عمان', 'name_en' => 'Amman', 'from' => 10, 'to' => 150, 'fee' => 5], end($bands));
+        $this->assertEquals(['name' => 'عمان', 'name_en' => 'Amman', 'from' => 10, 'to' => 150, 'fee' => 5, 'days' => [], 'time_from' => null, 'time_to' => null], end($bands));
     }
 
     public function test_payment_methods_follow_the_settings(): void
@@ -91,8 +92,9 @@ class SettingsAdminTest extends AdminTestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertSame([40, 60], DeliveryEstimate::minutes(12));
-        $this->assertFalse(DeliveryEstimate::isExpress(12.5));
+        $this->assertSame([40, 60], DeliveryEstimate::fast());
+        $this->assertTrue(DeliveryQuote::for('fast', ['km' => 12])->available());
+        $this->assertFalse(DeliveryQuote::for('fast', ['km' => 12.5])->available());
     }
 
     public function test_bands_cannot_overlap(): void

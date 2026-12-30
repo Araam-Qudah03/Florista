@@ -17,6 +17,7 @@ import 'package:florista_dashboard/screens/admin/products_screen.dart';
 import 'package:florista_dashboard/screens/admin/reviews_screen.dart';
 import 'package:florista_dashboard/screens/admin/sales_screen.dart';
 import 'package:florista_dashboard/screens/admin_tab.dart';
+import 'package:florista_dashboard/screens/today_tab.dart';
 import 'package:florista_dashboard/state/app_state.dart';
 import 'package:florista_dashboard/theme.dart';
 import 'package:flutter/services.dart';
@@ -435,14 +436,75 @@ void main() {
       'set_delivery',
       'set_loyalty',
       'user_guide',
-      'web_panel',
     ]) {
       expect(find.text(tr(tester.element(find.byType(AdminDrawer)), title)), findsOneWidget, reason: title);
     }
+    expect(find.textContaining('لوحة الويب'), findsNothing);
     await tester.tap(find.text('الحسابات والصلاحيات'));
     await tester.pumpAndSettle();
     expect(find.byType(AdminDrawer), findsNothing);
     expect(find.byType(AccountsScreen), findsOneWidget);
+  });
+
+  testWidgets('the user guide is downloaded and saved on the phone', (tester) async {
+    MethodCall? saved;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('florista/files'), (call) async {
+      saved = call;
+      return true;
+    });
+    final site = FakeSite((_) => (200, 'the guide'));
+    await show(tester, site, account(Can.all, role: 'owner'), const Scaffold(drawer: AdminDrawer()));
+    tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دليل المستخدم'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(site.sent('GET', '/guide'), hasLength(1));
+    expect(saved?.arguments['name'], 'florista-user-guide.pdf');
+    expect(utf8.decode(saved!.arguments['bytes'] as Uint8List), contains('the guide'));
+    expect(find.byType(AdminDrawer), findsNothing);
+    expect(find.text('تم حفظ دليل المستخدم في «التنزيلات».'), findsOneWidget);
+  });
+
+  testWidgets('a completed order moves to the completed ones, apart from the rest of the day', (tester) async {
+    Map<String, dynamic> order(int number, String status) => {
+      'id': number,
+      'number': number,
+      'reference': 'r$number',
+      'created_at': '2026-12-30T10:00:00+03:00',
+      'status': status,
+      'channel': 'pickup',
+      'customer': {'name': 'Sara'},
+      'payment': <String, dynamic>{},
+      'lines': <dynamic>[],
+      'totals': {'total': 10},
+    };
+    final site = FakeSite(
+      (_) => (
+        200,
+        {
+          'data': [order(1003, 'cancelled'), order(1002, 'confirmed'), order(1001, 'completed')],
+          'completed': [order(1001, 'completed'), order(990, 'completed')],
+          'summary': {'orders': 2, 'cancelled': 1, 'open': 1, 'sales': 20},
+        },
+      ),
+    );
+    await show(tester, site, account(Can.all, role: 'owner'), const Scaffold(body: TodayTab()));
+    await settle(tester, () => shown(find.text('المكتملة 2')));
+
+    for (final (place, numbers) in [
+      ('المكتملة 2', [1001, 990]),
+      ('قيد العمل 1', [1002]),
+      ('الملغاة 1', [1003]),
+    ]) {
+      await tester.tap(find.text(place));
+      await tester.pump();
+      for (final number in [990, 1001, 1002, 1003]) {
+        expect(find.text('#$number'), numbers.contains(number) ? findsOneWidget : findsNothing, reason: '$place $number');
+      }
+    }
   });
 
   testWidgets('the management tab holds the messages and never the shop settings', (tester) async {

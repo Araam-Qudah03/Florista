@@ -18,6 +18,8 @@ class AdminAppLoginController extends Controller
     /** The pages the app's admin menu opens directly. */
     private const PAGES = ['settings/delivery', 'settings/loyalty', 'settings/payments', 'settings/bookings', 'settings/storefront', 'settings/home', 'settings/texts', 'guide'];
 
+    public const IN_APP = 'admin.in_app';
+
     public function __invoke(Request $request, string $token): RedirectResponse
     {
         $loggedIn = DB::transaction(function () use ($token): bool {
@@ -44,7 +46,10 @@ class AdminAppLoginController extends Controller
         request()->session()->regenerate();
 
         $page = $request->query('to');
+        $known = in_array($page, self::PAGES, true);
+        // Opened inside the app: the page shows without the panel's menu (AdminPanelProvider)
+        session([self::IN_APP => $known]);
 
-        return redirect(in_array($page, self::PAGES, true) ? '/admin/'.$page : '/admin');
+        return redirect($known ? '/admin/'.$page : '/admin');
     }
 }

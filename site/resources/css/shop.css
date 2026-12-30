@@ -59,7 +59,6 @@ s.was{color:var(--stone);font-weight:500;font-size:.82em;text-decoration-thickne
 
 .skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:50;background:var(--rose-deep);color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none}
 .skip:focus{top:84px}
-.proto-flag{position:fixed;bottom:12px;inset-inline-start:12px;z-index:40;font-size:12px;background:rgba(255,255,255,.92);border:1px dashed var(--rose);color:var(--stone);padding:6px 10px;border-radius:999px;pointer-events:none}
 
 /* header: light glass on ordering pages; on the story it turns light-on-dark over photo scenes */
 .hdr{color:var(--ink);position:fixed;inset:0 0 auto;height:var(--hdr);z-index:30;display:flex;align-items:center;gap:10px;padding:0 var(--gutter);background:rgba(251,247,242,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:background .3s,color .3s,border-color .3s}
@@ -181,7 +180,6 @@ html[dir=rtl] .way .arr{transform:scaleX(-1)}
   .tag-price{padding:8px 14px}
   .way{padding:10px 14px}
   .cue{margin-top:12px}
-  .proto-flag{bottom:auto;top:calc(var(--hdr) + var(--bar) + 8px);inset-inline:0;margin-inline:auto;width:max-content}
 }
 
 /* static story (reduced motion / slow devices) */
@@ -331,9 +329,6 @@ html[dir=rtl] .cart-bar{padding:8px 20px 8px 8px}
 .cb-count{min-width:24px;height:24px;border-radius:50%;background:var(--blush);color:var(--rose-deep);display:grid;place-items:center;font-size:13px}
 .has-cart .wa-float{bottom:calc(84px + env(safe-area-inset-bottom))}
 .has-cart .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
-.has-cart .proto-flag{bottom:84px}
-@media(max-width:820px){.has-cart .proto-flag{bottom:auto}}
-.page .proto-flag{z-index:25;position:absolute;top:calc(var(--hdr) + var(--bar) + 10px);bottom:auto;inset-inline:0;margin-inline:auto;width:max-content}
 
 /* footer */
 .foot{background:var(--dusk);color:rgba(255,255,255,.86);padding:0 0 32px}
@@ -1365,5 +1360,8 @@ body.look .dl-info{background:rgba(20,26,18,.86)}
 .dl-info dl{margin:0}
 .dl-info dl div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
 .dl-info dt{margin:0}
+.dl-info dt small{padding:2px 0 0}
+.dl-info h3{margin:8px 0 2px;font-size:1rem;font-weight:800}
+.dl-info h3 + p{margin:0 0 6px;color:var(--stone);font-size:.92rem}
 .dl-info dd{margin:0;font-weight:700;white-space:nowrap}
 .dl-info small{display:block;padding:10px 0 14px;color:var(--stone)}

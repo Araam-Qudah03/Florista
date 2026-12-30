@@ -69,6 +69,18 @@ class AdminLoginLinkApiTest extends TestCase
         }
     }
 
+    public function test_a_page_opened_from_the_app_shows_without_the_panels_menu(): void
+    {
+        $owner = User::factory()->owner()->create();
+
+        foreach (['settings/delivery' => true, null => false] as $to => $alone) {
+            $this->freshBrowser();
+            $this->get(route('admin.app-login', ['token' => AdminLoginLink::issueFor($owner)['secret'], 'to' => $to]));
+            $page = $this->get('/admin/settings/delivery')->assertOk();
+            $alone ? $page->assertSee('.fi-sidebar,', false) : $page->assertDontSee('.fi-sidebar,', false);
+        }
+    }
+
     public function test_an_expired_link_fails(): void
     {
         $owner = User::factory()->owner()->create();

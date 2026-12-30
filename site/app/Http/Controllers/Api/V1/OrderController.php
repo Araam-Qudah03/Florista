@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\OrderResource;
 use App\Models\Order;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -44,6 +45,12 @@ class OrderController extends Controller
                 'sales' => $seesSales ? round((float) $kept->sum('total'), 2) : 0,
             ],
             'data' => OrderResource::collection($orders),
+            // Completed today, also when the order came on an earlier day (from app 1.4.6)
+            'completed' => OrderResource::collection(
+                Order::with(['lines', 'salesUnit'])->where('status', OrderStatus::Completed)
+                    ->whereHas('statusChanges', fn (Builder $changes): Builder => $changes->where('to_status', OrderStatus::Completed)->where('created_at', '>=', today()))
+                    ->latest('id')->get()
+            ),
         ]);
     }
 

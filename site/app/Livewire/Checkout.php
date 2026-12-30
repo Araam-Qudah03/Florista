@@ -6,8 +6,8 @@ use App\Enums\OrderChannel;
 use App\Enums\PaymentMethod;
 use App\Shop\Cart;
 use App\Shop\CustomerSession;
-use App\Shop\DeliveryEstimate;
 use App\Shop\DeliveryPricing;
+use App\Shop\DeliveryQuote;
 use App\Shop\DrivingDistance;
 use App\Shop\Loyalty;
 use App\Shop\Money;
@@ -41,6 +41,9 @@ class Checkout extends Component
     public int $step = 1;
 
     public string $method = 'delivery';
+
+    /** The kind of home delivery the customer picked (DeliveryQuote) */
+    public string $deliveryType = DeliveryQuote::NORMAL;
 
     /** @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float|int|string} */
     public array $address = ['building' => '', 'street' => '', 'apartment' => '', 'floor' => '', 'directions' => '', 'km' => 4];
@@ -89,6 +92,7 @@ class Checkout extends Component
     public function mount(): void
     {
         $this->method = $this->pickMethod(session('checkout.method'));
+        $this->deliveryType = $this->pickType(session('checkout.delivery_type'));
         $customer = CustomerSession::current();
         $this->customer = $customer ? ['name' => $customer->name, 'phone' => $customer->phone] : null;
         $this->savedAddress = session('checkout.address');
@@ -180,6 +184,13 @@ class Checkout extends Component
         $this->method = $this->pickMethod($value);
         session(['checkout.method' => $this->method]);
         $this->resetValidation();
+    }
+
+    public function updatedDeliveryType(string $value): void
+    {
+        $this->deliveryType = $this->pickType($value);
+        session(['checkout.delivery_type' => $this->deliveryType]);
+        $this->resetValidation('savedAddress');
     }
 
     public function updatedPayment(): void
@@ -301,8 +312,9 @@ class Checkout extends Component
                 $this->addressOpen = true;
                 throw ValidationException::withMessages(['savedAddress' => __('checkout.need_addr')]);
             }
-            if (app(DeliveryPricing::class)->feeForAddress($this->savedAddress) === null) {
-                throw ValidationException::withMessages(['savedAddress' => __('checkout.out_range')]);
+            // The owner may have turned fast delivery off since this page was opened
+            if ($problem = DeliveryQuote::for($this->deliveryType, $this->savedAddress)->problem) {
+                throw ValidationException::withMessages(['savedAddress' => $problem]);
             }
         }
 
@@ -340,6 +352,7 @@ class Checkout extends Component
             reward: $this->reward !== '' ? $this->reward : null,
             pointsDiscount: $this->totals['discount'],
             points: $this->reward === Loyalty::POINTS ? (int) $this->points : null,
+            deliveryType: $this->deliveryType,
         );
 
         session(['order_placed' => $order->reference]);
@@ -369,6 +382,24 @@ class Checkout extends Component
         return in_array($wanted, $methods, true) ? $wanted : ($methods[0] ?? 'delivery');
     }
 
+    private function pickType(mixed $wanted): string
+    {
+        return in_array($wanted, DeliveryQuote::types(), true) ? $wanted : DeliveryQuote::NORMAL;
+    }
+
+    /**
+     * Each kind of delivery a customer can pick, priced and timed for an address.
+     *
+     * @param  array<string, mixed>  $address
+     * @return array<string, DeliveryQuote>
+     */
+    private function quotes(array $address): array
+    {
+        $prep = $this->cart()->prepMinutes() + ShopStatus::extraMinutes();
+
+        return collect(DeliveryQuote::types())->mapWithKeys(fn (string $type): array => [$type => DeliveryQuote::for($type, $address, $prep)])->all();
+    }
+
     /**
      * delivery | pickup, or table | street when the guest came from a QR sales unit.
      */
@@ -378,7 +409,7 @@ class Checkout extends Component
     }
 
     /**
-     * @return array{subtotal: float, discount: float, fee: float|null, blocked: bool, due: float, eta: string}
+     * @return array{subtotal: float, discount: float, fee: float|null, blocked: string|null, due: float, eta: string}
      */
     #[Computed]
     public function totals(): array
@@ -387,21 +418,23 @@ class Checkout extends Component
         $channel = $this->channel();
         $subtotal = $cart->subtotal();
         $fee = 0.0;
-        $blocked = false;
+        $blocked = null;
+        $quote = null;
+        $prep = $cart->prepMinutes() + ShopStatus::extraMinutes();
 
         if ($this->step === 1) {
             $fee = null;
         } elseif ($channel === 'delivery') {
-            $fee = $this->savedAddress ? app(DeliveryPricing::class)->feeForAddress($this->savedAddress) : null;
-            $blocked = $this->savedAddress && $fee === null;
+            $quote = $this->savedAddress ? DeliveryQuote::for($this->deliveryType, $this->savedAddress, $prep) : null;
+            $fee = $quote?->fee;
+            $blocked = $quote?->problem;
         }
 
-        // Platform: shipping and time show "—" on the cart step; prep time shows only when above 0 (0 for every item today)
-        $prep = $cart->prepMinutes() + ShopStatus::extraMinutes();
+        // Platform: shipping and time show "—" on the cart step; prep time shows only when above 0
         $eta = match (true) {
             $this->step === 1 => '—',
-            $channel === 'delivery' && ! $this->savedAddress => __('checkout.eta_need_addr'),
-            $channel === 'delivery' => $blocked ? '—' : DeliveryEstimate::label(...DeliveryEstimate::minutes((float) $this->savedAddress['km'], $prep)),
+            $channel === 'delivery' && ! $quote => __('checkout.eta_need_addr'),
+            $channel === 'delivery' => $quote->arrival(),
             default => $prep ? $prep.' '.__('shop.min') : '—',
         };
 
@@ -451,24 +484,14 @@ class Checkout extends Component
     }
 
     /**
-     * The distance in the address sheet: to the pin on the map, or the demo slider's while there is no Google key.
+     * Each kind of delivery for the address being entered: to the pin on the map, or at the demo slider's distance
+     * while there is no Google key.
+     *
+     * @return array<string, DeliveryQuote>
      */
-    public function draftKm(): float
+    public function draftQuotes(): array
     {
-        return (float) (DrivingDistance::isOn() ? ($this->point['km'] ?? 0) : ($this->address['km'] ?? 0));
-    }
-
-    public function draftFee(): ?float
-    {
-        return app(DeliveryPricing::class)->feeForAddress(DrivingDistance::isOn() ? ($this->point ?? []) : $this->address);
-    }
-
-    /**
-     * The expected time for the distance in the address sheet. Whether it is a fast delivery is for the team only.
-     */
-    public function draftEta(): string
-    {
-        return DeliveryEstimate::label(...DeliveryEstimate::minutes($this->draftKm(), $this->cart()->prepMinutes() + ShopStatus::extraMinutes()));
+        return $this->quotes(DrivingDistance::isOn() ? ($this->point ?? []) : ['km' => (float) ($this->address['km'] ?? 0)]);
     }
 
     public function render(): View
@@ -478,6 +501,8 @@ class Checkout extends Component
             'channel' => $this->channel(),
             'methods' => $this->methods(),
             'unit' => TableSession::current(),
+            'quotes' => $this->savedAddress ? $this->quotes($this->savedAddress) : [],
+            'types' => DeliveryQuote::types(),
             'pricing' => app(DeliveryPricing::class),
             'mapOn' => DrivingDistance::isOn(),
             'receiving' => ShopStatus::acceptsOrders(),

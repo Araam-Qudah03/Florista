@@ -3,32 +3,31 @@
 namespace App\Shop;
 
 /**
- * How long a home delivery takes, from the moment the shop accepts it. An address in the shop's area
- * (delivery.express.max_km) gets fast delivery, with the time the owner wrote. Farther ones get a fixed part (the
- * shop's work and the wait for a driver) and the drive by distance. Preparation minutes come on top of both. The
- * numbers are in config shop.delivery and the web admin.
+ * How long a home delivery takes, from the moment the shop accepts it. Fast delivery has the time the owner wrote.
+ * Normal delivery to an area without hours of its own gets a fixed part (the shop's work and the wait for a driver)
+ * and the drive by distance. Preparation minutes come on top of both. The numbers are in config shop.delivery and the
+ * web admin; DeliveryQuote chooses between them.
  */
 final class DeliveryEstimate
 {
     /** Minutes between the earliest and the latest arrival once the driver has left. */
     private const DRIVE_SPAN = 10;
 
-    public static function isExpress(float $km): bool
+    /**
+     * @return array{int, int} the earliest and the latest arrival, in minutes
+     */
+    public static function fast(int $prepMinutes = 0): array
     {
-        return config('shop.delivery.express.enabled') && $km >= 0 && $km <= (float) config('shop.delivery.express.max_km');
+        $express = config('shop.delivery.express');
+
+        return [$prepMinutes + (int) $express['minutes_from'], $prepMinutes + (int) $express['minutes_to']];
     }
 
     /**
      * @return array{int, int} the earliest and the latest arrival, in minutes
      */
-    public static function minutes(float $km, int $prepMinutes = 0): array
+    public static function normal(float $km, int $prepMinutes = 0): array
     {
-        if (self::isExpress($km)) {
-            $express = config('shop.delivery.express');
-
-            return [$prepMinutes + (int) $express['minutes_from'], $prepMinutes + (int) $express['minutes_to']];
-        }
-
         $from = self::roundToFive($prepMinutes + (int) config('shop.delivery.base_minutes') + self::drive($km));
 
         return [$from, $from + ($from < 60 ? 15 : 30)];

@@ -29,7 +29,7 @@ body.look .hs.alt,body.look .static .scene.studio,body.look .static .scene,body.
 body.look .mp-list,body.look .lv{background:transparent}
 /* surfaces that were light: dark glass, with the light text */
 body.look{--surface:#151B12}
-body.look .proto-flag,body.look .table-bar,body.look .closed-bar{background:rgba(10,15,9,.82);color:var(--ink);border-color:rgba(255,184,156,.6)}
+body.look .table-bar,body.look .closed-bar{background:rgba(10,15,9,.82);color:var(--ink);border-color:rgba(255,184,156,.6)}
 body.look .sheet-x,body.look .msec-h .chev,body.look .cat-arrow,body.look .bn-arrow,body.look .add-btn-light{background:rgba(255,241,223,.14);color:var(--ink)}
 body.look .msec-h:hover .chev{background:rgba(255,241,223,.24)}
 body.look .en-chip,body.look .occ span,body.look .pg-photo figcaption{background:rgba(10,15,9,.82);color:var(--ink)}
@@ -136,6 +136,8 @@ body.look .rcard.off{opacity:.55}
 body.look .field label,body.look .field span{color:var(--stone)}
 body.look .field input,body.look .field textarea,body.look .field select{background:rgba(255,241,223,.08)}
 body.look .field .err,body.look .field-err{color:#FFB4A0}
+body.look .co .blocked,body.look .sheet .blocked{color:#FFB4A0}
+body.look .rcard .x{color:#FFC2AA}
 body.look .coupon .btn,body.look .co .hint{color:var(--stone)}
 body.look .hint,body.look .dist,body.look .dev-note{color:var(--stone)}
 body.look .pill-n{background:#FFB89C;color:#182014}

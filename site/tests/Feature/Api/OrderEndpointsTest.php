@@ -149,6 +149,28 @@ class OrderEndpointsTest extends TestCase
         $this->get('/api/v1/orders/'.$order->reference.'/receipt')->assertOk();
     }
 
+    public function test_today_lists_what_was_completed_today_whatever_day_it_came(): void
+    {
+        $this->travelTo('2027-01-10 15:00');
+        [$old, $yesterdays, $open] = Order::factory()->count(3)->status(OrderStatus::Ready)->create();
+        $yesterdays->moveTo(OrderStatus::Completed);
+        $this->travelTo('2027-01-11 09:00');
+        $old->moveTo(OrderStatus::Completed);
+        Sanctum::actingAs(User::factory()->owner()->create());
+
+        $this->getJson('/api/v1/orders/today')->assertOk()->assertJsonPath('data', [])
+            ->assertJsonCount(1, 'completed')->assertJsonPath('completed.0.number', $old->number);
+        $this->assertTrue($open->fresh()->status->isOpen());
+    }
+
+    public function test_the_team_downloads_the_user_guide(): void
+    {
+        app('auth')->forgetGuards();
+        $this->getJson('/api/v1/guide')->assertUnauthorized();
+        Sanctum::actingAs(User::factory()->staff()->create());
+        $this->get('/api/v1/guide')->assertOk()->assertDownload('florista-user-guide.pdf');
+    }
+
     public function test_today_lists_every_order_of_the_day_with_totals(): void
     {
         Order::factory()->create(['number' => 1001, 'total' => 5]);

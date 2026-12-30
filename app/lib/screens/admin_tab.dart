@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/admin_models.dart';
 import '../api/models.dart';
-import '../config.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
@@ -46,7 +45,6 @@ class AdminTab extends StatelessWidget {
             count: AppScope.of(context).unseen(tool.title),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: tool.screen)),
           ),
-        ToolCard(icon: Icons.public, title: tr(context, 'website'), onTap: () => openLink(context, Uri.parse('${AppConfig.apiBase}/home'))),
         if (!(user?.isOwner ?? true))
           Padding(
             padding: const EdgeInsets.all(10),
