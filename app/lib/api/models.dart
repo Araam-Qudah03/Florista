@@ -147,6 +147,8 @@ class Order {
       prepMinutes = json['prep_minutes'],
       pointsUsed = json['points']?['used'] ?? 0,
       pointsEarned = json['points']?['earned'] ?? 0,
+      pointsLabel = json['points']?['label'],
+      pointsLeft = json['points']?['left'],
       delivery = json['delivery'] is Map ? DeliveryTime.fromJson(Map<String, dynamic>.from(json['delivery'] as Map)) : null,
       subtotal = _num(json['totals']?['subtotal']),
       deliveryFee = _num(json['totals']?['delivery_fee']),
@@ -186,6 +188,10 @@ class Order {
   /// Loyalty points: spent on this order, and earned from it once completed.
   final int pointsUsed;
   final int pointsEarned;
+
+  /// The invoice line for them, and the customer's points after this order; null from an older site.
+  final String? pointsLabel;
+  final int? pointsLeft;
 
   /// Null for other channels, and from a site without delivery times.
   final DeliveryTime? delivery;

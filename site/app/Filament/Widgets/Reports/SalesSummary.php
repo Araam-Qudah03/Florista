@@ -22,6 +22,7 @@ class SalesSummary extends StatsOverviewWidget
             Stat::make(__('admin.reports.orders'), $summary['orders'])->description(__('admin.reports.orders_help')),
             Stat::make(__('admin.reports.average'), Money::format($summary['average'])),
             Stat::make(__('admin.reports.delivery_fees'), Money::format($summary['delivery_fees'])),
+            Stat::make(__('admin.reports.points_discounts'), Money::format($summary['points_discounts']))->description(__('admin.reports.points_help', ['n' => $summary['points_used']])),
             Stat::make(__('admin.reports.cancelled'), $summary['cancelled'])->color('danger'),
             Stat::make(__('admin.reports.margin'), $summary['margin'] === null ? '—' : Money::format($summary['margin']))
                 ->description($summary['margin'] === null

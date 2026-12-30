@@ -81,22 +81,57 @@
             <div class="coupon"><input wire:model="coupon" placeholder="{{ __('checkout.coupon') }}" aria-label="{{ __('checkout.coupon') }}"><button type="button" class="btn outline sm" wire:click="applyCoupon">{{ __('checkout.apply') }}</button></div>
             @error('coupon') <p class="field-err">{{ $message }}</p> @enderror
 
-            @if ($points = $this->loyalty)
+            @if ($loyalty = $this->loyalty)
               <h2 class="co-h2">{{ __('loyalty.title') }}</h2>
-              <p class="hint">{{ __('loyalty.balance_n', ['n' => $points['balance']]) }}</p>
-              <label class="rcard"><input type="radio" name="reward" value="" wire:model.live="reward"><span class="rc-t"><b>{{ __('loyalty.keep') }}</b></span></label>
-              @foreach ($points['rewards'] as $offer)
-                <label @class(['rcard', 'off' => ! $offer['ok']]) wire:key="reward-{{ $offer['id'] }}">
-                  <input type="radio" name="reward" value="{{ $offer['id'] }}" wire:model.live="reward" @disabled(! $offer['ok'])>
-                  <span class="rc-t"><b>{{ $offer['label'] }}</b><small>
-                    {{ __('loyalty.points_n', ['n' => $offer['points']]) }}
-                    @if ($offer['missing']) ({{ __('loyalty.missing', ['n' => $offer['missing']]) }})
-                    @elseif ($offer['too_big']) ({{ __('loyalty.too_big') }})
+              <p class="hint">{{ __('loyalty.balance_n', ['n' => $loyalty['balance']]) }}</p>
+              @if ($loyalty['value'] || $loyalty['rewards'] || $loyalty['gifts'])
+                <button type="button" @class(['btn', 'block', 'soft' => ! $usePoints, 'outline' => $usePoints]) wire:click="togglePoints" aria-expanded="{{ $usePoints ? 'true' : 'false' }}">{{ __($usePoints ? 'loyalty.keep' : 'loyalty.use') }}</button>
+              @endif
+              @if ($usePoints)
+                <div class="pts">
+                  @if ($value = $loyalty['value'])
+                    <label @class(['rcard', 'off' => ! $value['ok']])>
+                      <input type="radio" name="reward" value="{{ \App\Shop\Loyalty::POINTS }}" wire:model.live="reward" @disabled(! $value['ok'])>
+                      <span class="rc-t"><b>{{ __('loyalty.use_points') }}</b><small>
+                        @if ($value['missing']) {{ __('loyalty.missing', ['n' => $value['missing']]) }}
+                        @elseif (! $value['ok']) {{ __('loyalty.too_big') }}
+                        @else {{ __('loyalty.rule', ['n' => $value['unit'], 'reward' => __('loyalty.off', ['amount' => $money(\App\Shop\Loyalty::worth($value['unit']))])]) }}
+                        @endif
+                      </small></span>
+                      @if ($reward === \App\Shop\Loyalty::POINTS && $totals['points_used'])<span class="x">−{{ $money($totals['discount']) }}</span>@endif
+                    </label>
+                    @if ($value['ok'] && $reward === \App\Shop\Loyalty::POINTS)
+                      <label @class(['field', 'err' => ! $totals['points_used']])><span>{{ __('loyalty.how_many') }}</span>
+                        <input type="number" inputmode="numeric" dir="ltr" min="{{ $value['min'] }}" max="{{ $value['max'] }}" step="{{ $value['unit'] }}" wire:model.live.debounce.400ms="points"></label>
+                      <p @class(['hint' => $totals['points_used'], 'field-err' => ! $totals['points_used']])>{{ __('loyalty.how_many_l', ['min' => $value['min'], 'max' => $value['max']]) }}@if ($value['unit'] > 1) {{ __('loyalty.by_units', ['n' => $value['unit']]) }}@endif</p>
+                      @if ((int) $points !== $value['max'])<button type="button" class="btn outline xs" wire:click="$set('points', {{ $value['max'] }})">{{ __('loyalty.use_max', ['n' => $value['max']]) }}</button>@endif
                     @endif
-                  </small></span>
-                  @if ($offer['ok'])<span class="x">−{{ $money($offer['discount']) }}</span>@endif
-                </label>
-              @endforeach
+                  @endif
+                  @foreach ($loyalty['rewards'] as $offer)
+                    <label @class(['rcard', 'off' => ! $offer['ok']]) wire:key="reward-{{ $offer['id'] }}">
+                      <input type="radio" name="reward" value="{{ $offer['id'] }}" wire:model.live="reward" @disabled(! $offer['ok'])>
+                      <span class="rc-t"><b>{{ $offer['label'] }}</b><small>
+                        {{ __('loyalty.points_n', ['n' => $offer['points']]) }}
+                        @if ($offer['missing']) ({{ __('loyalty.missing', ['n' => $offer['missing']]) }})
+                        @elseif ($offer['too_big']) ({{ __('loyalty.too_big') }})
+                        @endif
+                      </small></span>
+                      @if ($offer['ok'])<span class="x">−{{ $money($offer['discount']) }}</span>@endif
+                    </label>
+                  @endforeach
+                  @foreach ($loyalty['gifts'] as $offer)
+                    <label @class(['rcard', 'off' => ! $offer['ok']]) wire:key="gift-{{ $offer['id'] }}">
+                      <input type="radio" name="reward" value="{{ $offer['id'] }}" wire:model.live="reward" @disabled(! $offer['ok'])>
+                      <span class="rc-t"><b>{{ $offer['label'] }}</b><small>
+                        {{ __('loyalty.points_n', ['n' => $offer['points']]) }}
+                        @if ($offer['missing']) ({{ __('loyalty.missing', ['n' => $offer['missing']]) }}) @endif
+                      </small></span>
+                      <span class="x">🎁 {{ __('loyalty.gift') }}</span>
+                    </label>
+                  @endforeach
+                  @if ($totals['points_used'])<p class="hint">{{ __('loyalty.left_n', ['n' => $totals['points_left']]) }}</p>@endif
+                </div>
+              @endif
               <p class="hint">{{ __('loyalty.will_earn', ['n' => \App\Shop\Loyalty::pointsFor($totals['subtotal'] - $totals['discount'])]) }}</p>
               @error('reward') <p class="field-err">{{ $message }}</p> @enderror
             @endif
@@ -126,7 +161,10 @@
             <div class="sum"><span>{{ __('checkout.subtotal') }}</span><b>{{ $money($totals['subtotal']) }}</b></div>
             <div class="sum"><span>{{ __('checkout.coupon_row') }}</span><span>—</span></div>
             <div class="sum"><span>{{ __('checkout.discounts') }}</span><span>{{ $money(0) }}</span></div>
-            @if ($totals['discount'] > 0)<div class="sum"><span>{{ __('loyalty.title') }}</span><b>−{{ $money($totals['discount']) }}</b></div>@endif
+            @if ($totals['points_used'])
+              <div class="sum"><span>{{ __($totals['gift'] ? 'loyalty.line_gift' : 'loyalty.line', ['n' => $totals['points_used']]) }}</span><b>@if ($totals['gift']) {{ $totals['gift'] }} @else −{{ $money($totals['discount']) }} @endif</b></div>
+              <div class="sum"><span>{{ __('loyalty.left_after') }}</span><span>{{ __('loyalty.points_n', ['n' => $totals['points_left']]) }}</span></div>
+            @endif
             <div class="sum"><span>{{ __('checkout.shipping') }}</span><span>
               @if ($totals['blocked']) <span class="blocked">{{ __('checkout.out_range') }}</span>
               @elseif ($totals['fee'] === null) —

@@ -122,8 +122,18 @@ return [
     'loyalty' => [
         'enabled' => false,
         'points_per_jod' => null,
+        // Paying with points: off until the owner turns it on, in one of two ways
+        'redeem' => false,
+        // "steps": the list in "rewards"; "value": every value_points points are worth value_jod
+        'way' => 'steps',
+        'value_points' => 1,
+        'value_jod' => null,
+        'min_points' => null,
         'rewards' => [],
         'max_percent' => null,
+        // Gifts for points, with or without the discounts
+        'gifts_on' => false,
+        'gifts' => [],
         'expiry_months' => null,
     ],
 

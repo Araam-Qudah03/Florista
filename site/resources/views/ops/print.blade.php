@@ -71,9 +71,11 @@
   <table>
     <tr><td>{{ __('orders.subtotal', [], 'ar') }}</td><td class="n">{{ Money::format((float) $o->subtotal, 'ar') }}</td></tr>
     @if ((float) $o->delivery_fee > 0)<tr><td>{{ __('orders.fee', [], 'ar') }}</td><td class="n">{{ Money::format((float) $o->delivery_fee, 'ar') }}</td></tr>@endif
-    @if ((float) $o->discount > 0)<tr><td>{{ __('orders.discount', [], 'ar') }}</td><td class="n">−{{ Money::format((float) $o->discount, 'ar') }}</td></tr>@endif
+    @if ($label = $o->pointsLabel('ar'))<tr><td>{{ $label }}</td><td class="n">{{ (float) $o->discount > 0 ? '−'.Money::format((float) $o->discount, 'ar') : '' }}</td></tr>
+    @elseif ((float) $o->discount > 0)<tr><td>{{ __('orders.discount', [], 'ar') }}</td><td class="n">−{{ Money::format((float) $o->discount, 'ar') }}</td></tr>@endif
     <tr class="tot"><td>{{ __('orders.total', [], 'ar') }}</td><td class="n">{{ Money::format((float) $o->total, 'ar') }}</td></tr>
   </table>
+  @if ($o->points_left !== null && $o->status !== \App\Enums\OrderStatus::Cancelled)<p>{{ __('loyalty.balance_after', ['n' => $o->points_left], 'ar') }}</p>@endif
   <p class="c" style="margin-top:10px">{{ $o->reference }}</p>
   <div class="no-print"><button type="button" onclick="window.print()">{{ __('ops.print') }}</button></div>
 </body>

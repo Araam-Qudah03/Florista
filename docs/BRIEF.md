@@ -504,3 +504,13 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 ### 8.38 Messages for the management accounts, settings only in the admin menu (2026-12-29, Baianati)
 - **Messages.** From: for the admin only. To: also for a management account when the admin turns on «رسائل العملاء: القراءة والرد» in its permissions (off until then, like every permission). They come first in «الإدارة» and in «لوحة الأدمن». Only the admin deletes a message.
 - **Shop settings.** From: in the «الإدارة» tab too, for the admin. To: only in «لوحة الأدمن» (the three lines), which management accounts do not have.
+
+### 8.39 Paying with points: two ways, gifts and their cost (2026-12-30, Baianati)
+- **Switch.** From: one switch for all of loyalty points. To: also «تشغيل تبديل النقاط», off at first (points were off in this shop, so nothing changed for customers). Points can be earned before they can be used.
+- **Two ways.** From: discounts at a number of points only. To: «قيمة لكل نقطة» (every N points = X JOD; the customer uses all or some, in whole units) or «خصم عند عدد نقاط» (the existing list, unchanged; a percentage may have a largest discount in JOD). Only the chosen way's fields show, and the other's stay saved. The fewest points are for the first way only: in the second each step already has its number.
+- **Gifts («الجوائز»).** Separate list and switch, off and empty at first. A gift is a line at 0 on the order, so /ops, the ticket and older app builds show it. One discount or one gift per order.
+- **Cost.** The page says how much 100 JOD of purchases can give back at most, for each step, with a warning above 10%. Gifts are left out: the site does not know their cost.
+- **Money.** Counted in whole fils, but values and discounts have two decimals like every price of this shop (the prompt's 10.000 is 10.00 here).
+- **When points move.** Unchanged: taken when the order is saved, with the customer's row locked, and returned once when it is cancelled. The prompt's "reserve, then spend on completion" gives the same balance, and a completed order cannot be cancelled here.
+- **Orders** keep the rule used (`points_rule`) and the points left (`points_left`). The invoice line «خصم نقاط الولاء (20 نقطة)» is on the order page, /ops, the ticket, the admin and the app.
+- **Reports.** Discounts paid with points are a number of their own; sales were already counted after them.

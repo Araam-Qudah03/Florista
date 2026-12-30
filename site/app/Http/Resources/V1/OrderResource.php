@@ -74,7 +74,7 @@ class OrderResource extends JsonResource
                 'distance_km' => $this->distance_km !== null ? (float) $this->distance_km : null,
                 'map_url' => $this->mapUrl(),
             ]),
-            'points' => ['used' => (int) $this->points_used, 'earned' => (int) $this->points_earned],
+            'points' => ['used' => (int) $this->points_used, 'earned' => (int) $this->points_earned, 'label' => $this->pointsLabel(), 'left' => $this->points_left],
             // The time told to the customer; null for other channels and for orders from before estimates existed
             'delivery' => $this->delivery_from_minutes === null ? null : [
                 'express' => $this->express,

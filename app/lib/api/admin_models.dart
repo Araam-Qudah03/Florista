@@ -206,6 +206,8 @@ class SalesData {
       sales = _double(json['summary']?['sales']),
       average = _double(json['summary']?['average']),
       cancelled = json['summary']?['cancelled'] ?? 0,
+      pointsDiscounts = _double(json['summary']?['points_discounts']),
+      pointsUsed = json['summary']?['points_used'] ?? 0,
       daily = [for (final row in _maps(json['daily'])) (date: '${row['date']}', sales: _double(row['sales']))],
       channels = [
         for (final row in _maps(json['channels']))
@@ -219,6 +221,10 @@ class SalesData {
   final double sales;
   final double average;
   final int cancelled;
+
+  /// Discounts paid with loyalty points, already taken off the sales; 0 from an older site.
+  final double pointsDiscounts;
+  final int pointsUsed;
   final List<({String date, double sales})> daily;
   final List<({String name, int orders, double sales})> channels;
   final List<({String name, int qty, double sales})> products;

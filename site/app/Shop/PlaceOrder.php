@@ -24,8 +24,9 @@ class PlaceOrder
     public function __construct(private Cart $cart, private DeliveryPricing $pricing) {}
 
     /**
-     * @param  string|null  $reward  the loyalty discount the customer picked; null when not using points
+     * @param  string|null  $reward  what the customer uses points for (Loyalty::offer); null when keeping them
      * @param  float|null  $pointsDiscount  the amount they were shown for it
+     * @param  int|null  $points  the points they were shown for it
      * @param  array{building: string, street: string, apartment: string, floor: string, directions: string, km: float}|null  $address
      */
     public function handle(
@@ -41,6 +42,7 @@ class PlaceOrder
         ?UploadedFile $receipt = null,
         ?string $reward = null,
         ?float $pointsDiscount = null,
+        ?int $points = null,
     ): Order {
         $lines = $this->cart->lines();
 
@@ -64,15 +66,19 @@ class PlaceOrder
         $subtotal = $this->cart->subtotal();
         $receiptPath = $receipt?->store('receipts', 'local');
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $prepMinutes, $estimate, $reward, $pointsDiscount): Order {
-            $offer = ['points' => 0, 'discount' => 0.0];
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $prepMinutes, $estimate, $reward, $pointsDiscount, $points): Order {
+            $offer = ['points' => 0, 'discount' => 0.0, 'gift' => null, 'rule' => null];
+            $left = null;
             if ($reward !== null) {
                 // Locked, so two orders at the same moment cannot spend the same points
-                $offer = Loyalty::offer(Customer::lockForUpdate()->findOrFail($customer->id), $subtotal, $reward);
+                $locked = Customer::lockForUpdate()->findOrFail($customer->id);
+                $offer = Loyalty::offer($locked, $subtotal, $reward, $points);
 
-                if (! $offer || abs($offer['discount'] - (float) $pointsDiscount) > 0.001) {
+                if (! $offer || abs($offer['discount'] - (float) $pointsDiscount) > 0.001 || ($points !== null && $points !== $offer['points'])) {
                     throw ValidationException::withMessages(['reward' => __('loyalty.changed')]);
                 }
+
+                $left = Loyalty::balance($locked) - $offer['points'];
             }
 
             $order = Order::create([
@@ -97,6 +103,8 @@ class PlaceOrder
                 'delivery_fee' => $fee,
                 'discount' => $offer['discount'],
                 'points_used' => $offer['points'],
+                'points_rule' => $offer['rule'],
+                'points_left' => $left,
                 'total' => Money::round($subtotal - $offer['discount'] + $fee),
                 'payment_method' => $payment,
                 'payment_status' => $payment->initialPaymentStatus(),
@@ -123,6 +131,14 @@ class PlaceOrder
                     ])->all(),
                     'note' => $line->note !== '' ? $line->note : null,
                     'total' => $line->total(),
+                ]);
+            }
+
+            if ($offer['gift'] !== null) {
+                // A line of its own, so every screen, print and older app shows the team what to add
+                $order->lines()->create([
+                    'name_ar' => __('loyalty.gift_line', ['gift' => $offer['gift']], 'ar'), 'name_en' => __('loyalty.gift_line', ['gift' => $offer['gift']], 'en'),
+                    'unit_price' => 0, 'qty' => 1, 'options' => [], 'total' => 0,
                 ]);
             }
 

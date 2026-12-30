@@ -64,6 +64,7 @@ const _strings = <String, Map<String, String>>{
   'apartment': {'ar': 'الشقة', 'en': 'Apartment'},
   'floor': {'ar': 'الطابق', 'en': 'Floor'},
   'directions': {'ar': 'وصف المكان', 'en': 'Directions'},
+  'points_left': {'ar': 'رصيد النقاط بعد الطلب', 'en': 'Points left after the order'},
   'points_used': {'ar': 'نقاط ولاء مستعملة', 'en': 'Loyalty points used'},
   'points_earned': {'ar': 'نقاط ولاء كسبها الزبون', 'en': 'Loyalty points earned'},
   'arrival': {'ar': 'الوصول', 'en': 'Arrival'},

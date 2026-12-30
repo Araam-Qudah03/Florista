@@ -457,6 +457,7 @@ textarea{min-height:84px;resize:vertical}
 .rc-t{flex:1;display:flex;flex-direction:column}
 .rc-t small{color:var(--stone)}
 .rcard .x{color:var(--sage-deep);font-weight:700;white-space:nowrap}
+.pts{margin-top:10px}
 .rcard.off{opacity:.45;cursor:default}
 .addr-row{width:100%;display:flex;align-items:center;gap:12px;background:var(--blush);border:1.5px dashed var(--rose);border-radius:18px;padding:14px 16px;margin-bottom:10px;text-align:start}
 .addr-row>span:nth-child(2){flex:1;display:flex;flex-direction:column}

@@ -28,7 +28,7 @@ class Order extends Model
         'number', 'reference', 'customer_id', 'customer_name', 'customer_phone', 'channel', 'delivery_method',
         'sales_unit_id', 'sales_unit_name', 'table_code', 'address', 'distance_km', 'express',
         'delivery_from_minutes', 'delivery_to_minutes', 'delivery_due_from', 'delivery_due_to', 'arrival_set', 'car_type', 'car_color',
-        'subtotal', 'delivery_fee', 'discount', 'points_used', 'points_earned', 'total', 'payment_method', 'payment_status', 'receipt_path',
+        'subtotal', 'delivery_fee', 'discount', 'points_used', 'points_rule', 'points_left', 'points_earned', 'total', 'payment_method', 'payment_status', 'receipt_path',
         'payment_reference', 'payment_note', 'payment_reviewed_at', 'payment_reviewed_by', 'notes', 'prep_minutes', 'status', 'locale',
     ];
 
@@ -53,10 +53,20 @@ class Order extends Model
             'delivery_fee' => 'decimal:2',
             'discount' => 'decimal:2',
             'points_used' => 'integer',
+            'points_rule' => 'array',
+            'points_left' => 'integer',
             'points_earned' => 'integer',
             'total' => 'decimal:2',
             'prep_minutes' => 'integer',
         ];
+    }
+
+    /** "خصم نقاط الولاء (20 نقطة)", or null when no points were used. */
+    public function pointsLabel(?string $locale = null): ?string
+    {
+        return $this->points_used > 0
+            ? __(($this->points_rule['way'] ?? null) === 'gift' ? 'loyalty.line_gift' : 'loyalty.line', ['n' => $this->points_used], $locale)
+            : null;
     }
 
     public function getRouteKeyName(): string

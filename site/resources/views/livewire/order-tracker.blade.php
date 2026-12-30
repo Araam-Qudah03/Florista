@@ -71,9 +71,11 @@
     @if ($o->notes)<p class="hint">{{ __('orders.notes') }}: {{ $o->notes }}</p>@endif
 
     <div class="sum"><span>{{ __('orders.subtotal') }}</span><b>{{ Money::format((float) $o->subtotal) }}</b></div>
-    @if ((float) $o->discount > 0)<div class="sum"><span>{{ $o->points_used ? __('loyalty.used_n', ['n' => $o->points_used]) : __('orders.discount') }}</span><b>−{{ Money::format((float) $o->discount) }}</b></div>@endif
+    @if ($label = $o->pointsLabel())<div class="sum"><span>{{ $label }}</span><b>{{ (float) $o->discount > 0 ? '−'.Money::format((float) $o->discount) : '🎁' }}</b></div>
+    @elseif ((float) $o->discount > 0)<div class="sum"><span>{{ __('orders.discount') }}</span><b>−{{ Money::format((float) $o->discount) }}</b></div>@endif
     @if ($o->channel === OrderChannel::Delivery)<div class="sum"><span>{{ __('orders.fee') }}</span><b>{{ Money::format((float) $o->delivery_fee) }}</b></div>@endif
     <div class="sum total"><span>{{ __('orders.total') }}</span><span>{{ Money::format((float) $o->total) }}</span></div>
+    @if ($o->points_left !== null && $o->status !== \App\Enums\OrderStatus::Cancelled)<p class="hint">{{ __('loyalty.balance_after', ['n' => $o->points_left]) }}</p>@endif
     @if ($o->points_earned)<p class="hint">{{ __('loyalty.earned_n', ['n' => $o->points_earned]) }}</p>@endif
   </section>
 </main>

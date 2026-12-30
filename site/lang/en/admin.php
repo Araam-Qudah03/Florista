@@ -372,6 +372,8 @@ return [
         'sales' => 'Sales',
         'average' => 'Average order',
         'delivery_fees' => 'Delivery fees',
+        'points_discounts' => 'Loyalty points discounts',
+        'points_help' => ':n points, already taken off the sales',
         'cancelled' => 'Cancelled',
         'margin' => 'Estimated margin',
         'margin_help' => 'Only from items with a cost price (:n of :t)',

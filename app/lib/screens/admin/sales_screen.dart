@@ -87,6 +87,7 @@ class _SalesScreenState extends State<SalesScreen> {
         for (final row in [
           [('sales', money(context, data.sales)), ('orders_count', '${data.orders}')],
           [('sales_average', money(context, data.average)), ('cancelled', '${data.cancelled}')],
+          if (data.pointsUsed > 0) [('sales_points', money(context, data.pointsDiscounts)), ('points_used', '${data.pointsUsed}')],
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: 10),

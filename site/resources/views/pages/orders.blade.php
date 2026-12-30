@@ -5,7 +5,7 @@
   <h1 class="co-h">{{ __('orders.mine') }}</h1>
   @if ($points !== null)
     <section class="trk-eta"><p>{{ __('loyalty.title') }}</p><b>{{ __('loyalty.points_n', ['n' => $points]) }}</b>
-      @foreach (\App\Shop\Loyalty::rewards() as $reward)<small>{{ __('loyalty.rule', ['n' => $reward['points'], 'reward' => \App\Shop\Loyalty::label($reward)]) }}</small>@endforeach</section>
+      @foreach (\App\Shop\Loyalty::status($points) as $line)<small>{{ $line }}</small>@endforeach</section>
   @endif
   @if ($customer)
     <form class="ord-who" method="post" action="{{ route('orders.sign-out') }}">

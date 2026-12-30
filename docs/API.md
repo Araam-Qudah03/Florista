@@ -134,7 +134,7 @@ the orders or their alarm. `messages_new` counts the contact page messages nobod
   ],
   "notes": "Deliver before noon",
   "prep_minutes": 0,
-  "points": { "used": 0, "earned": 0 },
+  "points": { "used": 0, "earned": 0, "label": null, "left": null },
   "delivery": {
     "express": true,
     "minutes_from": 30,
@@ -155,6 +155,8 @@ Fields that depend on the order:
 - `address` appears for delivery only: `building`, `street`, `apartment`, `floor`, `directions`, `distance_km`.
 - `car` appears for street orders only: `type`, `color`.
 - `points`: loyalty points `used` on the order (their discount is in `totals.discount`) and `earned` from it once completed; 0 when none.
+  `label` is the invoice line, ready to show; `left` is the customer's balance after the order. Both are `null` when no points were used.
+  A gift for points is a line of the order with a price of 0.
 - `delivery`: the time told to the customer. `null` for other channels and for orders from before 28 December 2026. `due_from` and
   `due_to` are `null` until the shop accepts the order; `label` (ready to show) is `null` once the order is finished.
 - `history` appears in `GET /orders/{reference}` and in the answers to the order buttons only. It lists

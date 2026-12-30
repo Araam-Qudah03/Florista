@@ -24,7 +24,7 @@ class SalesController extends Controller
             'days' => $days,
             'from' => $report->from->toDateString(),
             'until' => $report->until->toDateString(),
-            'summary' => collect($summary)->only(['orders', 'sales', 'average', 'delivery_fees', 'cancelled']),
+            'summary' => collect($summary)->only(['orders', 'sales', 'average', 'delivery_fees', 'points_discounts', 'points_used', 'cancelled']),
             'daily' => collect($report->daily())->map(fn (float $sales, string $day): array => ['date' => $day, 'sales' => $sales])->values(),
             'channels' => array_values($report->byChannel()),
             'products' => collect($report->topProducts())->map(fn (array $row): array => collect($row)->only(['name', 'qty', 'sales'])->all())->values(),

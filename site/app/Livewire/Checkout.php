@@ -74,8 +74,14 @@ class Checkout extends Component
 
     public string $coupon = '';
 
-    /** The loyalty discount the customer picked; empty = keep the points */
+    /** The customer pressed "use your points"; until then nothing is used */
+    public bool $usePoints = false;
+
+    /** What the points are used for (Loyalty::offer); empty = keep them */
     public string $reward = '';
+
+    /** How many points, when every point has a value: as typed, checked on the server */
+    public int|string|null $points = null;
 
     /** @var TemporaryUploadedFile|null */
     public $receipt = null;
@@ -179,6 +185,16 @@ class Checkout extends Component
     public function updatedPayment(): void
     {
         $this->resetValidation(['payment', 'receipt']);
+    }
+
+    /** Opens the points with the largest discount ready (when points have a value), or keeps them all again. */
+    public function togglePoints(): void
+    {
+        $this->usePoints = ! $this->usePoints;
+        $value = $this->usePoints ? ($this->loyalty['value'] ?? null) : null;
+        $this->reward = $value && $value['ok'] ? Loyalty::POINTS : '';
+        $this->points = $value && $value['ok'] ? $value['max'] : null;
+        $this->resetValidation('reward');
     }
 
     /* ---------- address ---------- */
@@ -323,6 +339,7 @@ class Checkout extends Component
             receipt: $payment === PaymentMethod::Cliq ? $this->receipt : null,
             reward: $this->reward !== '' ? $this->reward : null,
             pointsDiscount: $this->totals['discount'],
+            points: $this->reward === Loyalty::POINTS ? (int) $this->points : null,
         );
 
         session(['order_placed' => $order->reference]);
@@ -388,12 +405,17 @@ class Checkout extends Component
             default => $prep ? $prep.' '.__('shop.min') : '—',
         };
 
-        $picked = collect($this->loyalty['rewards'] ?? [])->firstWhere('id', $this->reward);
-        $discount = $picked && $picked['ok'] ? $picked['discount'] : 0.0;
+        $customer = $this->loyalty && $this->reward !== '' ? CustomerSession::current() : null;
+        $points = filter_var($this->points, FILTER_VALIDATE_INT);
+        $offer = $customer ? Loyalty::offer($customer, $subtotal, $this->reward, $points === false ? null : $points) : null;
+        $discount = $offer['discount'] ?? 0.0;
 
         return [
             'subtotal' => $subtotal,
             'discount' => $discount,
+            'gift' => $offer['gift'] ?? null,
+            'points_used' => $offer['points'] ?? 0,
+            'points_left' => $offer ? $this->loyalty['balance'] - $offer['points'] : null,
             'fee' => $fee,
             'blocked' => $blocked,
             'due' => Money::round($subtotal - $discount + ($fee ?? 0)),
@@ -404,7 +426,7 @@ class Checkout extends Component
     /**
      * The customer's points for this basket, or null while points are off or nobody is signed in.
      *
-     * @return array{balance: int, rewards: list<array{id: string, label: string, points: int, discount: float, missing: int, too_big: bool, ok: bool}>}|null
+     * @return array<string, mixed>|null as Loyalty::offers gives them
      */
     #[Computed]
     public function loyalty(): ?array

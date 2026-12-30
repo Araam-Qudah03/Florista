@@ -4513,3 +4513,110 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Give every tool in the app its own permission from the start, also when only the admin uses it at first.
+
+## Step: Paying with points (2026-12-30)
+
+### Prompt (copied in full; written for another project, then asked for this shop)
+
+> Add "تبديل النقاط" inside the existing "نقاط الولاء" page in the admin area of
+> both topsecret apps. Do not create a new page, menu item or second loyalty
+> system. Points are never exchanged for cash. If an earlier version added a cash
+> option, remove it safely.
+>
+>
+>
+> The two copies:
+> A. Test: C:\Baianati-test (app and site)
+> B. Original: C:\Baianati (app and site)
+> For this job I allow changes in B, only for loyalty points.
+>
+> Order of work
+> 1. Read CLAUDE.md, docs/API.md and docs/MIGRATION-LOG.md in both. Check git; if
+> there is unfinished work, stop and tell me. Check what the loyalty page has
+> now, including any redemption already built: extend it, do not repeat it. If
+> loyalty points are not built yet, stop and tell me.
+> 2. Show me a short plan in simple Arabic and wait for my OK. Use a local branch,
+> loyalty-redeem, in each; continue on it if it exists.
+> 3. Do A first, let me try it, and wait for my OK. Before B, back up the
+> original local database. Only add fields or tables; never delete or change
+> existing points, orders or customers.
+>
+> What the admin sets, in the same page, under the present earning rule
+> 4. A switch "تشغيل تبديل النقاط", off at first.
+> 5. "طريقة الخصم": the admin chooses one of two:
+> a) "قيمة لكل نقطة": كل [1] نقطة = [0.500] دينار خصم على الفاتورة. Any value
+> works. Live example: "20 نقطة = خصم 10 دنانير".
+> b) "خصم عند عدد نقاط": a list of steps the admin adds, edits and deletes, such
+> as 20 نقطة = خصم 10 دنانير, or 50 نقطة = خصم 15%. Each step is a fixed amount
+> or a percentage; a percentage has a largest discount in JOD.
+> Show only the fields of the chosen way. Changing the way keeps the other one's
+> settings saved.
+> 6. Limits, both optional: smallest number of points to use, and the largest
+> part of an invoice that points can pay.
+> 7. "الجوائز": keep the present rewards as a separate on/off option. The admin
+> sets each reward and the points it needs.
+> 8. Show what it costs: "كل 100 دينار مشتريات ترجع للزبونة بقيمة X دينار (X%)",
+> with a warning above 10%. For steps, show it for each step.
+>
+> What the customer sees, on the website
+> 9. Account page: her balance and what it gives now, such as "رصيدك 20 نقطة =
+> خصم 10 دنانير", or how many points are left to the next step or reward.
+> 10. Checkout: a clear button "استخدمي نقاطك". With way (a) she uses all her
+> points or a number she picks; with way (b) she picks a step she has reached.
+> She sees the discount, the points left and the new total before confirming.
+> Nothing is used unless she chooses it.
+> 11. One discount or one reward per order. Points discount products only, not the
+> delivery fee. The total never goes below zero, and unused points stay in her
+> balance.
+> 12. The invoice shows a line such as "خصم نقاط الولاء (20 نقطة): -10.000 دينار",
+> then the total and her remaining points. Show the same in /ops, /admin and the
+> app's order page.
+>
+> Rules on the server
+> 13. Calculate in whole fils. Never trust points, values or totals sent by the
+> app or browser. The same points can never be used twice.
+> 14. Reserve the points when the order is saved, spend them when it is
+> completed, and return them once if it is cancelled. New points are earned only
+> on the amount really paid for products.
+> 15. Save the way and the value used on the order. A later change by the admin
+> affects new orders only.
+> 16. Use the present loyalty permission, and record admin changes in the change
+> log. Show points discounts separately in the sales reports. Older app builds
+> must keep working.
+>
+> Tests, on test databases only
+> 17. 20 points at 0.500 JOD on a 35 JOD order and on a 6 JOD order; 10 points at
+> 1.000 JOD; a fixed step and a percentage step; not enough points; the limits;
+> switching between the two ways; a reward; cancelling before and after
+> completion; two orders at once; a changed value with an old order; an account
+> without permission by API. Orders without points keep exactly the same totals.
+> Run all older tests in both copies, then guide me on my phone, one check at a
+> time.
+>
+> Do not change the sidebar, the Baianati logo or other pages. Local commits
+> only. Do not push anything to GitHub, merge or deploy unless I clearly ask in
+> this chat, and never send anything to the live site.
+>
+> At the end, tell me in simple Arabic what was added and how to set each option
+> from the app.
+>
+> تاكد عامل هاد الاشيء ؟
+>
+> ما تعمله بلا ما تحكيلي
+>
+> اعمله بس لمشروعي يتناشب  مع مشروعي
+>
+> ابدأ
+
+### What was produced (decision: BRIEF 8.39)
+- `Loyalty`: two ways, gifts, limits, cost; `LoyaltySettings` with a live example and cost; the "use your points" button at checkout; what a balance is worth on the orders page; the invoice line everywhere; points discounts in the web and app reports.
+- Migration: two new nullable columns on `orders`. Nothing existing was changed or deleted. The local database was backed up first, outside the project.
+- App 1.4.2 shows the invoice line and the points left. New API fields only; older builds read the old ones.
+- Tests: `LoyaltyRedeemTest` and one more in `LoyaltyAdminTest`. Three orders placed at the same moment by three processes with the same points, on the test database: one was saved, two were refused.
+
+### Problems and fixes
+- Fields hidden in the settings form are not sent when saving, so the other way's settings would have been emptied: `prepare()` keeps the saved ones.
+
+### For the next shop's migration
+- Build both ways, the gifts and the cost display from the start, and show the cost before the owner turns points on.
+- The points test in one process cannot prove the lock; run separate processes against the test database.

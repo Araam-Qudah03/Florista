@@ -18,7 +18,7 @@ class LoyaltyAdminTest extends AdminTestCase
         $this->asOwner();
         $page = Livewire::test(LoyaltySettings::class)->assertSchemaStateSet(['loyalty.enabled' => false, 'loyalty.points_per_jod' => null], 'form');
 
-        $page->fillForm(['loyalty.enabled' => true])->call('save')
+        $page->fillForm(['loyalty.enabled' => true, 'loyalty.redeem' => true])->call('save')
             ->assertHasFormErrors(['loyalty.points_per_jod', 'loyalty.rewards']);
         $this->assertFalse(Loyalty::isOn());
 
@@ -32,10 +32,36 @@ class LoyaltyAdminTest extends AdminTestCase
         $this->assertCount(2, array_unique(array_column(Loyalty::rewards(), 'id')));
     }
 
+    public function test_each_way_keeps_its_settings_and_the_cost_follows(): void
+    {
+        $this->asOwner();
+        $page = Livewire::test(LoyaltySettings::class)
+            ->fillForm(['loyalty.enabled' => true, 'loyalty.redeem' => true, 'loyalty.points_per_jod' => 1])
+            ->set('data.loyalty.rewards', [['id' => 'ten', 'title' => '', 'points' => 100, 'type' => 'percent', 'value' => 10, 'max' => 5]])
+            ->assertSee(__('loyalty.settings.cost', ['x' => 5]))->assertDontSee(__('loyalty.settings.cost_high'))
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertEquals(5, Loyalty::rewards()[0]['max']);
+
+        $page->fillForm(['loyalty.way' => 'value', 'loyalty.value_jod' => null])->call('save')->assertHasFormErrors(['loyalty.value_jod']);
+        $page->fillForm(['loyalty.value_points' => 1, 'loyalty.value_jod' => 0.5])
+            ->assertSee(__('loyalty.rule', ['n' => 20, 'reward' => __('loyalty.off', ['amount' => Money::format(10)])]))
+            ->assertSee(__('loyalty.settings.cost_high'))
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertTrue(Loyalty::byValue());
+        $this->assertSame('ten', Loyalty::rewards()[0]['id'], 'the steps are still there');
+
+        $page->fillForm(['loyalty.way' => 'steps'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame([false, 0.5], [Loyalty::byValue(), (float) config('shop.loyalty.value_jod')]);
+
+        $page->fillForm(['loyalty.gifts_on' => true])->call('save')->assertHasFormErrors(['loyalty.gifts']);
+        $page->set('data.loyalty.gifts', [['id' => null, 'title' => 'Test card', 'points' => 30]])->call('save')->assertHasNoFormErrors();
+        $this->assertTrue(Loyalty::giftsOn());
+    }
+
     public function test_the_owner_changes_a_customers_points_with_a_reason(): void
     {
         $owner = $this->asOwner();
-        config(['shop.loyalty' => ['enabled' => true, 'points_per_jod' => 1, 'rewards' => [['id' => 'five', 'title' => null, 'points' => 40, 'type' => 'amount', 'value' => 5]]]]);
+        config(['shop.loyalty' => ['enabled' => true, 'redeem' => true, 'way' => 'steps', 'points_per_jod' => 1, 'rewards' => [['id' => 'five', 'title' => null, 'points' => 40, 'type' => 'amount', 'value' => 5]]]]);
         $customer = Customer::factory()->create();
 
         $page = fn () => Livewire::test(ViewCustomer::class, ['record' => $customer->id]);

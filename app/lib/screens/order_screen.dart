@@ -191,9 +191,14 @@ class _OrderScreenState extends State<OrderScreen> {
         const Divider(),
         _Row(tr(context, 'subtotal'), money(context, order.subtotal)),
         if (order.deliveryFee > 0) _Row(tr(context, 'delivery_fee'), money(context, order.deliveryFee)),
-        if (order.discount > 0) _Row(tr(context, 'discount'), money(context, order.discount)),
-        if (order.pointsUsed > 0) _Row(tr(context, 'points_used'), '${order.pointsUsed}'),
+        if (order.pointsLabel != null)
+          _Row(order.pointsLabel!, order.discount > 0 ? '−${money(context, order.discount)}' : '🎁')
+        else ...[
+          if (order.discount > 0) _Row(tr(context, 'discount'), money(context, order.discount)),
+          if (order.pointsUsed > 0) _Row(tr(context, 'points_used'), '${order.pointsUsed}'),
+        ],
         _Row(tr(context, 'total'), money(context, order.total), strong: true),
+        if (order.pointsLeft != null && order.status != 'cancelled') _Row(tr(context, 'points_left'), '${order.pointsLeft}'),
         if (order.pointsEarned > 0) _Row(tr(context, 'points_earned'), '${order.pointsEarned}'),
         if ((order.prepMinutes ?? 0) > 0) _Row(tr(context, 'prep'), '${order.prepMinutes} ${tr(context, 'min')}'),
       ]),

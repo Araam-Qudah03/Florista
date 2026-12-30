@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\OrderChannel;
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Order;
 use App\Models\OrderLine;
@@ -86,7 +87,7 @@ class OrderInfolist
                         TextEntry::make('subtotal')->label(__('admin.order.subtotal'))->formatStateUsing($money),
                         TextEntry::make('delivery_fee')->label(__('admin.order.delivery_fee'))->formatStateUsing($money),
                         TextEntry::make('discount')->label(__('admin.order.discount'))->formatStateUsing($money)
-                            ->helperText(fn (Order $record): ?string => $record->points_used ? __('loyalty.used_n', ['n' => $record->points_used]) : null),
+                            ->helperText(fn (Order $record): ?string => $record->points_used ? $record->pointsLabel().($record->points_left !== null && $record->status !== OrderStatus::Cancelled ? ' — '.__('loyalty.balance_after', ['n' => $record->points_left]) : '') : null),
                         TextEntry::make('total')->label(__('admin.order.total'))->formatStateUsing($money)->weight('bold')->size('lg')->color('primary'),
                     ]),
                 ]),

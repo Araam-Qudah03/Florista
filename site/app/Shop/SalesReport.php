@@ -36,11 +36,11 @@ final class SalesReport
     }
 
     /**
-     * @return array{orders: int, sales: float, average: float, delivery_fees: float, cancelled: int, margin: ?float, costed_products: int, sold_products: int}
+     * @return array{orders: int, sales: float, average: float, delivery_fees: float, points_discounts: float, points_used: int, cancelled: int, margin: ?float, costed_products: int, sold_products: int}
      */
     public function summary(): array
     {
-        $totals = $this->orders()->selectRaw('count(*) as orders, coalesce(sum(total), 0) as sales, coalesce(sum(delivery_fee), 0) as fees')->first();
+        $totals = $this->orders()->selectRaw('count(*) as orders, coalesce(sum(total), 0) as sales, coalesce(sum(delivery_fee), 0) as fees, coalesce(sum(case when points_used > 0 then discount else 0 end), 0) as points_discounts, coalesce(sum(points_used), 0) as points_used')->first();
         $orders = (int) $totals->orders;
         $sales = (float) $totals->sales;
 
@@ -55,6 +55,9 @@ final class SalesReport
             'sales' => Money::round($sales),
             'average' => $orders > 0 ? Money::round($sales / $orders) : 0.0,
             'delivery_fees' => Money::round((float) $totals->fees),
+            // Already taken off the sales; shown so the shop sees what its points cost
+            'points_discounts' => Money::round((float) $totals->points_discounts),
+            'points_used' => (int) $totals->points_used,
             'cancelled' => Order::whereBetween('created_at', [$this->from, $this->until])->where('status', OrderStatus::Cancelled)->count(),
             'margin' => $lines->margin === null ? null : Money::round((float) $lines->margin),
             'costed_products' => (int) $lines->costed,
@@ -90,6 +93,8 @@ final class SalesReport
         $nameColumn = app()->getLocale() === 'en' ? 'order_lines.name_en' : 'order_lines.name_ar';
 
         return $this->lines()
+            // Gifts for points are lines without a product and without a price
+            ->whereNot(fn ($query) => $query->whereNull('order_lines.product_id')->where('order_lines.unit_price', 0))
             ->selectRaw('coalesce(order_lines.product_id, 0) as product_key')
             ->selectRaw("max({$nameColumn}) as name, sum(order_lines.qty) as qty, sum(order_lines.total) as sales")
             ->selectRaw('sum(case when products.cost_price is not null then order_lines.total - order_lines.qty * products.cost_price end) as margin')

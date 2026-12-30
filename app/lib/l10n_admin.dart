@@ -162,6 +162,7 @@ const adminStrings = <String, Map<String, String>>{
   'sales_1': {'ar': 'اليوم', 'en': 'Today'},
   'sales_7': {'ar': '7 أيام', 'en': '7 days'},
   'sales_30': {'ar': '30 يوماً', 'en': '30 days'},
+  'sales_points': {'ar': 'خصومات النقاط', 'en': 'Points discounts'},
   'sales_average': {'ar': 'متوسط الطلب', 'en': 'Average order'},
   'sales_daily': {'ar': 'حسب اليوم', 'en': 'By day'},
   'sales_products': {'ar': 'الأكثر مبيعاً', 'en': 'Best sellers'},

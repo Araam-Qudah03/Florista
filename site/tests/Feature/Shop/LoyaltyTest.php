@@ -75,7 +75,7 @@ class LoyaltyTest extends TestCase
         $this->give(300);
 
         // 20% of 50 JOD
-        $this->checkout()->assertSee('Regulars')->set('reward', 'fifth')
+        $this->checkout()->assertDontSee('Regulars')->call('togglePoints')->assertSee('Regulars')->set('reward', 'fifth')
             ->assertSet('totals.discount', 10.0)->assertSet('totals.due', 40.0)
             ->call('placeOrder')->assertHasNoErrors();
 
@@ -100,12 +100,12 @@ class LoyaltyTest extends TestCase
     {
         $this->rules();
         $this->give(99);
-        $this->checkout()->assertSee(__('loyalty.missing', ['n' => 1]))->set('reward', 'five')->assertSet('totals.discount', 0.0)
+        $this->checkout()->call('togglePoints')->assertSee(__('loyalty.missing', ['n' => 1]))->set('reward', 'five')->assertSet('totals.discount', 0.0)
             ->call('placeOrder')->assertHasErrors('reward');
 
         // 30 JOD is more than 40% of 50 JOD, also with enough points
         $this->give(400);
-        $this->checkout()->assertSee(__('loyalty.too_big'))->set('reward', 'big')->assertSet('totals.discount', 0.0);
+        $this->checkout()->call('togglePoints')->assertSee(__('loyalty.too_big'))->set('reward', 'big')->assertSet('totals.discount', 0.0);
         $this->assertSame(0, Order::count());
     }
 
@@ -203,7 +203,7 @@ class LoyaltyTest extends TestCase
     private function rules(array $more = []): void
     {
         ShopSettings::setMany($more + [
-            'loyalty.enabled' => true, 'loyalty.points_per_jod' => 1, 'loyalty.max_percent' => 40, 'loyalty.rewards' => [
+            'loyalty.enabled' => true, 'loyalty.redeem' => true, 'loyalty.points_per_jod' => 1, 'loyalty.max_percent' => 40, 'loyalty.rewards' => [
                 ['id' => 'five', 'title' => null, 'points' => 100, 'type' => 'amount', 'value' => 5],
                 ['id' => 'fifth', 'title' => 'Regulars', 'points' => 200, 'type' => 'percent', 'value' => 20],
                 ['id' => 'big', 'title' => null, 'points' => 250, 'type' => 'amount', 'value' => 30],
