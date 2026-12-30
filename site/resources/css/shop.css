@@ -828,9 +828,14 @@ html[dir=rtl] .gs-track{animation-name:gsr}
 @media(prefers-reduced-motion:reduce){.gs-track{animation:none}.gs-viewport{overflow-x:auto}}
 /* customer reviews */
 .reviews{background:linear-gradient(180deg,var(--cream),var(--blush))}
+.ord-rate{margin-bottom:16px}
+html .ord-rate .rv-rate{justify-content:center}
+.ord-rate .rv-rate label{font-size:44px;line-height:1.1;padding:0 3px}
+.ord-rate .rv-stars{font-size:28px;margin:0 0 6px}
+.ord-rate-l{color:var(--rose-deep);font-weight:700}
 .rv-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:24px}
 .rv-card{margin:0;padding:26px 24px;border-radius:26px;background:var(--surface);box-shadow:0 16px 40px rgba(184,52,92,.09);display:flex;flex-direction:column;gap:10px}
-.rv-stars{color:var(--rose);letter-spacing:2px;font-size:17px}.rv-stars i{font-style:normal;color:rgba(43,38,39,.15)}
+.rv-stars{color:var(--rose);letter-spacing:2px;font-size:17px}.rv-stars i{font-style:normal;color:color-mix(in srgb,var(--ink) 32%,transparent)}
 .rv-card blockquote{margin:0;font:400 18px/1.6 var(--f-display);color:var(--ink)}
 .rv-card figcaption{font-weight:700;color:var(--rose-deep);font-size:14px}
 .rv-first{grid-column:1/-1;text-align:center}
@@ -841,7 +846,7 @@ html[dir=rtl] .gs-track{animation-name:gsr}
 html[dir=rtl] .rv-rate{justify-content:flex-start}
 .rv-rate legend{width:100%;margin-bottom:4px;font-size:14px;font-weight:700}
 .rv-rate input{position:absolute;opacity:0;pointer-events:none}
-.rv-rate label{font-size:30px;color:rgba(43,38,39,.18);cursor:pointer;transition:color .15s}
+.rv-rate label{font-size:30px;color:color-mix(in srgb,var(--ink) 32%,transparent);cursor:pointer;transition:color .15s}
 .rv-rate input:checked~label,.rv-rate label:hover,.rv-rate label:hover~label{color:var(--rose)}
 .rv-rate input:focus-visible+label{outline:2px solid var(--rose);outline-offset:2px;border-radius:6px}
 /* why Florista */

@@ -104,7 +104,7 @@
         <div class="rv-lux" data-n="{{ $reviews->count() }}" role="list">
           @foreach ($reviews as $review)
             <figure class="rv-lux-card" role="listitem">
-              <span class="rv-lux-q" aria-hidden="true">“</span><blockquote>{{ $review->text }}</blockquote>
+              <span class="rv-lux-q" aria-hidden="true">“</span>@if ($review->text !== '')<blockquote>{{ $review->text }}</blockquote>@endif
               <figcaption><i aria-hidden="true"></i><b>{{ $review->name }}</b>
                 <span class="rv-stars" role="img" aria-label="{{ __('shop.rv_stars', ['n' => $review->rating]) }}">{{ str_repeat('★', $review->rating) }}<i>{{ str_repeat('★', 5 - $review->rating) }}</i></span></figcaption>
             </figure>

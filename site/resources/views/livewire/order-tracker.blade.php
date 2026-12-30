@@ -35,6 +35,8 @@
     </section>
   @endif
 
+  @if ($o->status === OrderStatus::Completed)<livewire:order-review :order="$o" :key="'review-'.$o->id" />@endif
+
   <section class="trk-card">
     <div class="trk-head">
       <h1 class="co-h">{{ __('orders.order') }} #{{ $o->number }}</h1>

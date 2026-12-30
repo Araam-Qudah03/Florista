@@ -518,3 +518,7 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 ### 8.40 The category form looks like the product form; Baianati's logo under every page of the app (2026-12-30, Baianati)
 - **Category form.** From: a design of its own. To: the product form's: pictures first with the two large buttons, the names, part titles, a message on the form when saving fails, a large save button. The list has the same «+ إضافة» button as the products. The fields, checks and place in the app are the same.
 - **Logo.** From: at the end of the sign-in page, «الإدارة» and the admin's menu. To: a strip under every page, sheet and dialog. It leaves while the keyboard is open, and is smaller on phones under 600 pt high. The app only; the site is unchanged.
+
+### 8.41 "Rate your order" after it is completed (2026-12-30, Baianati)
+- From: reviews only from «شاركنا رأيك» on the home page; Baianati Platform has order reviews on, and they were missing here. To: when the shop marks an order completed, its page shows five stars and an optional text by itself, and «طلباتي» shows «★ قيّم طلبك» on it.
+- One rating for each order, from its own customer only. It goes to «التقييمات» in the app and is on the home page only after the shop approves it, with the first name only.

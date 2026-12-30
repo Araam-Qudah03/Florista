@@ -20,7 +20,7 @@ class Review extends Model
     /** @use HasFactory<ReviewFactory> */
     use HasFactory, LogsChanges;
 
-    protected $fillable = ['name', 'rating', 'text', 'source', 'approved', 'sort', 'locale'];
+    protected $fillable = ['order_id', 'name', 'rating', 'text', 'source', 'approved', 'sort', 'locale'];
 
     protected function casts(): array
     {
@@ -36,7 +36,7 @@ class Review extends Model
     protected static function booted(): void
     {
         static::updating(function (Review $review): void {
-            if ($review->isDirty(['name', 'rating', 'text', 'source', 'product_id', 'locale'])) {
+            if ($review->isDirty(['name', 'rating', 'text', 'source', 'product_id', 'order_id', 'locale'])) {
                 throw new LogicException('What a customer wrote in a review cannot be changed.');
             }
         });

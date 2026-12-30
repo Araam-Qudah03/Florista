@@ -4639,3 +4639,20 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Build every form from the same shared parts, and add the logo in the app's frame from the start.
+
+## Step: Rating a completed order (2026-12-30)
+
+### Prompt (copied in full)
+
+> ليه التقييم ما بطلع لما اخلص طلب
+> يعني لما يستلم لزبون الطلب المفروض يطلعله ع الموقع تقييييم نجم
+
+### What was produced (decision: BRIEF 8.41)
+- `OrderReview` (Livewire) on the order page, a link in "my orders", and a nullable, unique `order_id` on `reviews`.
+- The app needs no new version: these ratings are in its reviews list.
+
+### Problems and fixes
+- Empty stars could not be seen on the dark theme, on the home page's form either: they now take their colour from the text.
+
+### For the next shop's migration
+- Order ratings are a platform feature: build them with the order page. Check every colour on the dark theme.

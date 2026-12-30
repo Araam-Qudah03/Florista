@@ -27,6 +27,14 @@ return [
         'rejected' => 'Payment rejected',
     ],
 
+    // after the order is completed
+    'rate_h' => 'Rate your order',
+    'rate_l' => 'Got your order? How many stars do we get?',
+    'rate_pick' => 'Choose the stars first.',
+    'rate_text' => 'Your opinion in words (optional)',
+    'rate_send' => 'Send rating',
+    'rate_thanks' => 'Thank you! The shop has your rating.',
+
     'closed' => 'The shop is not taking orders right now. Please try again shortly or call us.',
     'closed_bar' => 'The shop is not taking orders right now',
     'busy_bar' => 'The shop is busy right now — preparation takes :m extra minutes',

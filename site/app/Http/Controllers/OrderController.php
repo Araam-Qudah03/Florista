@@ -19,7 +19,7 @@ class OrderController extends Controller
         return view('pages.orders', [
             'customer' => $customer,
             'points' => $customer && Loyalty::isOn() ? Loyalty::balance($customer) : null,
-            'orders' => $customer?->orders()->withSum('lines', 'qty')->latest('id')->limit(50)->get() ?? collect(),
+            'orders' => $customer?->orders()->withSum('lines', 'qty')->withExists('review')->latest('id')->limit(50)->get() ?? collect(),
             'title' => __('orders.mine'),
             'page' => 'orders',
         ]);

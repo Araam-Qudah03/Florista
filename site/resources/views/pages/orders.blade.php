@@ -24,7 +24,7 @@
       @foreach ($orders as $o)
         <li>
           <a href="{{ route('orders.show', $o) }}">
-            <span><b>#{{ $o->number }}</b> · {{ $o->channel->label() }}<small><bdi>{{ $o->created_at->format('Y-m-d H:i') }}</bdi> · {{ __('orders.items') }}: {{ (int) $o->lines_sum_qty }}</small></span>
+            <span><b>#{{ $o->number }}</b> · {{ $o->channel->label() }}<small><bdi>{{ $o->created_at->format('Y-m-d H:i') }}</bdi> · {{ __('orders.items') }}: {{ (int) $o->lines_sum_qty }}</small>@if ($o->status === \App\Enums\OrderStatus::Completed && ! $o->review_exists)<small class="ord-rate-l">★ {{ __('orders.rate_h') }}</small>@endif</span>
             <span @class(['st-pill', 'st-'.$o->status->value])>{{ $o->status->label() }}</span>
             <b class="p">{{ \App\Shop\Money::format((float) $o->total) }}</b>
           </a>
