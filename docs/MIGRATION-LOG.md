@@ -4763,3 +4763,18 @@ Added while it was being built:
 
 ### For the next shop's migration
 - The last step of a tracker is done when it is reached, not in progress.
+
+## Step: The guide explains every step (2026-12-30)
+
+### Prompt (copied in full)
+
+> دليل المستخدم بدي شرح كل خطوه مع الصور مش بس صور
+
+### What was produced (decision: BRIEF 8.49)
+- `site/resources/guide/user-guide-ar.html` and its PDF: 63 steps, each with its picture and explanation.
+
+### Problems and fixes
+- Captions under small pictures were too short to teach anything. One picture with its text beside it reads well on a phone.
+
+### For the next shop's migration
+- Write the guide as picture and explanation side by side from the start.

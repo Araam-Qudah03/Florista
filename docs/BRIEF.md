@@ -556,3 +556,6 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 
 ### 8.48 A check mark on "completed" in the customer's tracking (2026-12-30, Baianati)
 - From: the last step kept its number (6) after the order was completed. To: every step, "completed" too, shows ✓.
+
+### 8.49 The guide explains every step beside its picture (2026-12-30, Baianati)
+- From: a short line under each picture. To: beside each picture a title, what to press, what each field means, and what happens next or an example.
