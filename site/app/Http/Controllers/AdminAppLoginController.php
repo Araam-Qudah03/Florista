@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Opens a web session for the owner who asked for the link in the dashboard app, then sends them to /admin.
- * "?to=" opens one of the settings pages instead; any other value is ignored.
+ * "?to=" opens one of the settings pages or the user guide instead; any other value is ignored.
  * A link works once, for 60 seconds. Anything else goes to the normal admin sign-in page.
  */
 class AdminAppLoginController extends Controller
 {
     /** The pages the app's admin menu opens directly. */
-    private const PAGES = ['settings/delivery', 'settings/loyalty', 'settings/payments', 'settings/bookings', 'settings/storefront', 'settings/home', 'settings/texts'];
+    private const PAGES = ['settings/delivery', 'settings/loyalty', 'settings/payments', 'settings/bookings', 'settings/storefront', 'settings/home', 'settings/texts', 'guide'];
 
     public function __invoke(Request $request, string $token): RedirectResponse
     {

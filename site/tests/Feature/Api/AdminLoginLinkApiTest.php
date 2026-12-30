@@ -62,7 +62,7 @@ class AdminLoginLinkApiTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
 
-        foreach (['settings/loyalty' => '/admin/settings/loyalty', 'https://example.com' => '/admin', '../orders' => '/admin'] as $to => $page) {
+        foreach (['settings/loyalty' => '/admin/settings/loyalty', 'guide' => '/admin/guide', 'https://example.com' => '/admin', '../orders' => '/admin'] as $to => $page) {
             ['secret' => $secret] = AdminLoginLink::issueFor($owner);
             $this->freshBrowser();
             $this->get(route('admin.app-login', ['token' => $secret, 'to' => $to]))->assertRedirect($page);

@@ -434,6 +434,7 @@ void main() {
       'sales_title',
       'set_delivery',
       'set_loyalty',
+      'user_guide',
       'web_panel',
     ]) {
       expect(find.text(tr(tester.element(find.byType(AdminDrawer)), title)), findsOneWidget, reason: title);

@@ -361,7 +361,7 @@ No body. Owner only: a staff token gets `403`. Rate limit: 30 a minute per accou
 ```
 
 - The link opens the web admin (`/admin`) already signed in as the same owner, then redirects there.
-- Add `?to=` with `settings/delivery`, `settings/loyalty`, `settings/payments`, `settings/bookings`, `settings/storefront`, `settings/home` or `settings/texts` to open that page. Any other value opens `/admin`.
+- Add `?to=` with `settings/delivery`, `settings/loyalty`, `settings/payments`, `settings/bookings`, `settings/storefront`, `settings/home`, `settings/texts` or `guide` to open that page. Any other value opens `/admin`.
 - A link works **once** and for **60 seconds**. A new request replaces the owner's unused link.
 - The database keeps only a SHA-256 hash of the secret. The secret is never logged and is not the API token.
 - The app opens `url` in its full-screen WebView; links to other hosts open in the phone's browser.

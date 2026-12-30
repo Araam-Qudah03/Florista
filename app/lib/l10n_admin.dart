@@ -37,6 +37,7 @@ const adminStrings = <String, Map<String, String>>{
   'perm_manage': {'ar': 'ماذا يظهر في تبويب «الإدارة»', 'en': 'What the "Admin" tab shows'},
   'perm_manage_hint': {'ar': 'يختفي التبويب إذا لم تختر شيئاً.', 'en': 'The tab is hidden when nothing is chosen.'},
   'changes': {'ar': 'سجل التغييرات', 'en': 'Change log'},
+  'user_guide': {'ar': 'دليل المستخدم', 'en': 'User guide'},
   'web_panel': {'ar': 'لوحة الويب الكاملة (الطلبات والإعدادات)', 'en': 'Full web panel (orders and settings)'},
   'no_changes': {'ar': 'لا توجد تغييرات بعد', 'en': 'No changes yet'},
 

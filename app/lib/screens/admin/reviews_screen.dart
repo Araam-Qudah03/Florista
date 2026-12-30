@@ -17,7 +17,8 @@ class ReviewsScreen extends StatefulWidget {
 }
 
 class _ReviewsScreenState extends State<ReviewsScreen> {
-  String? _status;
+  /// What waits for the shop comes first, and the screen opens on it.
+  String? _status = 'pending';
   int _unseen = 0;
   int _version = 0;
   bool _opened = false;
@@ -42,8 +43,9 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
         children: [
           FilterChips(
             options: {
+              'pending': tr(context, 'review_pending'),
               null: tr(context, 'state_all'),
-              for (final s in ['pending', 'approved', 'hidden']) s: tr(context, 'review_$s'),
+              for (final s in ['approved', 'hidden']) s: tr(context, 'review_$s'),
             },
             selected: _status,
             onChanged: (value) => setState(() => _status = value),

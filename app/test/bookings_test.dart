@@ -1,5 +1,7 @@
 import 'package:florista_dashboard/api/admin_models.dart';
 import 'package:florista_dashboard/api/models.dart';
+import 'package:florista_dashboard/screens/admin/messages_screen.dart';
+import 'package:florista_dashboard/screens/admin/reviews_screen.dart';
 import 'package:florista_dashboard/screens/admin_tab.dart';
 import 'package:florista_dashboard/screens/bookings/booking_screen.dart';
 import 'package:florista_dashboard/screens/bookings/bookings_tab.dart';
@@ -54,6 +56,24 @@ void main() {
       'unseen': {'bookings': 0, 'reviews': 3, 'messages': 1},
     });
     expect(data.unseen, {'bookings': 0, 'reviews': 3, 'messages': 1});
+  });
+
+  testWidgets('reviews and messages open on what waits, then everything', (tester) async {
+    final site = FakeSite((_) => (200, {'data': []}));
+    List<String> chips() => [for (final chip in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) (chip.label as Text).data!];
+    String chosen() => (tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).singleWhere((c) => c.selected).label as Text).data!;
+
+    await show(tester, site, account(Can.all, role: 'owner'), const ReviewsScreen());
+    await settle(tester);
+    expect(chips(), ['بانتظار الموافقة', 'الكل', 'ظاهر', 'مخفي']);
+    expect(chosen(), 'بانتظار الموافقة');
+    expect(site.sent('GET', '/reviews').single.queryParameters['status'], 'pending');
+
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, site, account(Can.all, role: 'owner'), const MessagesScreen());
+    await settle(tester);
+    expect(chips(), ['جديدة', 'الكل', 'تم الرد']);
+    expect(site.sent('GET', '/admin/messages').single.queryParameters['status'], 'new');
   });
 
   testWidgets('opening the reviews clears their number, and only theirs', (tester) async {

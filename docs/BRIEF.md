@@ -408,7 +408,7 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - Still needed before going live: the WhatsApp code at sign-in. Without it a customer is known only by the phone typed. The live site refuses sign-in until the code exists, so this cannot leak there; local and test builds accept any phone.
 - «لوحة الأدمن» in the app. From: email and password again, and a lock after 10 idle minutes. To: opens directly for the signed-in admin. Baianati chose this after being told that whoever holds the admin's unlocked phone can change accounts, passwords and prices. Signing in to the app and to the web admin still needs the password, and the site still refuses every non-admin account. The unlock routes stay for older builds.
 - Fast delivery is told only for addresses up to 20 km. The about page's general promise «توصيل سريع وآمن» became «توصيل آمن».
-- User guide: docs/user-guide-ar.html and .pdf, in Arabic because the shop's team reads it.
+- User guide (since 8.43 also in the panel): docs/user-guide-ar.pdf, in Arabic because the shop's team reads it.
 
 ### 8.21 Google Maps at checkout (2026-12-28, Baianati's request)
 - From: a demo distance slider. To: the platform's address sheet with the Google map: search, "use current location", and a pin in the middle while the map moves. The slider stays only on local builds without keys.
@@ -527,3 +527,7 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - From: only orders, bookings and waiter calls were pushed, all with the loud alarm, and a booking rang for 8 seconds in the open app; reviews and contact messages arrived without a sign. To: bookings, reviews and messages are pushed with the phone's usual message sound, on their own channel, to the accounts that may open them. A tap opens the booking, the reviews or the messages.
 - Orders and waiter calls keep the loud alarm until they are handled: the shop must not miss an order, and Baianati asked before that their sound stays as it is.
 - The numbers on "Bookings", "Admin", and "Reviews" and "Messages" inside it (and in the side menu) count what arrived since this account last opened that section and nobody answered yet. Opening the section clears it, for that account only. The number on "Orders" stays the orders waiting to be accepted.
+
+### 8.43 Order of the review and message filters, user guide in the panel (2026-12-30, Baianati)
+- App reviews. From: all, waiting, shown, hidden. To: waiting, all, shown, hidden. App messages. From: all, new, answered. To: new, all, answered. Each screen opens on the first one, because that is what needs the team.
+- User guide. From: only a PDF in docs/. To: also the page «دليل المستخدم» in the web admin, and in the app's admin menu. The panel page and the PDF come from one file, site/resources/guide/user-guide-ar.html, so they cannot differ.

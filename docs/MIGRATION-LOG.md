@@ -4676,3 +4676,29 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Create one channel for urgent pushes and one for the others from the first version of the app, with the numbers per account.
+
+## Step: Filter order and the user guide in the panel (2026-12-30)
+
+### Prompt (copied in full)
+
+> اخر تعديل بدي بالتطبيق التقييمات يكون ترتبيهم
+> بانتظار الموافقه
+> الكل
+> ظاهر
+> مخفي
+> وكمان رسائل العملاء
+> جديده
+> الكل
+> تم الرد
+>
+> ودليل المستخدم حاكيلك تعملي اياه بلوحة الادمن ليه مش عامله
+
+### What was produced (decision: BRIEF 8.43)
+- App 1.4.5: the two filter orders, and «دليل المستخدم» in the admin menu.
+- Site: the panel page `/admin/guide` (`UserGuide`), which `/app-login/{token}?to=guide` opens.
+
+### Problems and fixes
+- The guide had been made as a PDF in docs/ only, where the shop's team never looks. It is now where they work.
+
+### For the next shop's migration
+- Put the user guide in the panel from the start, from one file with the printed copy.

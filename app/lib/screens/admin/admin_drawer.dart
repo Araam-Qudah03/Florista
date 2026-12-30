@@ -78,6 +78,7 @@ class AdminDrawer extends StatelessWidget {
                   for (final setting in settings)
                     item(setting.icon, setting.title, (_) => AdminPanelScreen(page: setting.page, title: setting.title)),
                   const Divider(),
+                  item(Icons.menu_book_outlined, 'user_guide', (_) => const AdminPanelScreen(page: 'guide', title: 'user_guide')),
                   item(Icons.language, 'web_panel', (_) => const AdminPanelScreen()),
                 ],
               ),

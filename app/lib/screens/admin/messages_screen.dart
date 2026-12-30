@@ -18,7 +18,8 @@ class MessagesScreen extends StatefulWidget {
 }
 
 class _MessagesScreenState extends State<MessagesScreen> {
-  String? _status;
+  /// New messages come first, and the screen opens on them.
+  String? _status = 'new';
   int _unseen = 0;
   int _version = 0;
   bool _opened = false;
@@ -42,7 +43,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       body: Column(
         children: [
           FilterChips(
-            options: {null: tr(context, 'state_all'), 'new': tr(context, 'msg_new'), 'replied': tr(context, 'msg_replied')},
+            options: {'new': tr(context, 'msg_new'), null: tr(context, 'state_all'), 'replied': tr(context, 'msg_replied')},
             selected: _status,
             onChanged: (value) => setState(() => _status = value),
           ),

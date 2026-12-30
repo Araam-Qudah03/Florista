@@ -410,6 +410,8 @@ return [
         'set' => 'Save status',
     ],
 
+    'guide' => 'User guide',
+
     'no_permission' => 'You do not have permission for this.',
 
     'permission' => [
