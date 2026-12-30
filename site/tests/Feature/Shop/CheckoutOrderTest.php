@@ -105,13 +105,7 @@ class CheckoutOrderTest extends TestCase
         $this->assertSame(1001, $order->number);
     }
 
-    public function test_delivery_shows_the_owners_prices_and_times_before_the_address(): void
-    {
-        $this->signedIn()->assertSee(__('checkout.list_h'))->assertSee('5.00')
-            ->set('method', 'pickup')->assertDontSee(__('checkout.list_h'));
-    }
-
-    public function test_an_address_past_150_km_is_blocked(): void
+    public function test_an_address_outside_every_area_is_blocked(): void
     {
         $this->signedIn()
             ->set('address', ['km' => 151] + self::ADDRESS)

@@ -98,8 +98,8 @@ class Order extends Model
             throw new InvalidArgumentException('A cancelled order needs a reason.');
         }
 
-        // An area with its own delivery hours keeps them when the order is accepted
-        $chosen = $to === OrderStatus::Confirmed && $this->channel === OrderChannel::Delivery && $this->delivery_due_to === null ? $arrivalMinutes : null;
+        // Normal delivery is told as a day, so only fast delivery takes a time
+        $chosen = $to === OrderStatus::Confirmed && $this->channel === OrderChannel::Delivery && $this->express ? $arrivalMinutes : null;
 
         DB::transaction(function () use ($to, $by, $reason, $chosen): void {
             $from = $this->status;
@@ -120,11 +120,11 @@ class Order extends Model
     }
 
     /**
-     * The team changes the arrival time of an accepted delivery that is still on its way through the shop.
+     * The team changes the arrival time of an accepted fast delivery that is still on its way through the shop.
      */
     public function setArrival(int $minutes, User $by): void
     {
-        if ($this->channel !== OrderChannel::Delivery || $this->status === OrderStatus::Pending || ! $this->status->isOpen()) {
+        if ($this->channel !== OrderChannel::Delivery || ! $this->express || $this->status === OrderStatus::Pending || ! $this->status->isOpen()) {
             throw new InvalidArgumentException("Order {$this->number} takes no arrival time now.");
         }
 
@@ -161,8 +161,8 @@ class Order extends Model
     }
 
     /**
-     * The delivery window starts when the shop accepts the order (an area's own hours stay), and is set again when the driver leaves,
-     * unless the team chose the time itself.
+     * The time of a fast delivery starts when the shop accepts the order and is set again when the driver leaves, unless
+     * the team chose it. A normal delivery keeps its day, which becomes today when the driver leaves.
      *
      * @return array<string, Carbon>
      */
@@ -172,8 +172,14 @@ class Order extends Model
             return [];
         }
 
+        if (! $this->express) {
+            return $to === OrderStatus::OnTheWay || ($to === OrderStatus::Confirmed && ! $this->delivery_due_to)
+                ? ['delivery_due_from' => now(), 'delivery_due_to' => now()->endOfDay()->startOfSecond()]
+                : [];
+        }
+
         $minutes = match ($to) {
-            OrderStatus::Confirmed => $this->delivery_due_to ? null : [$this->delivery_from_minutes, $this->delivery_to_minutes],
+            OrderStatus::Confirmed => [$this->delivery_from_minutes, $this->delivery_to_minutes],
             OrderStatus::OnTheWay => DeliveryEstimate::driveMinutes((float) $this->distance_km),
             default => null,
         };
@@ -182,7 +188,8 @@ class Order extends Model
     }
 
     /**
-     * When the delivery arrives, in words: a length of time until the shop accepts the order, then a time of day.
+     * When the delivery arrives, in words: a day for normal delivery; for fast delivery a length of time until the
+     * shop accepts the order, then a time of day.
      * Null when there is nothing to expect: not a delivery, finished, cancelled, or placed before estimates existed.
      */
     public function arrivalLabel(?string $locale = null): ?string
@@ -192,6 +199,10 @@ class Order extends Model
         }
         if (! $this->delivery_due_from) {
             return DeliveryEstimate::label($this->delivery_from_minutes, $this->delivery_to_minutes, $locale);
+        }
+
+        if (! $this->express) {
+            return DeliveryQuote::dayLabel($this->delivery_due_to, $locale);
         }
 
         if ($this->arrival_set) {

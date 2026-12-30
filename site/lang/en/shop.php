@@ -135,7 +135,7 @@ return [
     'ow_shop' => 'Shop',
     'ow_book' => 'Car decoration and opening stands are booked in advance:',
     'ch_delivery' => 'Home delivery',
-    'ch_delivery_l' => 'Fee by distance: from :fee',
+    'ch_delivery_l' => 'The delivery price shows once you set your location',
     'ch_pickup' => 'Pickup from the shop',
     'ch_pickup_l' => 'No delivery fee · Irbid, Al-Yousefi roundabout',
     'ch_table' => 'At your table',

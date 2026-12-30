@@ -565,3 +565,11 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - Sizes: Irbid 16.5 km around its centre, the same as the fast area. Amman 18 km: Google's box gives 40 km, which would take in Zarqa, Salt and Jerash. The admin changes both.
 - Without the Google map (the demo slider) the area is guessed from the distance. With the map a pin is always required.
 - Replaces the distance prices of 8.22 and 8.23.
+
+### 8.51 Delivery prices only for the customer's own place, normal delivery told as a day (2026-12-30, Baianati)
+- From: a list of all delivery prices and conditions on the home page and at checkout, and both prices for an address. To: no price and no condition until the customer sets the location; then only the price of the kind they picked. The distance is not shown to them either.
+- From: "fast delivery is not available: only inside Irbid and up to 20 km". To: "not available for your location, pick normal delivery". The condition itself is unchanged and stays in the admin settings.
+- From: normal delivery with hours, or a calculated time. To: the day only: "today", or the next delivery day with its date. The hours, the fixed time and the English name of an area are gone from the settings. Fast delivery keeps its time.
+- Our choice: an area with no days picked is delivered every day, and an order placed on a delivery day is for the same day until midnight.
+- In the app a normal order is accepted without asking for a time, and has no "change the arrival time" button.
+- Replaces the price list of 8.22 and the hours of 8.44.

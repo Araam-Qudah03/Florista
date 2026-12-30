@@ -8,7 +8,6 @@ use App\Models\Review;
 use App\Shop\Bookings;
 use App\Shop\Cart;
 use App\Shop\Catalog;
-use App\Shop\DeliveryPricing;
 use App\Shop\Story;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -20,7 +19,7 @@ class PageController extends Controller
      * scene in data/scenes.json, occasions, categories, best sellers (real orders only), the shop's picks,
      * reviews (approved only) and «طرق الطلب» with the text of the "channels" scene.
      */
-    public function home(Catalog $catalog, Story $story, Cart $cart, DeliveryPricing $pricing): View
+    public function home(Catalog $catalog, Story $story, Cart $cart): View
     {
         $scenes = collect($story->config()['scenes'] ?? []);
         $sections = $catalog->sections();
@@ -34,7 +33,6 @@ class PageController extends Controller
             'featured' => $this->featured($sections),
             'bestSellers' => collect(),
             'reviews' => Review::query()->published()->limit((int) config('shop.home.reviews_max'))->get(),
-            'lowestFee' => $pricing->lowestFee(),
             'catalog' => $catalog->forScript(),
             'cartState' => $cart->state(),
         ]);

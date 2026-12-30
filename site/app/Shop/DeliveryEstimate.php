@@ -3,10 +3,9 @@
 namespace App\Shop;
 
 /**
- * How long a home delivery takes, from the moment the shop accepts it. Fast delivery has the time the owner wrote.
- * Normal delivery to an area without hours of its own gets a fixed part (the shop's work and the wait for a driver)
- * and the drive by distance. Preparation minutes come on top of both. The numbers are in config shop.delivery and the
- * web admin; DeliveryQuote chooses between them.
+ * How long a fast delivery takes, from the moment the shop accepts it: the time the owner wrote, plus preparation. Once
+ * the driver leaves it is the drive by distance. Normal delivery is told as a day (DeliveryQuote). The numbers are in
+ * config shop.delivery and the web admin.
  */
 final class DeliveryEstimate
 {
@@ -24,17 +23,7 @@ final class DeliveryEstimate
     }
 
     /**
-     * @return array{int, int} the earliest and the latest arrival, in minutes
-     */
-    public static function normal(float $km, int $prepMinutes = 0): array
-    {
-        $from = self::roundToFive($prepMinutes + (int) config('shop.delivery.base_minutes') + self::drive($km));
-
-        return [$from, $from + ($from < 60 ? 15 : 30)];
-    }
-
-    /**
-     * The same for an order that has just left the shop.
+     * The earliest and the latest arrival of an order that has just left the shop.
      *
      * @return array{int, int}
      */

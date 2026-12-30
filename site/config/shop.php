@@ -60,13 +60,13 @@ return [
         | whose pin is within radius_km of the area's centre pays the area's fee; one in no area is not delivered to.
         | The places come from Google Places; Amman is the city itself, without the towns around it.
         |
-        | An area may have delivery days and hours: days (0 = Sunday, empty = every day), time_from, time_to.
-        | Without hours the customer is told the usual estimate. The owner has given none yet (docs/BRIEF.md 8.44).
+        | An area may have delivery days: days (0 = Sunday, empty = every day). Customers are told the day, never an hour
+        | (docs/BRIEF.md 8.51).
         */
         'zones' => [
-            ['name' => 'إربد', 'name_en' => 'Irbid', 'lat' => 32.556810, 'lng' => 35.846887, 'radius_km' => 16.5, 'fee' => 3.00],
-            ['name' => 'عمان', 'name_en' => 'Amman', 'lat' => 31.954379, 'lng' => 35.910578, 'radius_km' => 18, 'fee' => 5.00],
-            ['name' => 'المفرق', 'name_en' => 'Mafraq', 'lat' => 32.341673, 'lng' => 36.202003, 'radius_km' => 9.5, 'fee' => 3.00],
+            ['name' => 'إربد', 'lat' => 32.556810, 'lng' => 35.846887, 'radius_km' => 16.5, 'fee' => 3.00],
+            ['name' => 'عمان', 'lat' => 31.954379, 'lng' => 35.910578, 'radius_km' => 18, 'fee' => 5.00],
+            ['name' => 'المفرق', 'lat' => 32.341673, 'lng' => 36.202003, 'radius_km' => 9.5, 'fee' => 3.00],
         ],
         /*
         | Preparation of a product without minutes of its own. 0 until the owner writes it.
@@ -83,14 +83,13 @@ return [
             'max_km' => 20,
             'minutes_from' => 30,
             'minutes_to' => 45,
-            'area' => ['name' => 'إربد', 'name_en' => 'Irbid', 'lat' => 32.556810, 'lng' => 35.846887, 'radius_km' => 16.5],
+            'area' => ['name' => 'إربد', 'lat' => 32.556810, 'lng' => 35.846887, 'radius_km' => 16.5],
             'bands' => [
                 ['from' => 0, 'to' => 10, 'fee' => 3.00],
                 ['from' => 10, 'to' => 20, 'fee' => 5.00],
             ],
         ],
-        // Normal delivery to an area without hours (App\Shop\DeliveryEstimate): preparation + base_minutes + km × minutes_per_km
-        'base_minutes' => 45,
+        // The drive of a fast delivery, once the driver has left (App\Shop\DeliveryEstimate)
         'minutes_per_km' => 1.5,
         // Until the Google keys are set (config/services.php), local builds show a demo distance slider
         'demo_distance' => env('SHOP_DEMO_DISTANCE', env('APP_ENV') === 'local'),

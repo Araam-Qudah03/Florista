@@ -11,29 +11,11 @@ use App\Shop\ShopSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class DeliveryEstimateTest extends TestCase
 {
     use RefreshDatabase;
-
-    /** @return array<string, array{float, int, array{int, int}}> */
-    public static function distances(): array
-    {
-        return [
-            'near the shop' => [4, 0, [50, 65]],
-            'a far city' => [100, 0, [195, 225]],
-            'preparation is added' => [4, 30, [80, 110]],
-        ];
-    }
-
-    /** @param array{int, int} $minutes */
-    #[DataProvider('distances')]
-    public function test_the_normal_time_follows_the_distance(float $km, int $prep, array $minutes): void
-    {
-        $this->assertSame($minutes, DeliveryEstimate::normal($km, $prep));
-    }
 
     public function test_the_fast_time_is_the_owners(): void
     {

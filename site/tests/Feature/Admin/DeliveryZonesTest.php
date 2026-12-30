@@ -42,7 +42,7 @@ class DeliveryZonesTest extends TestCase
         Http::fake(['routes.googleapis.com/*' => Http::response(['routes' => [['distanceMeters' => 29400]]])]);
 
         $checkout = Livewire::test(Checkout::class)->call('setPoint', 32.335, 35.75);
-        $this->assertSame(__('checkout.out_range'), $checkout->instance()->draftQuotes()['normal']->problem);
+        $this->assertSame(__('checkout.out_range'), $checkout->instance()->draftQuote()->problem);
     }
 
     public function test_the_owner_adds_an_area_by_name_and_the_customer_pays_its_price(): void
@@ -56,7 +56,7 @@ class DeliveryZonesTest extends TestCase
 
         $this->assertSame(['إربد', 'عمان', 'المفرق', 'عجلون'], array_column(ShopSettings::get('delivery.zones'), 'name'));
         $checkout = Livewire::test(Checkout::class)->call('setPoint', 32.335, 35.75);
-        $this->assertSame(4.0, $checkout->instance()->draftQuotes()['normal']->fee);
+        $this->assertSame(4.0, $checkout->instance()->draftQuote()->fee);
     }
 
     public function test_an_area_that_is_not_on_the_map_is_not_saved(): void

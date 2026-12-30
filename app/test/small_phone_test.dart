@@ -50,6 +50,8 @@ Map<String, dynamic> orderJson(int number, String status) => {
 };
 
 /// A 320 pt wide phone with the text one and a half times larger, long names and large sums: nothing may overflow.
+const normalDay = {'express': false, 'type_label': 'توصيل عادي', 'minutes_from': 10, 'minutes_to': 900, 'due_to': '2027-01-14T23:59:59+03:00', 'label': 'الخميس 14 يناير 2027', 'late': false};
+
 void main() {
   setUp(() {
     // The home screen keeps the display on through a plugin that tests do not have
@@ -232,6 +234,32 @@ void main() {
     // The note that it was saved goes away by itself
     await settle(tester, () => shown(find.text('تم تحديد وقت الوصول')));
     expect(find.text('تم تحديد وقت الوصول'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a normal delivery is accepted without a time: the customer is told the day', (tester) async {
+    final site = FakeSite(
+      (request) => switch (request.path) {
+        '/live' => (200, {'receiving': true, 'pending': [], 'working': [], 'waiter_calls': []}),
+        _ => (200, {'data': {...orderJson(10011, 'processing'), 'delivery': normalDay}}),
+      },
+    );
+    final order = Order.fromJson({...orderJson(10012, 'pending'), 'delivery': normalDay});
+    final live = LiveData.fromJson({'receiving': true, 'pending': [], 'working': [], 'waiter_calls': []});
+    (await show(tester, site, account([Can.ordersView, Can.ordersStatus]), Scaffold(body: OrderCard(order)))).live = live;
+    expect(find.textContaining('الخميس 14 يناير 2027'), findsOneWidget);
+
+    await tester.tap(find.text('اقبل الطلب'));
+    await settle(tester, () => site.sent('POST', '/orders/R10012/accept').isNotEmpty);
+    expect(site.sent('POST', '/orders/R10012/accept').single.data, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    final state = await show(tester, site, account([Can.ordersView, Can.ordersStatus]), const OrderScreen(reference: 'R10011'));
+    state.live = live;
+    await tester.runAsync(state.refreshLive);
+    await settle(tester, () => shown(find.textContaining('الخميس 14 يناير 2027')));
+    expect(find.text('غيّر وقت الوصول'), findsNothing);
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpWidget(const SizedBox());
   });

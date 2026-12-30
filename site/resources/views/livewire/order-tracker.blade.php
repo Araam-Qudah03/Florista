@@ -28,6 +28,7 @@
       <b>{{ $arrival }}</b>
       <small>
         @if ($o->isLate()) {{ __('orders.arrival_late') }}
+        @elseif (! $o->express)
         @elseif ($o->delivery_due_to?->isToday()) {{ __('orders.arrival_left', ['m' => \App\Shop\DeliveryEstimate::label(max(1, (int) ceil(now()->diffInMinutes($o->delivery_due_from))), max(1, (int) ceil(now()->diffInMinutes($o->delivery_due_to))))]) }}
         @elseif (! $o->delivery_due_to) {{ __('orders.arrival_wait') }}
         @endif

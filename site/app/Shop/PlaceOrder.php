@@ -65,7 +65,7 @@ class PlaceOrder
 
         $fee = $quote->fee ?? 0.0;
         $window = $quote?->window;
-        // An area's hours are kept as the times themselves; the minutes say how far they were when the order was placed
+        // The day of a normal delivery is kept as its start and end; the minutes say how far they were when the order was placed
         $estimate = $window ? array_map(fn (Carbon $at): int => (int) ceil(now()->diffInMinutes($at)), $window) : $quote?->minutes;
         $subtotal = $this->cart->subtotal();
         $receiptPath = $receipt?->store('receipts', 'local');

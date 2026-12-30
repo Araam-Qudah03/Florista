@@ -4798,3 +4798,27 @@ Added while it was being built:
 
 ### For the next shop's migration
 - Ask early whether normal delivery is priced by area or by distance, and never name a distance after a city.
+
+## Step: Delivery price only for the customer's own place, normal delivery by day (2026-12-30)
+
+### Prompt (copied in full)
+
+> اسمع اسعار التوصيل ما تبين للزبون
+>
+> لزبون مجرد ما يختار اللوكيشن يظهره سعر التوصيل تبعه بس
+>
+> موضوع التوصيل العادي مش ساعات ولا دقائق ايام بس
+> كمان التوصيل السريع بس لزبون يختارها اذا كان داخل اربد وع بعد 20 كيلو مثلا تكبس معه  وبس يكبس يظهر السعر والسعر العادي نفس الاسي
+>
+> يلي مش مسموحله بختار توصيل سريع بس يحط اللوكيشن مش محقق الشرط بيس بطلعله انه اختار التوصيل العادي غير متاح التوصيل السريع
+>
+> [س باقي التفاصيل مثل توصيل سريع ع بعد كم وهيك ما بتطلع للزبون
+
+### What was produced (decision: BRIEF 8.51)
+- Checkout, the address sheet, the home page, tracking, the admin settings, the API note, the app's accept button and the user guide.
+
+### Problems and fixes
+- Turning fast delivery off while a customer had it picked broke the open page; a test caught it.
+
+### For the next shop's migration
+- Show a customer only their own price. Ask whether normal delivery is promised as a day or as a time.

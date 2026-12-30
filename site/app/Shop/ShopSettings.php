@@ -50,7 +50,6 @@ final class ShopSettings
         'delivery.express.max_km',
         'delivery.express.minutes_from',
         'delivery.express.minutes_to',
-        'delivery.base_minutes',
         'delivery.minutes_per_km',
         'delivery.origin.lat',
         'delivery.origin.lng',

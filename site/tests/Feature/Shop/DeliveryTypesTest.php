@@ -62,7 +62,7 @@ class DeliveryTypesTest extends TestCase
     public function test_an_address_too_far_for_fast_delivery_gets_a_message_and_can_take_the_normal_one(): void
     {
         $page = $this->checkout(60)->set('deliveryType', 'fast')
-            ->assertSee('التوصيل السريع غير متاح لعنوانك. هو داخل إربد، وحتى 20 كم من المحل فقط.')
+            ->assertSee('التوصيل السريع غير متاح لموقعك. اختر التوصيل العادي.')->assertDontSee('20 كم')
             ->call('placeOrder')->assertHasErrors('savedAddress');
         $this->assertSame(0, Order::count());
 
@@ -85,7 +85,7 @@ class DeliveryTypesTest extends TestCase
 
         $page->call('placeOrder')->assertHasErrors('savedAddress');
         $this->assertSame(0, Order::count());
-        $this->checkout(4)->assertDontSee(__('checkout.fast_where'))->set('deliveryType', 'fast')->assertSet('deliveryType', 'normal');
+        $this->checkout(4)->assertDontSee(__('checkout.fast'))->set('deliveryType', 'fast')->assertSet('deliveryType', 'normal');
         $this->get('/home')->assertOk()->assertDontSee(__('checkout.fast'));
     }
 
@@ -99,30 +99,53 @@ class DeliveryTypesTest extends TestCase
         $this->assertSame(10, app(Cart::class)->prepMinutes());
     }
 
-    public function test_an_area_with_days_and_hours_tells_the_next_ones(): void
+    public function test_a_price_shows_only_for_the_kind_the_customer_picked(): void
     {
-        $this->hours([1, 4]);
+        ShopSettings::set('delivery.express.bands', [['from' => 0, 'to' => 20, 'fee' => 4.75]]);
+        app(Cart::class)->add(Product::factory()->create(['price' => 50])->id, 1);
+        CustomerSession::signIn('Test Guest', '0791234567');
 
-        // Monday 11 January 2027, before, near the end of and after the hours, then the day after
+        // The demo slider starts with a place of its own; with the Google map there is none before the pin
+        config(['shop.delivery.demo_distance' => false]);
+        $page = Livewire::test(Checkout::class)->call('proceed')
+            ->assertSee(__('checkout.delivery_l'))->assertDontSee('3.00')->assertDontSee('4.75');
+
+        config(['shop.delivery.demo_distance' => true]);
+        $page
+            ->set('address', ['km' => 4] + self::ADDRESS)->call('saveAddress')
+            ->assertSee('3.00')->assertDontSee('4.75')->assertSee(__('checkout.type_tap'))
+            ->set('deliveryType', 'fast')->assertSee('4.75')->assertDontSee('3.00');
+    }
+
+    public function test_fast_delivery_outside_every_area_does_not_point_to_the_normal_one(): void
+    {
+        $this->assertSame(__('checkout.out_range'), DeliveryQuote::for('fast', ['km' => 151])->problem);
+    }
+
+    public function test_normal_delivery_tells_the_next_delivery_day_and_never_a_time(): void
+    {
+        $this->assertSame('اليوم', DeliveryQuote::for('normal', ['km' => 4] + self::IRBID)->arrival('ar'));
+        $this->days([1, 4]);
+
+        // Monday 11 January 2027, late that evening, then the days after
         foreach ([
-            '2027-01-11 10:00' => 'بين 4:00 م و 8:00 م',
-            '2027-01-11 17:00' => 'بين 6:55 م و 8:00 م',
-            '2027-01-11 19:00' => 'الخميس 14 يناير 2027، بين 4:00 م و 8:00 م',
-            '2027-01-15 09:00' => 'الاثنين 18 يناير 2027، بين 4:00 م و 8:00 م',
+            '2027-01-11 10:00' => 'اليوم',
+            '2027-01-11 23:50' => 'الخميس 14 يناير 2027',
+            '2027-01-12 09:00' => 'الخميس 14 يناير 2027',
+            '2027-01-15 09:00' => 'الاثنين 18 يناير 2027',
         ] as $now => $label) {
             $this->travelTo($now);
-            $quote = DeliveryQuote::for('normal', ['km' => 48] + self::MAFRAQ);
+            $quote = DeliveryQuote::for('normal', ['km' => 48] + self::MAFRAQ, 20);
             $this->assertSame([3.0, $label], [$quote->fee, $quote->arrival('ar')]);
         }
 
-        $this->get('/home')->assertSee('الاثنين، الخميس، من 4:00 م إلى 8:00 م');
     }
 
-    public function test_an_order_keeps_the_hours_of_its_area_until_the_driver_leaves(): void
+    public function test_an_order_keeps_its_day_until_the_driver_leaves(): void
     {
         $this->travelTo('2027-01-12 10:00');
-        $this->hours([4]);
-        $label = 'الخميس 14 يناير 2027، بين 4:00 م و 8:00 م';
+        $this->days([4]);
+        $label = 'الخميس 14 يناير 2027';
         $this->checkout(40)->assertSet('totals.eta', $label)->call('placeOrder')->assertHasNoErrors();
         $order = Order::first();
 
@@ -132,23 +155,23 @@ class DeliveryTypesTest extends TestCase
         Sanctum::actingAs(User::factory()->owner()->create());
         $this->withHeader('Accept-Language', 'ar')->postJson("/api/v1/orders/{$order->reference}/accept", ['arrival_minutes' => 30])
             ->assertOk()->assertJsonPath('data.delivery.label', $label)->assertJsonPath('data.delivery.set_by_shop', false);
+        $this->putJson("/api/v1/orders/{$order->reference}/arrival", ['minutes' => 30])->assertConflict();
 
-        $this->travelTo('2027-01-14 16:00');
+        $this->travelTo('2027-01-13 16:00');
         foreach ([OrderStatus::Processing, OrderStatus::Ready, OrderStatus::OnTheWay] as $status) {
             $order->refresh()->moveTo($status);
         }
-        $this->assertSame('بين 5:00 م و 5:10 م', $order->fresh()->arrivalLabel('ar'));
+        $this->assertSame('اليوم', $order->fresh()->arrivalLabel('ar'));
+        $this->assertFalse($order->fresh()->isLate());
+        Livewire::test(OrderTracker::class, ['order' => $order->fresh()])->assertSee('اليوم')->assertDontSee('باقي');
     }
 
-    public function test_the_owner_sets_the_days_hours_prices_and_preparation(): void
+    public function test_the_owner_sets_the_days_prices_and_preparation(): void
     {
         $page = Livewire::actingAs(User::factory()->owner()->create())->test(DeliverySettings::class);
         $zone = array_key_last($page->get('data.delivery.zones'));
 
-        $page->set("data.delivery.zones.$zone.days", ['4', '1'])->call('save')->assertHasErrors('data.delivery.zones')
-            ->set("data.delivery.zones.$zone.time_from", '16:00')->set("data.delivery.zones.$zone.time_to", '15:00')
-            ->call('save')->assertHasErrors('data.delivery.zones')
-            ->set("data.delivery.zones.$zone.time_to", '20:00')
+        $page->set("data.delivery.zones.$zone.days", ['4', '1'])
             ->set('data.delivery.prep_minutes', 25)
             ->set('data.delivery.express.bands', [['from' => 0, 'to' => 5, 'fee' => 2]])
             ->call('save')->assertHasErrors('data.delivery.express.bands')
@@ -156,15 +179,15 @@ class DeliveryTypesTest extends TestCase
             ->call('save')->assertHasNoErrors();
 
         $saved = ShopSettings::get('delivery.zones')[2];
-        $this->assertSame([[1, 4], '16:00', '20:00'], [$saved['days'], $saved['time_from'], $saved['time_to']]);
+        $this->assertSame([1, 4], $saved['days']);
         $this->assertSame(25, ShopSettings::get('delivery.prep_minutes'));
         $this->assertSame(2.0, DeliveryQuote::for('fast', ['km' => 5])->fee);
         $this->assertArrayNotHasKey('days', ShopSettings::get('delivery.zones')[0]);
     }
 
     /** @param list<int> $days */
-    private function hours(array $days): void
+    private function days(array $days): void
     {
-        ShopSettings::set('delivery.zones', [[...config('shop.delivery.zones')[2], 'days' => $days, 'time_from' => '16:00', 'time_to' => '20:00']]);
+        ShopSettings::set('delivery.zones', [[...config('shop.delivery.zones')[2], 'days' => $days]]);
     }
 }

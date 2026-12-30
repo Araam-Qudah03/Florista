@@ -54,19 +54,18 @@
                 @elseif ($savedAddress && $channel === 'delivery') {{ __('checkout.arrives_in', ['range' => $totals['eta']]) }}
                 @else {{ __('checkout.delivery_l') }}
                 @endif
-              </small></span><span class="x">{{ __('checkout.from') }} {{ $money($pricing->lowestFee()) }}</span></label>
+              </small></span></label>
               @endif
               @if (in_array('pickup', $methods, true))
               <label class="rcard"><input type="radio" name="method" value="pickup" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.pickup') }}</b><small>{{ __('checkout.pickup_l') }}</small></span></label>
               @endif
               @error('method')<small class="field-err">{{ $message }}</small>@enderror
               @if ($channel === 'delivery')
-                <div wire:ignore>@include('partials.delivery-info', ['open' => ! $savedAddress])</div>
                 <button type="button" class="addr-row" wire:click="openAddress">
                   <span class="pin" aria-hidden="true">📍</span>
                   <span><b>{{ __('checkout.address') }}</b><small>
                     @if ($savedAddress)
-                      <bdi>{{ $savedAddress['building'] }}</bdi>، <bdi>{{ $savedAddress['street'] }}</bdi>، {{ __('checkout.floor') }} <bdi>{{ $savedAddress['floor'] }}</bdi> · <bdi>{{ $savedAddress['km'] }} {{ __('shop.km') }}</bdi>
+                      <bdi>{{ $savedAddress['building'] }}</bdi>، <bdi>{{ $savedAddress['street'] }}</bdi>، {{ __('checkout.floor') }} <bdi>{{ $savedAddress['floor'] }}</bdi>
                     @else
                       {{ __('checkout.address_tap') }}
                     @endif
@@ -75,11 +74,12 @@
                 </button>
                 <h2 class="co-h2">{{ __('checkout.type_h') }}</h2>
                 @foreach ($types as $type)
-                  @php($quote = $quotes[$type] ?? null)
+                  {{-- A price shows only for the kind the customer picked, once the place is known --}}
+                  @php($quote = $deliveryType === $type ? ($quotes[$type] ?? null) : null)
                   <label class="rcard" wire:key="type-{{ $type }}"><input type="radio" name="deliveryType" value="{{ $type }}" wire:model.live="deliveryType"><span class="rc-t"><b>@if ($type === 'fast')<span aria-hidden="true">⚡</span> @endif{{ __('checkout.'.$type) }}</b><small>
                     @if ($quote?->problem) <span class="blocked">{{ $quote->problem }}</span>
                     @elseif ($quote) {{ __('checkout.arrives_in', ['range' => $quote->arrival()]) }}
-                    @else {{ $type === 'fast' ? \App\Shop\DeliveryQuote::fastCondition() : __('checkout.normal_l') }}
+                    @else {{ __($savedAddress ? 'checkout.type_tap' : 'checkout.delivery_l') }}
                     @endif
                   </small></span>@if ($quote?->available())<span class="x">{{ $money($quote->fee) }}</span>@endif</label>
                 @endforeach
@@ -246,10 +246,8 @@
       @endif
       @if ($mapOn ? $point : config('shop.delivery.demo_distance'))
         <p class="hint" @if ($mapOn) wire:loading.remove wire:target="setPoint" @endif>
-          @if ($mapOn)<bdi>{{ $point['km'] }} {{ __('shop.km') }}</bdi><br>@endif
-          @foreach ($this->draftQuotes() as $type => $quote)
-            {{ __('checkout.'.$type) }}: @if ($quote->available())<b>{{ $money($quote->fee) }}</b> — <b>{{ $quote->arrival() }}</b>@else <span class="blocked">{{ $quote->problem }}</span>@endif<br>
-          @endforeach
+          @php($quote = $this->draftQuote())
+          {{ __('checkout.'.$quote->type) }}: @if ($quote->available())<b>{{ $money($quote->fee) }}</b> — <b>{{ $quote->arrival() }}</b>@else <span class="blocked">{{ $quote->problem }}</span>@endif
         </p>
       @endif
       @error('point') <p class="field-err" role="alert">{{ $message }}</p> @enderror

@@ -38,21 +38,10 @@ class DeliveryPricingTest extends TestCase
         $pricing = app(DeliveryPricing::class);
 
         $this->assertSame([3.0, 3.0, 5.0, null, null], array_map(fn (float $km): ?float => $pricing->feeForAddress(['km' => $km]), [4.0, 40.0, 60.0, 151.0, -1.0]));
-        $this->assertSame(3.0, $pricing->lowestFee());
     }
 
-    public function test_customers_read_the_prices_by_area_name(): void
+    public function test_no_price_or_condition_shows_before_the_place_is_known(): void
     {
-        $this->get('/home')->assertOk()->assertSeeInOrder([__('checkout.list_h'), 'إربد', '3.00', 'عمان', '5.00', 'المفرق', '3.00', __('checkout.list_note')]);
-
-        app()->setLocale('en');
-        $this->assertSame(['Irbid', 'Amman', 'Mafraq'], array_column(app(DeliveryPricing::class)->priceList(), 'label'));
-    }
-
-    public function test_the_list_is_hidden_when_delivery_is_off(): void
-    {
-        config(['shop.delivery.enabled' => false]);
-
-        $this->get('/home')->assertOk()->assertDontSee(__('checkout.list_h'));
+        $this->get('/home')->assertOk()->assertSee(__('shop.ch_delivery_l'))->assertDontSee('أسعار التوصيل')->assertDontSee('كم من المحل');
     }
 }

@@ -100,7 +100,8 @@ class _OrderScreenState extends State<OrderScreen> {
       ),
       OrderDate(order),
       ArrivalLine(order),
-      if (order.channel == 'delivery' && order.isOpen && !order.isPending && (state.user?.can(Can.ordersStatus) ?? false))
+      // Normal delivery is told as a day, so only fast delivery has a time to change
+      if ((order.delivery?.express ?? false) && order.isOpen && !order.isPending && (state.user?.can(Can.ordersStatus) ?? false))
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(

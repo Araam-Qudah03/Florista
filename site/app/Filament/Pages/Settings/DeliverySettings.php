@@ -10,16 +10,13 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Str;
 
 /**
  * Everything about delivery (App\Shop\DeliveryQuote): the default preparation time; fast delivery with its switch,
@@ -58,7 +55,6 @@ class DeliverySettings extends SettingsPage
             'delivery.express.max_km',
             'delivery.express.minutes_from',
             'delivery.express.minutes_to',
-            'delivery.base_minutes',
             'delivery.minutes_per_km',
             'delivery.origin.lat',
             'delivery.origin.lng',
@@ -77,13 +73,13 @@ class DeliverySettings extends SettingsPage
         $express = Section::make(__('admin.settings.express'))->description(__('admin.settings.express_help'))->columns(3)->schema([
             Toggle::make('delivery.express.enabled')->label(__('admin.settings.express_on'))->columnSpanFull(),
             $this->areaName($area.'name', $area)->label(__('admin.settings.express_area')),
-            TextInput::make($area.'name_en')->label(__('admin.settings.area_name_en'))->maxLength(60),
             $radius($area.'radius_km'),
             Hidden::make($area.'lat'),
             Hidden::make($area.'lng'),
             TextInput::make('delivery.express.max_km')->label(__('admin.settings.express_km'))->numeric()->minValue(0.5)->maxValue(200)->step(0.5)->required(),
             TextInput::make('delivery.express.minutes_from')->label(__('admin.settings.express_from'))->integer()->minValue(5)->maxValue(600)->required(),
             TextInput::make('delivery.express.minutes_to')->label(__('admin.settings.express_to'))->integer()->minValue(5)->maxValue(600)->required(),
+            TextInput::make('delivery.minutes_per_km')->label(__('admin.settings.minutes_per_km'))->helperText(__('admin.settings.minutes_per_km_help'))->numeric()->minValue(0.5)->maxValue(10)->step(0.1)->required(),
             Repeater::make('delivery.express.bands')->label(__('admin.settings.express_bands'))
                 ->addActionLabel(__('admin.settings.express_band_add'))
                 ->reorderable(false)
@@ -110,16 +106,12 @@ class DeliverySettings extends SettingsPage
                     ->schema([
                         $this->areaName('name')->label(__('admin.settings.zone_name')),
                         $fee(),
-                        TextInput::make('name_en')->label(__('admin.settings.area_name_en'))->maxLength(60),
                         $radius('radius_km'),
                         Hidden::make('lat'),
                         Hidden::make('lng'),
-                        ...self::hours(),
+                        CheckboxList::make('days')->label(__('admin.settings.days'))->helperText(__('admin.settings.days_help'))
+                            ->options(__('booking.weekdays'))->columns(['default' => 2, 'sm' => 4, 'lg' => 7])->columnSpanFull(),
                     ]),
-            ]),
-            Section::make(__('admin.settings.normal'))->description(__('admin.settings.normal_help'))->columns(2)->schema([
-                TextInput::make('delivery.base_minutes')->label(__('admin.settings.base_minutes'))->integer()->minValue(0)->maxValue(600)->required(),
-                TextInput::make('delivery.minutes_per_km')->label(__('admin.settings.minutes_per_km'))->numeric()->minValue(0.5)->maxValue(10)->step(0.1)->required(),
             ]),
             Section::make(__('admin.settings.origin'))->description(__('admin.settings.origin_help'))->columns(2)->schema([
                 TextInput::make('delivery.origin.lat')->label(__('admin.settings.lat'))->numeric()->minValue(-90)->maxValue(90),
@@ -145,21 +137,6 @@ class DeliverySettings extends SettingsPage
                     ->visible(fn (Get $get): bool => filled($get($at.'lat')))
                     ->url(fn (Get $get): string => 'https://www.google.com/maps/search/?api=1&query='.$get($at.'lat').','.$get($at.'lng'), shouldOpenInNewTab: true),
             );
-    }
-
-    /**
-     * The delivery days and hours of an area.
-     *
-     * @return list<Component>
-     */
-    private static function hours(): array
-    {
-        return [
-            CheckboxList::make('days')->label(__('admin.settings.days'))->helperText(__('admin.settings.days_help'))
-                ->options(__('booking.weekdays'))->columns(['default' => 2, 'sm' => 4, 'lg' => 7])->columnSpanFull(),
-            TimePicker::make('time_from')->label(__('admin.settings.time_from'))->seconds(false),
-            TimePicker::make('time_to')->label(__('admin.settings.time_to'))->seconds(false),
-        ];
     }
 
     /**
@@ -195,12 +172,6 @@ class DeliverySettings extends SettingsPage
 
         if (! self::inOrder($values['delivery.express.bands'])) {
             return ['data.delivery.express.bands' => __('admin.settings.bands_order')];
-        }
-
-        foreach ($values['delivery.zones'] as $zone) {
-            if ($problem = self::hoursProblem($zone)) {
-                return ['data.delivery.zones' => __($problem, ['name' => $zone['name']])];
-            }
         }
 
         $area = $values['delivery.express.area'];
@@ -240,38 +211,20 @@ class DeliverySettings extends SettingsPage
         return true;
     }
 
-    /** The message for days without hours, or hours with one end or the wrong way round. */
-    private static function hoursProblem(array $row): ?string
-    {
-        $from = $row['time_from'] ?? null;
-        $to = $row['time_to'] ?? null;
-
-        return match (true) {
-            $from === null && $to === null => isset($row['days']) ? 'admin.settings.days_time' : null,
-            $from === null || $to === null || $to <= $from => 'admin.settings.time_both',
-            default => null,
-        };
-    }
-
     /**
-     * An area's delivery days and hours, when it has them.
+     * The delivery days of an area; every day is the same as none picked.
      *
-     * @return array{days?: list<int>, time_from?: string, time_to?: string}
+     * @return array{days?: list<int>}
      */
-    private static function keptHours(array $row): array
+    private static function keptDays(array $row): array
     {
         $days = collect($row['days'] ?? [])->map(fn (mixed $day): int => (int) $day)->filter(fn (int $day): bool => $day >= 0 && $day <= 6)->unique()->sort()->values()->all();
 
-        return array_filter([
-            // Every day is the same as none picked
-            'days' => count($days) === 7 ? [] : $days,
-            'time_from' => Str::substr((string) ($row['time_from'] ?? ''), 0, 5),
-            'time_to' => Str::substr((string) ($row['time_to'] ?? ''), 0, 5),
-        ], filled(...));
+        return in_array(count($days), [0, 7], true) ? [] : ['days' => $days];
     }
 
     /**
-     * An area as it is kept: its names, its place on the map and its size.
+     * An area as it is kept: its name, its place on the map and its size.
      *
      * @return array<string, mixed>
      */
@@ -279,22 +232,10 @@ class DeliverySettings extends SettingsPage
     {
         return [
             'name' => trim((string) $area['name']),
-            ...self::names($area, ['name_en']),
             'lat' => is_numeric($area['lat'] ?? null) ? (float) $area['lat'] : null,
             'lng' => is_numeric($area['lng'] ?? null) ? (float) $area['lng'] : null,
             'radius_km' => (float) $area['radius_km'],
         ];
-    }
-
-    /**
-     * The optional names that were filled in.
-     *
-     * @param  list<string>  $keys
-     * @return array<string, string>
-     */
-    private static function names(array $row, array $keys): array
-    {
-        return array_filter(array_map(fn (mixed $name): string => trim((string) $name), array_intersect_key($row, array_flip($keys))), filled(...));
     }
 
     /**
@@ -306,7 +247,7 @@ class DeliverySettings extends SettingsPage
             ->map(fn (array $zone): array => [
                 ...self::place($zone),
                 'fee' => round((float) $zone['fee'], 2),
-                ...self::keptHours($zone),
+                ...self::keptDays($zone),
             ])
             ->values()
             ->all();
@@ -317,7 +258,7 @@ class DeliverySettings extends SettingsPage
         foreach (['delivery.express.max_km', 'delivery.minutes_per_km'] as $key) {
             $values[$key] = (float) $values[$key];
         }
-        foreach (['delivery.prep_minutes', 'delivery.express.minutes_from', 'delivery.express.minutes_to', 'delivery.base_minutes'] as $key) {
+        foreach (['delivery.prep_minutes', 'delivery.express.minutes_from', 'delivery.express.minutes_to'] as $key) {
             $values[$key] = (int) $values[$key];
         }
 

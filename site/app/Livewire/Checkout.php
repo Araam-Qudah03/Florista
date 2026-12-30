@@ -6,7 +6,6 @@ use App\Enums\OrderChannel;
 use App\Enums\PaymentMethod;
 use App\Shop\Cart;
 use App\Shop\CustomerSession;
-use App\Shop\DeliveryPricing;
 use App\Shop\DeliveryQuote;
 use App\Shop\DrivingDistance;
 use App\Shop\Loyalty;
@@ -484,14 +483,14 @@ class Checkout extends Component
     }
 
     /**
-     * Each kind of delivery for the address being entered: to the pin on the map, or at the demo slider's distance
-     * while there is no Google key.
-     *
-     * @return array<string, DeliveryQuote>
+     * The kind of delivery the customer picked, for the address being entered: to the pin on the map, or at the demo
+     * slider's distance while there is no Google key.
      */
-    public function draftQuotes(): array
+    public function draftQuote(): DeliveryQuote
     {
-        return $this->quotes(DrivingDistance::isOn() ? ($this->point ?? []) : ['km' => (float) ($this->address['km'] ?? 0)]);
+        $address = DrivingDistance::isOn() ? ($this->point ?? []) : ['km' => (float) ($this->address['km'] ?? 0)];
+
+        return DeliveryQuote::for($this->deliveryType, $address, $this->cart()->prepMinutes() + ShopStatus::extraMinutes());
     }
 
     public function render(): View
@@ -503,7 +502,6 @@ class Checkout extends Component
             'unit' => TableSession::current(),
             'quotes' => $this->savedAddress ? $this->quotes($this->savedAddress) : [],
             'types' => DeliveryQuote::types(),
-            'pricing' => app(DeliveryPricing::class),
             'mapOn' => DrivingDistance::isOn(),
             'receiving' => ShopStatus::acceptsOrders(),
             'busyMinutes' => ShopStatus::extraMinutes(),

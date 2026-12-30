@@ -36,7 +36,7 @@ class OrderActions extends StatelessWidget {
     /// A delivery is accepted together with its arrival time.
     Future<void> accept() async {
       // An area with its own delivery hours has its arrival time already
-      if (order.channel != 'delivery' || order.delivery?.dueTo != null) return run(() => state.accept(order));
+      if (!(order.delivery?.express ?? false)) return run(() => state.accept(order));
       final minutes = await askArrival(context, order);
       if (minutes != null) await run(() => state.accept(order, arrivalMinutes: minutes));
     }

@@ -163,8 +163,8 @@ Fields that depend on the order:
   A gift for points is a line of the order with a price of 0.
 - `delivery`: the time told to the customer. `null` for other channels and for orders from before 28 December 2026. `due_from` and
   `due_to` are `null` until the shop accepts the order; `label` (ready to show) is `null` once the order is finished.
-  `express` and `type_label` (ready to show) are the kind the customer picked, fast or normal. An area with its own delivery hours sets
-  `due_from` and `due_to` when the order is placed, and accepting keeps them.
+  `express` and `type_label` (ready to show) are the kind the customer picked, fast or normal. Normal delivery is told as a day:
+  `due_from` and `due_to` are set when the order is placed, accepting keeps them, and `label` is the day without a time.
 - `history` appears in `GET /orders/{reference}` and in the answers to the order buttons only. It lists
   `status`, `status_label`, `at`, `by` (team member name or `null`) and `reason` (cancel reason).
 - `payment.status`: `unpaid`, `awaiting_review` (CliQ receipt uploaded), `paid` or `rejected`. CliQ receipts are
@@ -212,15 +212,15 @@ Every order since midnight (shop time), newest first, all statuses, for the "Tod
 
 ### POST /orders/{order}/accept
 
-Body optional: `{ "arrival_minutes": 45 }` (5–1440), the arrival time the team chose for a delivery, counted from now;
+Body optional: `{ "arrival_minutes": 45 }` (5–1440), the arrival time the team chose for a fast delivery, counted from now;
 without it the site's own estimate is used. Moves `pending` → `confirmed` and records who did it. `200`
 `{ "data": {Order} }`, or `409`.
 
 ### PUT /orders/{order}/arrival
 
-`{ "minutes": 60 }` (5–1440, from now). Changes the arrival time of an accepted delivery; needs `orders.status` and is
+`{ "minutes": 60 }` (5–1440, from now). Changes the arrival time of an accepted fast delivery; needs `orders.status` and is
 written to the change log. `200` `{ "data": {Order} }`; `409` before the order is accepted, after it ends, or when it is
-not a delivery. The order's `delivery.set_by_shop` is `true` once the team has chosen the time.
+not a fast delivery. The order's `delivery.set_by_shop` is `true` once the team has chosen the time.
 
 ### POST /orders/{order}/status
 

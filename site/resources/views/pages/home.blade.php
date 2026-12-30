@@ -133,13 +133,12 @@
             <a class="way" href="{{ route('menu') }}" aria-pressed="true">{!! $channelIcon['table'] !!}<span><b>{{ __('shop.ch_table') }} — {{ $unit->label() }}</b><small>{{ __('shop.ch_table_on') }}</small></span><span class="arr" aria-hidden="true">→</span></a>
           @endif
           @if (config('shop.delivery.enabled'))
-            <a class="way" href="{{ route('order.channel', 'delivery') }}" aria-pressed="{{ $channel === 'delivery' ? 'true' : 'false' }}">{!! $channelIcon['delivery'] !!}<span><b>{{ __('shop.ch_delivery') }}</b><small>{{ __('shop.ch_delivery_l', ['fee' => \App\Shop\Money::format($lowestFee)]) }}</small></span><span class="arr" aria-hidden="true">→</span></a>
+            <a class="way" href="{{ route('order.channel', 'delivery') }}" aria-pressed="{{ $channel === 'delivery' ? 'true' : 'false' }}">{!! $channelIcon['delivery'] !!}<span><b>{{ __('shop.ch_delivery') }}</b><small>{{ __('shop.ch_delivery_l') }}</small></span><span class="arr" aria-hidden="true">→</span></a>
           @endif
           @if (config('shop.pickup.enabled'))
             <a class="way" href="{{ route('order.channel', 'pickup') }}" aria-pressed="{{ $channel === 'pickup' ? 'true' : 'false' }}">{!! $channelIcon['pickup'] !!}<span><b>{{ __('shop.ch_pickup') }}</b><small>{{ __('shop.ch_pickup_l') }}</small></span><span class="arr" aria-hidden="true">→</span></a>
           @endif
         </div>
-        @includeWhen(config('shop.delivery.enabled'), 'partials.delivery-info', ['open' => true])
       </div>
       <div class="ow-contact" id="owContact">
         <h3>{{ __('shop.ow_contact') }}</h3>

@@ -86,8 +86,8 @@ class SiteTextsTest extends AdminTestCase
         $this->asOwner();
 
         Livewire::test(TextSettings::class)
-            ->searchTable('الرسوم حسب المسافة')
-            ->callTableAction('editText', TextSettings::recordKey('shop.ch_delivery_l'), ['ar' => 'بدون السعر'])
+            ->searchTable('الوصول المتوقع')
+            ->callTableAction('editText', TextSettings::recordKey('checkout.arrives_in'), ['ar' => 'بدون الوقت'])
             ->assertHasTableActionErrors(['ar']);
     }
 
