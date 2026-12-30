@@ -138,17 +138,39 @@ class OrderDate extends StatelessWidget {
   }
 }
 
-/// Baianati's logo at the end of a screen, straight on the app's light background.
-class MadeBy extends StatelessWidget {
-  const MadeBy({super.key});
+/// Baianati's logo in a strip under every page, sheet and dialog (MaterialApp.builder). While the keyboard is open it
+/// makes room for typing.
+class MadeByFrame extends StatelessWidget {
+  const MadeByFrame({super.key, required this.child});
+
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Image.asset('assets/images/baianati.png', width: 190, semanticLabel: 'Powered by Baianati'),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // The smallest phones keep their room for the orders
+    final small = MediaQuery.sizeOf(context).height < 600;
+
+    return ColoredBox(
+      color: Brand.page,
+      child: Column(
+        children: [
+          // The strip stands on the phone's own bar, so the page above it needs no room for that
+          Expanded(
+            child: MediaQuery.removePadding(context: context, removeBottom: !typing, child: child),
+          ),
+          if (!typing)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: small ? 2 : 5),
+                child: Image.asset('assets/images/baianati.png', height: small ? 24 : 36, semanticLabel: 'Powered by Baianati'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// An icon in the brand's arch.

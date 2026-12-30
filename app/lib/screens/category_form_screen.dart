@@ -11,6 +11,9 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/form_parts.dart';
+import '../widgets/load.dart';
+import 'admin/products_screen.dart' show NetPicture;
 
 /// Add or edit a category, with the same fields and checks as the web admin's form (App\Shop\CategoryForm).
 /// Pops with the saved ShopCategory, or with 'deleted'.
@@ -39,6 +42,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
   String? _tabPath;
   ShopCategory? _saved;
   bool _saving = false;
+  String? _failure;
 
   bool get _editing => widget.category != null;
 
@@ -82,7 +86,10 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
     final api = AppScope.read(context).api;
     final id = _saved?.id ?? widget.category?.id;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _failure = null;
+    });
     try {
       final data = <String, dynamic>{
         'name_ar': _nameAr.text.trim(),
@@ -103,8 +110,10 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
           _tabPath = null;
         } on ApiException catch (e) {
           if (mounted) {
-            setState(() => _saving = false);
-            toast(context, '${tr(context, 'cat_picture_failed')} ${e.message}');
+            setState(() {
+              _saving = false;
+              _failure = '${tr(context, 'cat_picture_failed')} ${errorText(context, e)}';
+            });
           }
           return;
         }
@@ -113,8 +122,10 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
       if (mounted) Navigator.of(context).pop(saved);
     } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _saving = false);
-        toast(context, e.message);
+        setState(() {
+          _saving = false;
+          _failure = saveErrorText(context, e);
+        });
       }
     }
   }
@@ -126,179 +137,134 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
 
       return;
     }
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Brand.card,
-        content: Text(tr(context, 'cat_delete_confirm')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(tr(context, 'cat_cancel'), style: const TextStyle(color: Brand.ink)),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Brand.red),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(tr(context, 'cat_delete')),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
+    if (!await askSure(context, tr(context, 'cat_delete_confirm'), tr(context, 'cat_delete')) || !mounted) return;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _failure = null;
+    });
     try {
       await AppScope.read(context).api.deleteCategory(category.id);
       if (mounted) Navigator.of(context).pop('deleted');
     } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _saving = false);
-        toast(context, e.message);
+        setState(() {
+          _saving = false;
+          _failure = errorText(context, e);
+        });
       }
     }
   }
 
+  // The same design as the product form: pictures first, then the names, large buttons at the end
   @override
   Widget build(BuildContext context) {
-    final category = widget.category;
+    final category = _saved ?? widget.category;
 
     return Scaffold(
       appBar: AppBar(title: Text(tr(context, _editing ? 'cat_edit' : 'cat_add'))),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _nameAr,
-              decoration: InputDecoration(labelText: tr(context, 'cat_name_ar')),
-              validator: _required,
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _nameEn,
-              decoration: InputDecoration(labelText: tr(context, 'cat_name_en')),
-              validator: _required,
-              textInputAction: TextInputAction.next,
-              onChanged: (value) {
-                if (!_slugTouched) _slug.text = slugFromName(value);
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _slug,
-              decoration: InputDecoration(labelText: tr(context, 'cat_slug'), helperText: tr(context, 'cat_slug_help')),
-              validator: _slugCheck,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => _slugTouched = true,
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(context, 'cat_visible_menu')),
-              value: _visible,
-              onChanged: (value) => setState(() => _visible = value),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _sort,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: tr(context, 'cat_order')),
-                    validator: _number,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: _homeSort,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: tr(context, 'cat_home_order')),
-                    validator: _number,
-                  ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ..._picture('cat_picture', path: _imagePath, url: category?.imageUrl, tab: false),
+              ..._picture('cat_tab_icon', path: _tabPath, url: category?.imageTabUrl, tab: true),
+              const SizedBox(height: 22),
+              _text(_nameAr, 'cat_name_ar', ar: true, check: _required),
+              _text(
+                _nameEn,
+                'cat_name_en',
+                check: _required,
+                onChanged: (value) {
+                  if (!_slugTouched) _slug.text = slugFromName(value);
+                },
+              ),
+              _text(_slug, 'cat_slug', help: 'cat_slug_help', check: _slugCheck, onChanged: (_) => _slugTouched = true),
+              const FormHeading('cat_place'),
+              _text(_sort, 'cat_order', number: true, check: _number),
+              _text(_homeSort, 'cat_home_order', number: true, check: _number),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(tr(context, 'cat_visible_menu')),
+                value: _visible,
+                onChanged: _saving ? null : (value) => setState(() => _visible = value),
+              ),
+              const SizedBox(height: 16),
+              if (_failure != null) NoteBox(_failure!, Brand.red),
+              BusyButton(label: tr(context, 'cat_save'), busy: _saving, onPressed: _save),
+              if (_editing && (AppScope.of(context).user?.isOwner ?? false)) ...[
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: Brand.red, minimumSize: const Size.fromHeight(52)),
+                  onPressed: _saving ? null : _delete,
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(tr(context, 'cat_delete')),
                 ),
               ],
-            ),
-            const SizedBox(height: 18),
-            _picture(
-              title: tr(context, 'cat_picture'),
-              path: _imagePath,
-              url: _imagePath == null ? _saved?.imageUrl ?? category?.imageUrl : null,
-              tab: false,
-            ),
-            const SizedBox(height: 14),
-            _picture(
-              title: tr(context, 'cat_tab_icon'),
-              path: _tabPath,
-              url: _tabPath == null ? _saved?.imageTabUrl ?? category?.imageTabUrl : null,
-              tab: true,
-            ),
-            const SizedBox(height: 22),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              child: _saving
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                  : Text(tr(context, 'cat_save')),
-            ),
-            if (_editing && (AppScope.of(context).user?.isOwner ?? false)) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _saving ? null : _delete,
-                icon: const Icon(Icons.delete_outline, color: Brand.red),
-                label: Text(tr(context, 'cat_delete'), style: const TextStyle(color: Brand.red)),
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _picture({required String title, required String? path, required String? url, required bool tab}) {
-    final size = tab ? 56.0 : 96.0;
-    final preview = path != null
-        ? Image.file(File(path), fit: BoxFit.cover)
-        : (url != null ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.image_outlined)) : null);
+  Widget _text(
+    TextEditingController controller,
+    String label, {
+    bool ar = false,
+    bool number = false,
+    String? help,
+    String? Function(String?)? check,
+    ValueChanged<String>? onChanged,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      readOnly: _saving,
+      keyboardType: number ? TextInputType.number : null,
+      textInputAction: TextInputAction.next,
+      textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
+      decoration: InputDecoration(
+        labelText: tr(context, label),
+        helperText: help == null ? null : tr(context, help),
+        helperMaxLines: 2,
+        errorMaxLines: 2,
+      ),
+      validator: check,
+      onChanged: onChanged,
+    ),
+  );
 
-    return Row(
-      children: [
-        Container(
-          width: size,
-          height: size,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: Brand.field, borderRadius: BorderRadius.circular(tab ? 28 : 12)),
-          child: preview ?? const Icon(Icons.image_outlined, color: Brand.stone),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => _pick(tab: tab, source: ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                    label: Text(tr(context, 'cat_camera')),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _pick(tab: tab, source: ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_outlined, size: 18),
-                    label: Text(tr(context, 'cat_gallery')),
-                  ),
-                ],
+  List<Widget> _picture(String label, {required String? path, required String? url, required bool tab}) => [
+    FormHeading(label),
+    if (path != null || url != null)
+      PictureCard(
+        image: path == null
+            ? NetPicture(url)
+            : Image.file(
+                File(path),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const ColoredBox(color: Brand.field),
               ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+        children: [
+          if (path != null) ...[
+            Text(tr(context, 'picture_waiting'), style: const TextStyle(color: Brand.stone)),
+            IconButton(
+              tooltip: tr(context, 'cat_remove_picture'),
+              iconSize: 27,
+              constraints: const BoxConstraints(minWidth: 50, minHeight: 50),
+              icon: const Icon(Icons.delete_outline, color: Brand.red),
+              onPressed: _saving ? null : () => setState(() => tab ? _tabPath = null : _imagePath = null),
+            ),
+          ],
+        ],
+      ),
+    PickButtons(
+      onCamera: _saving ? null : () => _pick(tab: tab, source: ImageSource.camera),
+      onGallery: _saving ? null : () => _pick(tab: tab, source: ImageSource.gallery),
+    ),
+  ];
 }

@@ -171,6 +171,7 @@ const _strings = <String, Map<String, String>>{
   'cat_name_en': {'ar': 'الاسم بالإنجليزي', 'en': 'English name'},
   'cat_slug': {'ar': 'الرابط (slug)', 'en': 'Slug'},
   'cat_slug_help': {'ar': 'يُملأ تلقائياً من الاسم الإنجليزي، ويمكنك تغييره', 'en': 'Filled from the English name; you can change it'},
+  'cat_place': {'ar': 'الترتيب والظهور', 'en': 'Order and visibility'},
   'cat_order': {'ar': 'ترتيب المنيو (فارغ = آخر مكان)', 'en': 'Menu order (empty = last)'},
   'cat_home_order': {'ar': 'ترتيب الصفحة الرئيسية', 'en': 'Home page order'},
   'cat_picture': {'ar': 'صورة التصنيف', 'en': 'Category picture'},

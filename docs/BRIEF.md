@@ -514,3 +514,7 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - **When points move.** Unchanged: taken when the order is saved, with the customer's row locked, and returned once when it is cancelled. The prompt's "reserve, then spend on completion" gives the same balance, and a completed order cannot be cancelled here.
 - **Orders** keep the rule used (`points_rule`) and the points left (`points_left`). The invoice line «خصم نقاط الولاء (20 نقطة)» is on the order page, /ops, the ticket, the admin and the app.
 - **Reports.** Discounts paid with points are a number of their own; sales were already counted after them.
+
+### 8.40 The category form looks like the product form; Baianati's logo under every page of the app (2026-12-30, Baianati)
+- **Category form.** From: a design of its own. To: the product form's: pictures first with the two large buttons, the names, part titles, a message on the form when saving fails, a large save button. The list has the same «+ إضافة» button as the products. The fields, checks and place in the app are the same.
+- **Logo.** From: at the end of the sign-in page, «الإدارة» and the admin's menu. To: a strip under every page, sheet and dialog. It leaves while the keyboard is open, and is smaller on phones under 600 pt high. The app only; the site is unchanged.

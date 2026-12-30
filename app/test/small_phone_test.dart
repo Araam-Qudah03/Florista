@@ -4,6 +4,7 @@ import 'package:florista_dashboard/api/models.dart';
 import 'package:florista_dashboard/screens/admin/admin_drawer.dart';
 import 'package:florista_dashboard/screens/bookings/booking_screen.dart';
 import 'package:florista_dashboard/screens/bookings/closed_times_screen.dart';
+import 'package:florista_dashboard/screens/category_form_screen.dart';
 import 'package:florista_dashboard/screens/home_screen.dart';
 import 'package:florista_dashboard/screens/login_screen.dart';
 import 'package:florista_dashboard/screens/order_screen.dart';
@@ -154,6 +155,7 @@ void main() {
           locale: Locale(locale),
           supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (_, child) => MadeByFrame(child: child!),
           home: screen,
         ),
       ),
@@ -166,12 +168,14 @@ void main() {
       await settle(tester);
     }
     expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel('Powered by Baianati'), findsOneWidget, reason: 'the logo is under every page');
     await tester.pumpWidget(const SizedBox());
   }
 
   for (final locale in ['ar', 'en']) {
     String word(String ar, String en) => locale == 'ar' ? ar : en;
 
+    testWidgets('a new category fits ($locale)', (t) => open(t, locale, const CategoryFormScreen()));
     testWidgets('orders fit ($locale)', (t) => open(t, locale, const HomeScreen(), status: 'busy'));
     testWidgets('today fits ($locale)', (t) => open(t, locale, const HomeScreen(), tap: word('اليوم', 'Today'), status: 'paused'));
     testWidgets('bookings fit ($locale)', (t) => open(t, locale, const HomeScreen(), tap: word('الحجوزات', 'Bookings')));

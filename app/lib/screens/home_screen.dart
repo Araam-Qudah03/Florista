@@ -184,11 +184,14 @@ class _Banner extends StatelessWidget {
     color: color,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     // Never so tall that it pushes the orders off a small screen
-    child: Text(
-      text,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(color: Brand.onRose, fontSize: 13),
+    child: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2,
+      child: Text(
+        text,
+        maxLines: MediaQuery.sizeOf(context).height < 600 ? 1 : 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Brand.onRose, fontSize: 13),
+      ),
     ),
   );
 }

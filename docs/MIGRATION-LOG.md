@@ -4620,3 +4620,22 @@ Then, in answer to questions about the values:
 ### For the next shop's migration
 - Build both ways, the gifts and the cost display from the start, and show the cost before the owner turns points on.
 - The points test in one process cannot prove the lock; run separate processes against the test database.
+
+## Step: Category form design and logo strip in the app (2026-12-30)
+
+### Prompt (copied in full)
+
+> موضوع اضافة صنف بالتطبيق بدي اياه بنفس مكان اضافة منتج نفس الاشيء
+> وخلي لوغو بياناتي ع كل الصفحات بالتطبيق من تحت ع كل شيء
+
+> اسمع اضاف ة النصف بدي نفس اضافة المنتج قصدي نفس التصميم بس
+
+### What was produced (decision: BRIEF 8.40)
+- `widgets/form_parts.dart`: titles, picture cards, picture buttons and messages shared by both forms.
+- `MadeByFrame` in `MaterialApp.builder`: one place puts the logo under every page. App 1.4.3.
+
+### Problems and fixes
+- On a 320 pt phone with large text the strip left the bookings no room: smaller logo and one-line banners there.
+
+### For the next shop's migration
+- Build every form from the same shared parts, and add the logo in the app's frame from the start.

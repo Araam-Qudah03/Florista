@@ -5,7 +5,6 @@ import '../config.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
-import '../widgets/common.dart';
 import '../widgets/sign_in_form.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -60,16 +59,11 @@ class _LoginScreenState extends State<LoginScreen> {
         error: _error,
         onSubmit: _submit,
         autofill: true,
-        footer: Column(
-          children: [
-            Text(
-              '${tr(context, 'server')}: ${AppConfig.apiBase}',
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(color: Brand.stone, fontSize: 12),
-            ),
-            const MadeBy(),
-          ],
+        footer: Text(
+          '${tr(context, 'server')}: ${AppConfig.apiBase}',
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+          style: const TextStyle(color: Brand.stone, fontSize: 12),
         ),
       ),
     );

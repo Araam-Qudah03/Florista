@@ -11,5 +11,5 @@ class AppConfig {
   static const channelId = 'florista_orders';
   static const channelSound = 'florista_alarm';
 
-  static const appVersion = '1.4.2';
+  static const appVersion = '1.4.3';
 }

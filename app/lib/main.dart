@@ -4,6 +4,7 @@ import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +36,7 @@ class FloristaDashboard extends StatelessWidget {
       locale: Locale(state.locale),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => MadeByFrame(child: child!),
       home: state.booting
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : state.signedIn

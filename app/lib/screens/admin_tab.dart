@@ -49,7 +49,6 @@ class AdminTab extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             child: Text(tr(context, 'manage_hint'), style: const TextStyle(color: Brand.stone)),
           ),
-        const MadeBy(),
       ],
     );
   }

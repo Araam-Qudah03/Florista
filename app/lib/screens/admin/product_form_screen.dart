@@ -12,6 +12,7 @@ import '../../services/product_draft_store.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/form_parts.dart';
 import '../../widgets/load.dart';
 import 'product_preview_screen.dart';
 import 'products_screen.dart';
@@ -484,36 +485,18 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     return [
       if (_restored)
-        _Note(
+        NoteBox(
           tr(context, 'p_restored'),
           Brand.sage,
           action: TextButton(onPressed: _busy ? null : _startOver, child: Text(tr(context, 'p_start_over'))),
         ),
-      _heading(context, 'pictures'),
+      FormHeading('pictures'),
       Text(tr(context, _mayText ? 'pictures_hint' : 'p_read_only_text'), style: const TextStyle(color: Brand.stone)),
       const SizedBox(height: 10),
       for (final (i, picture) in (product?.pictures ?? <ProductPicture>[]).indexed) _pictureRow(context, picture, i, locale),
       for (final picture in _pending) _pendingRow(context, picture),
       if (_mayText)
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _busy ? null : () => _pick(ImageSource.camera),
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(tr(context, 'cat_camera')),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_outlined),
-                label: Text(tr(context, 'cat_gallery')),
-              ),
-            ),
-          ],
-        ),
+        PickButtons(onCamera: _busy ? null : () => _pick(ImageSource.camera), onGallery: _busy ? null : () => _pick(ImageSource.gallery)),
       const SizedBox(height: 22),
       if (_mayText) Text(tr(context, 'p_four_needed'), style: const TextStyle(color: Brand.stone)),
       const SizedBox(height: 10),
@@ -537,7 +520,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       ),
       if (_categories.isEmpty)
         TextButton.icon(onPressed: _busy ? null : _retryCategories, icon: const Icon(Icons.refresh), label: Text(tr(context, 'retry'))),
-      _heading(context, 'p_price'),
+      FormHeading('p_price'),
       if (!_mayPrice) _readOnly(context, 'p_read_only_price'),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -547,7 +530,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           Expanded(child: _number(context, 'old_price', 'p_old_price', enabled: _mayPrice)),
         ],
       ),
-      _heading(context, 'p_stock'),
+      FormHeading('p_stock'),
       if (!_mayStock) _readOnly(context, 'p_read_only_stock'),
       _number(context, 'stock_qty', 'p_stock', enabled: _mayStock, whole: true),
       SwitchListTile(
@@ -575,8 +558,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             ),
       ],
       const SizedBox(height: 16),
-      if (_failure != null) _Note(_failure!, Brand.red),
-      if ((product?.isDraft ?? true) && _mayText && !_mayPublish) _Note(tr(context, 'p_draft_only'), Brand.amber),
+      if (_failure != null) NoteBox(_failure!, Brand.red),
+      if ((product?.isDraft ?? true) && _mayText && !_mayPublish) NoteBox(tr(context, 'p_draft_only'), Brand.amber),
       OutlinedButton.icon(onPressed: _preview, icon: const Icon(Icons.visibility_outlined), label: Text(tr(context, 'p_preview'))),
       const SizedBox(height: 12),
       if (product?.isDraft ?? true) ...[
@@ -612,11 +595,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Future<void> _retryCategories() => _run(() async {
     _categories = await _api.productCategories();
   });
-
-  Widget _heading(BuildContext context, String key) => Padding(
-    padding: const EdgeInsets.only(top: 18, bottom: 8),
-    child: Text(tr(context, key), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-  );
 
   Widget _readOnly(BuildContext context, String key) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
@@ -690,7 +668,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       ..removeAt(i)
       ..insert(to, picture);
 
-    return _PictureCard(
+    return PictureCard(
       image: NetPicture(picture.url),
       children: [
         if (i == 0) Chip2(tr(context, 'picture_main'), color: Brand.sage),
@@ -726,7 +704,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     onPressed: _busy ? null : onPressed,
   );
 
-  Widget _pendingRow(BuildContext context, _Pending picture) => _PictureCard(
+  Widget _pendingRow(BuildContext context, _Pending picture) => PictureCard(
     image: Image.file(
       File(picture.path),
       fit: BoxFit.cover,
@@ -754,60 +732,5 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           ],
         ),
     ],
-  );
-}
-
-class _PictureCard extends StatelessWidget {
-  const _PictureCard({required this.image, required this.children});
-
-  final Widget image;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(width: 92, height: 92, child: image),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _Note extends StatelessWidget {
-  const _Note(this.text, this.color, {this.action});
-
-  final String text;
-  final Color color;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            text,
-            style: TextStyle(color: color, fontSize: 15, height: 1.5, fontWeight: FontWeight.w600),
-          ),
-        ),
-        ?action,
-      ],
-    ),
   );
 }

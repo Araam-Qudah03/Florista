@@ -81,9 +81,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     final all = _categories;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr(context, 'cat_title')),
-        actions: [IconButton(tooltip: tr(context, 'cat_add'), icon: const Icon(Icons.add), onPressed: () => _open())],
+      appBar: AppBar(title: Text(tr(context, 'cat_title'))),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: Brand.rose,
+        foregroundColor: Brand.onRose,
+        onPressed: () => _open(),
+        icon: const Icon(Icons.add),
+        label: Text(tr(context, 'cat_add')),
       ),
       body: all == null
           ? Center(
@@ -138,7 +142,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               ],
             )
           : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 96),
               itemCount: shown.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) => _row(shown[index]),

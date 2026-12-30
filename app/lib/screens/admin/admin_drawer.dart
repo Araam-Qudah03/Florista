@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
-import '../../widgets/common.dart';
 import '../admin_panel_screen.dart';
 import '../admin_tab.dart';
 import 'accounts_screen.dart';
@@ -77,7 +76,6 @@ class AdminDrawer extends StatelessWidget {
                     item(setting.icon, setting.title, (_) => AdminPanelScreen(page: setting.page, title: setting.title)),
                   const Divider(),
                   item(Icons.language, 'web_panel', (_) => const AdminPanelScreen()),
-                  const MadeBy(),
                 ],
               ),
             ),
