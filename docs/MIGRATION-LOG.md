@@ -4748,3 +4748,18 @@ Added while it was being built:
 ### For the next shop's migration
 - Ask early whether delivery has kinds, and store areas, days, hours and prices as settings from the start.
 - Keep the guide's pictures scripted, so a new version of the app only needs a new run.
+
+## Step: Check mark on the completed step (2026-12-30)
+
+### Prompt (copied in full)
+
+> ليه مكتمل بس اكمل الطلب ما بيطلع صح عليه بتتبع الطلبات للزبون
+
+### What was produced (decision: BRIEF 8.48)
+- The tracking page checks every step of a completed order, with a test; the guide's picture is new.
+
+### Problems and fixes
+- This is what the first line of the previous step's prompt asked for. It was read as a separate place for completed orders in the app.
+
+### For the next shop's migration
+- The last step of a tracker is done when it is reached, not in progress.

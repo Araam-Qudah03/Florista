@@ -49,8 +49,9 @@
     @else
       <ol class="trk-steps" aria-label="{{ __('orders.status.'.$o->status->value) }}">
         @foreach ($steps as $i => $step)
-          <li @class(['done' => $i < $stepIndex, 'on' => $i === $stepIndex])>
-            <span class="dot" aria-hidden="true">{{ $i < $stepIndex ? '✓' : $i + 1 }}</span>
+          @php($done = $i < $stepIndex || $o->status === \App\Enums\OrderStatus::Completed)
+          <li @class(['done' => $done, 'on' => ! $done && $i === $stepIndex])>
+            <span class="dot" aria-hidden="true">{{ $done ? '✓' : $i + 1 }}</span>
             <b>{{ $step->label() }}</b>
             @if ($reached->has($step->value))<small><bdi>{{ $reached[$step->value]->timezone(config('app.timezone'))->format('H:i') }}</bdi></small>@endif
           </li>

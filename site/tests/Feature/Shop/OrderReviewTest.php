@@ -37,6 +37,15 @@ class OrderReviewTest extends TestCase
         $this->get('/orders')->assertSee(__('orders.rate_h'));
     }
 
+    public function test_every_step_is_checked_once_the_order_is_completed(): void
+    {
+        $page = Livewire::test(OrderTracker::class, ['order' => $this->order])->assertSeeHtml('<li class="on">');
+
+        $this->order->forceFill(['status' => OrderStatus::Completed])->save();
+        $page->call('$refresh')->assertDontSeeHtml('<li class="on">');
+        $this->assertSame(substr_count($page->html(), 'class="dot"'), substr_count($page->html(), '>✓</span>'));
+    }
+
     public function test_one_rating_for_each_order_waits_for_the_shop(): void
     {
         $this->order->forceFill(['status' => OrderStatus::Completed])->save();

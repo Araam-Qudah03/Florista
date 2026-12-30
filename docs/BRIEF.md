@@ -553,3 +553,6 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 
 ### 8.47 No "development build" strip on the site (2026-12-30, Baianati)
 - From: local builds showed «نسخة تطوير — الطلبات تُحفظ هنا فقط ولا تصل للمحل» on every page. To: removed. Test orders still stay on this computer only.
+
+### 8.48 A check mark on "completed" in the customer's tracking (2026-12-30, Baianati)
+- From: the last step kept its number (6) after the order was completed. To: every step, "completed" too, shows ✓.
