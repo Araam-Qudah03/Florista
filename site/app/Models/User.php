@@ -43,6 +43,7 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'role' => UserRole::class,
             'permissions' => 'array',
+            'seen' => 'array',
             'disabled_at' => 'datetime',
         ];
     }

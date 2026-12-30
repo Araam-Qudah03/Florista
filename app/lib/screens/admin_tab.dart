@@ -29,6 +29,9 @@ class AdminTab extends StatelessWidget {
     if (user.can(Can.sales)) (title: 'sales_title', icon: Icons.payments_outlined, screen: (_) => const SalesScreen()),
   ];
 
+  /// The number on the tab: what is new in all its tools.
+  static int unseen(AppState state) => state.user == null ? 0 : tools(state.user!).fold(0, (sum, tool) => sum + state.unseen(tool.title));
+
   @override
   Widget build(BuildContext context) {
     final user = AppScope.of(context).user;
@@ -40,7 +43,7 @@ class AdminTab extends StatelessWidget {
           ToolCard(
             icon: tool.icon,
             title: tr(context, tool.title),
-            count: tool.title == 'messages' ? AppScope.of(context).live?.messagesNew ?? 0 : 0,
+            count: AppScope.of(context).unseen(tool.title),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: tool.screen)),
           ),
         ToolCard(icon: Icons.public, title: tr(context, 'website'), onTap: () => openLink(context, Uri.parse('${AppConfig.apiBase}/home'))),
@@ -62,7 +65,7 @@ class ToolCard extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
 
-  /// How many wait for an answer; none shows no number.
+  /// How many are new; none shows no number.
   final int count;
 
   @override

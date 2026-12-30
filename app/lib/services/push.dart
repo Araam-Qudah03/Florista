@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -18,13 +20,14 @@ class Push {
   String? _token;
   final _local = FlutterLocalNotificationsPlugin();
 
-  /// [onMessage] runs for a push while the app is open; [onOpen] when the team taps a notification.
+  /// [onMessage] runs for a push while the app is open; [onOpen] gets the data of a
+  /// notification the team tapped.
   Future<void> init({
     required String locale,
     required void Function(RemoteMessage) onMessage,
-    required void Function(RemoteMessage) onOpen,
+    required void Function(Map<String, dynamic> data) onOpen,
   }) async {
-    await _createChannel(locale);
+    await _createChannels(locale, onOpen);
 
     try {
       await Firebase.initializeApp();
@@ -34,17 +37,49 @@ class Push {
     available = true;
 
     FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-    FirebaseMessaging.onMessage.listen(onMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen(onOpen);
+    FirebaseMessaging.onMessage.listen((message) {
+      onMessage(message);
+      if (const {'new_booking', 'new_review', 'new_message'}.contains(message.data['type'])) _showUpdate(message, locale);
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((message) => onOpen(message.data));
     final initial = await FirebaseMessaging.instance.getInitialMessage();
-    if (initial != null) onOpen(initial);
+    if (initial != null) onOpen(initial.data);
+    final launch = await _local.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) _tapped(launch?.notificationResponse, onOpen);
+  }
+
+  /// Android shows no notification by itself while the app is open. Orders have the alarm; the others need this.
+  Future<void> _showUpdate(RemoteMessage message, String locale) => _local.show(
+    id: message.data.toString().hashCode & 0x7fffffff,
+    title: message.notification?.title,
+    body: message.notification?.body,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        AppConfig.updatesChannelId,
+        trFor(locale, 'channel_updates'),
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+    ),
+    payload: jsonEncode(message.data),
+  );
+
+  void _tapped(NotificationResponse? response, void Function(Map<String, dynamic>) onOpen) {
+    if (response?.payload case final payload?) onOpen(Map<String, dynamic>.from(jsonDecode(payload) as Map));
   }
 
   /// The loud channel: alarm audio usage and maximum importance, so it rings with the phone locked. Android keeps
   /// a channel's sound once created, so the id must change if the sound ever changes.
-  Future<void> _createChannel(String locale) async {
+  /// Bookings, reviews and messages have their own channel with the phone's message sound.
+  Future<void> _createChannels(String locale, void Function(Map<String, dynamic>) onOpen) async {
     final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    await _local.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_florista')));
+    await _local.initialize(
+      settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_florista')),
+      onDidReceiveNotificationResponse: (response) => _tapped(response, onOpen),
+    );
+    await android?.createNotificationChannel(
+      AndroidNotificationChannel(AppConfig.updatesChannelId, trFor(locale, 'channel_updates'), importance: Importance.high),
+    );
     await android?.createNotificationChannel(
       AndroidNotificationChannel(
         AppConfig.channelId,

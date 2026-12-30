@@ -1,5 +1,6 @@
 import 'package:florista_dashboard/api/admin_models.dart';
 import 'package:florista_dashboard/api/models.dart';
+import 'package:florista_dashboard/screens/admin_tab.dart';
 import 'package:florista_dashboard/screens/bookings/booking_screen.dart';
 import 'package:florista_dashboard/screens/bookings/bookings_tab.dart';
 import 'package:florista_dashboard/screens/bookings/closed_times_screen.dart';
@@ -44,6 +45,35 @@ void main() {
   test('a site without bookings gives no count, so the tab stays hidden', () {
     expect(LiveData.fromJson(liveJson(null)).bookingsWaiting, isNull);
     expect(LiveData.fromJson(liveJson(2)).bookingsWaiting, 2);
+  });
+
+  test('the numbers come from what is unopened; an older site gives what waits', () {
+    expect(LiveData.fromJson(liveJson(2)).unseen['bookings'], 2);
+    final data = LiveData.fromJson({
+      ...liveJson(2),
+      'unseen': {'bookings': 0, 'reviews': 3, 'messages': 1},
+    });
+    expect(data.unseen, {'bookings': 0, 'reviews': 3, 'messages': 1});
+  });
+
+  testWidgets('opening the reviews clears their number, and only theirs', (tester) async {
+    final site = FakeSite((request) => request.path == '/seen' ? (204, null) : (200, {'data': []}));
+    final state = await show(tester, site, account(Can.all, role: 'owner'), const Scaffold(body: AdminTab()));
+    state.live = LiveData.fromJson({
+      ...liveJson(0),
+      'unseen': {'bookings': 0, 'reviews': 3, 'messages': 1},
+    });
+    state.notifyListeners();
+    await tester.pump();
+    expect(AdminTab.unseen(state), 4);
+    expect(find.text('3'), findsOneWidget);
+    expect(site.sent('POST', '/seen'), isEmpty);
+
+    await tester.tap(find.text('التقييمات'));
+    await settle(tester, () => state.unseen('reviews') == 0);
+
+    expect(site.sent('POST', '/seen').single.data, {'section': 'reviews'});
+    expect(AdminTab.unseen(state), 1);
   });
 
   testWidgets('a request is confirmed from the list with one tap', (tester) async {

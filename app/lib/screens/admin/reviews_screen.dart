@@ -18,31 +18,48 @@ class ReviewsScreen extends StatefulWidget {
 
 class _ReviewsScreenState extends State<ReviewsScreen> {
   String? _status;
+  int _unseen = 0;
+  int _version = 0;
+  bool _opened = false;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr(context, 'reviews'))),
-    body: Column(
-      children: [
-        FilterChips(
-          options: {
-            null: tr(context, 'state_all'),
-            for (final s in ['pending', 'approved', 'hidden']) s: tr(context, 'review_$s'),
-          },
-          selected: _status,
-          onChanged: (value) => setState(() => _status = value),
-        ),
-        Expanded(
-          child: PagedList<ShopReview>(
-            key: ValueKey(_status),
-            load: (page) => AppScope.read(context).api.reviews(status: _status, page: page),
-            empty: tr(context, 'reviews_none'),
-            row: (context, review, replace, _) => _ReviewCard(review, onChanged: replace),
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Something new while the list is open loads it again; the first load has what was new before
+    final unseen = AppScope.of(context).unseen('reviews');
+    if (_opened && unseen > _unseen) _version++;
+    _opened = true;
+    _unseen = unseen;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    markSeen(context, 'reviews');
+
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'reviews'))),
+      body: Column(
+        children: [
+          FilterChips(
+            options: {
+              null: tr(context, 'state_all'),
+              for (final s in ['pending', 'approved', 'hidden']) s: tr(context, 'review_$s'),
+            },
+            selected: _status,
+            onChanged: (value) => setState(() => _status = value),
           ),
-        ),
-      ],
-    ),
-  );
+          Expanded(
+            child: PagedList<ShopReview>(
+              key: ValueKey((_status, _version)),
+              load: (page) => AppScope.read(context).api.reviews(status: _status, page: page),
+              empty: tr(context, 'reviews_none'),
+              row: (context, review, replace, _) => _ReviewCard(review, onChanged: replace),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ReviewCard extends StatefulWidget {

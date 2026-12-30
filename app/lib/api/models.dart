@@ -264,6 +264,13 @@ class LiveData {
       user = json['user'] is Map ? TeamUser.fromJson(Map<String, dynamic>.from(json['user'] as Map)) : null,
       bookingsWaiting = (json['bookings_waiting'] as num?)?.toInt(),
       messagesNew = (json['messages_new'] as num?)?.toInt() ?? 0,
+      unseen = {
+        // An older site counts only what waits for an answer
+        'bookings': (json['bookings_waiting'] as num?)?.toInt() ?? 0,
+        'messages': (json['messages_new'] as num?)?.toInt() ?? 0,
+        if (json['unseen'] is Map)
+          for (final entry in (json['unseen'] as Map).entries) '${entry.key}': (entry.value as num).toInt(),
+      },
       pollSeconds = json['poll_seconds'] ?? 5;
 
   final bool receiving;
@@ -280,6 +287,9 @@ class LiveData {
 
   /// Contact messages nobody read yet; the site sends 0 to an account that may not see them.
   final int messagesNew;
+
+  /// What arrived in "bookings", "reviews" and "messages" since this account last opened each one.
+  final Map<String, int> unseen;
   final int pollSeconds;
 }
 

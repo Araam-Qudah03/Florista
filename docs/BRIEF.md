@@ -374,7 +374,7 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - One visitor (address) can send 5 requests an hour. Why: a request holds a time for everyone.
 - An unanswered request holds its time until the shop answers, also after the day has passed.
 - Adding the product to the cart stays possible next to booking. Why: parity with the platform.
-- In the app a new booking rings for 8 seconds when the app is open; an order still rings until it is accepted. With the app closed both arrive with the same sound.
+- (Changed in 8.42.) In the app a new booking rings for 8 seconds when the app is open; an order still rings until it is accepted. With the app closed both arrive with the same sound.
 - The app never sends the WhatsApp message itself: it opens the chat with the text ready.
 - App look: the same colours and logo. The shop status is a coloured sign, an order is a ticket with a coloured head, today's sales are one panel, and the site's arch shapes the icons, booking dates and sign-in. The account name moved into the account menu.
 
@@ -522,3 +522,8 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 ### 8.41 "Rate your order" after it is completed (2026-12-30, Baianati)
 - From: reviews only from «شاركنا رأيك» on the home page; Baianati Platform has order reviews on, and they were missing here. To: when the shop marks an order completed, its page shows five stars and an optional text by itself, and «طلباتي» shows «★ قيّم طلبك» on it.
 - One rating for each order, from its own customer only. It goes to «التقييمات» in the app and is on the home page only after the shop approves it, with the first name only.
+
+### 8.42 Notifications with a message sound, and numbers of what is unopened (2026-12-30, Baianati)
+- From: only orders, bookings and waiter calls were pushed, all with the loud alarm, and a booking rang for 8 seconds in the open app; reviews and contact messages arrived without a sign. To: bookings, reviews and messages are pushed with the phone's usual message sound, on their own channel, to the accounts that may open them. A tap opens the booking, the reviews or the messages.
+- Orders and waiter calls keep the loud alarm until they are handled: the shop must not miss an order, and Baianati asked before that their sound stays as it is.
+- The numbers on "Bookings", "Admin", and "Reviews" and "Messages" inside it (and in the side menu) count what arrived since this account last opened that section and nobody answered yet. Opening the section clears it, for that account only. The number on "Orders" stays the orders waiting to be accepted.

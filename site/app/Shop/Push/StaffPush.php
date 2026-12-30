@@ -4,15 +4,19 @@ namespace App\Shop\Push;
 
 use App\Enums\Permission;
 use App\Models\Booking;
+use App\Models\ContactMessage;
 use App\Models\DeviceToken;
 use App\Models\Order;
+use App\Models\Review;
 use App\Models\WaiterCall;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
  * Pushes to the devices of every active account that sees the orders: a new order, a new booking and a waiter call. Sent after the response, so the customer never
- * waits for Firebase. On Android they use the app's own channel with the shop's loud alarm.
+ * waits for Firebase. On Android they use the app's own channel with the shop's loud alarm. Bookings,
+ * reviews and contact messages go to the accounts that may open them, on a channel with the phone's usual sound.
  */
 class StaffPush
 {
@@ -31,6 +35,56 @@ class StaffPush
     public static function newBooking(Booking $booking): void
     {
         dispatch(fn (StaffPush $push) => $push->sendNewBooking($booking->id))->afterResponse();
+    }
+
+    public static function newReview(Review $review): void
+    {
+        dispatch(fn (StaffPush $push) => $push->sendNewReview($review->id))->afterResponse();
+    }
+
+    public function sendNewReview(int $reviewId): int
+    {
+        $review = Review::find($reviewId);
+
+        if (! $review) {
+            return 0;
+        }
+
+        return $this->toTeam(
+            type: 'new_review',
+            data: ['review' => (string) $review->id],
+            text: fn (string $locale): array => [
+                __('app_push.new_review.title', ['stars' => str_repeat('★', $review->rating)], $locale),
+                $review->name.($review->text !== '' ? ' — '.Str::limit($review->text, 120) : ''),
+            ],
+            permission: Permission::ReviewsManage,
+            loud: false,
+        );
+    }
+
+    public static function newMessage(ContactMessage $message): void
+    {
+        dispatch(fn (StaffPush $push) => $push->sendNewMessage($message->id))->afterResponse();
+    }
+
+    public function sendNewMessage(int $messageId): int
+    {
+        $message = ContactMessage::find($messageId);
+
+        if (! $message) {
+            return 0;
+        }
+
+        return $this->toTeam(
+            type: 'new_message',
+            data: ['message' => (string) $message->id],
+            text: fn (string $locale): array => [
+                __('app_push.new_message.title', [], $locale),
+                $message->fullName().' — '.Str::limit($message->message, 120),
+            ],
+            permission: Permission::MessagesManage,
+            loud: false,
+        );
     }
 
     public function sendNewBooking(int $bookingId): int
@@ -52,6 +106,7 @@ class StaffPush
                     'name' => $booking->name,
                 ], $locale),
             ],
+            loud: false,
         );
     }
 
@@ -100,7 +155,7 @@ class StaffPush
      * @param  callable(string): array{0: string, 1: string}  $text
      * @return int Devices the push reached
      */
-    private function toTeam(string $type, array $data, callable $text): int
+    private function toTeam(string $type, array $data, callable $text, Permission $permission = Permission::OrdersView, bool $loud = true): int
     {
         if (! $this->fcm->enabled()) {
             return 0;
@@ -108,7 +163,7 @@ class StaffPush
 
         $sent = 0;
         $devices = DeviceToken::with('user')->get()
-            ->filter(fn (DeviceToken $device): bool => (bool) $device->user?->allows(Permission::OrdersView));
+            ->filter(fn (DeviceToken $device): bool => (bool) $device->user?->allows($permission));
 
         foreach ($devices as $device) {
             [$title, $body] = $text($device->user->locale === 'en' ? 'en' : 'ar');
@@ -121,10 +176,10 @@ class StaffPush
                         'priority' => 'HIGH',
                         'ttl' => '600s',
                         'notification' => [
-                            'channel_id' => config('services.fcm.android_channel'),
-                            'sound' => config('services.fcm.sound'),
-                            'notification_priority' => 'PRIORITY_MAX',
-                            'visibility' => 'PUBLIC',
+                            'channel_id' => config($loud ? 'services.fcm.android_channel' : 'services.fcm.quiet_channel'),
+                            'sound' => $loud ? config('services.fcm.sound') : 'default',
+                            'notification_priority' => $loud ? 'PRIORITY_MAX' : 'PRIORITY_HIGH',
+                            'visibility' => $loud ? 'PUBLIC' : 'PRIVATE',
                             'default_vibrate_timings' => true,
                             'tag' => $type.':'.implode(':', $data),
                         ],

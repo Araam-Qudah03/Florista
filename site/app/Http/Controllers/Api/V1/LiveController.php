@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\ContactMessage;
 use App\Shop\LiveOrders;
 use App\Shop\ShopStatus;
+use App\Shop\Unseen;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -38,6 +39,8 @@ class LiveController extends Controller
             'bookings_waiting' => $request->user()->allows(Permission::OrdersView) ? Booking::waiting()->count() : 0,
             // Contact page messages nobody read yet, for the accounts that may see them
             'messages_new' => $request->user()->allows(Permission::MessagesManage) ? ContactMessage::whereNull('read_at')->count() : 0,
+            // What arrived since this account last opened each section: the numbers on them
+            'unseen' => Unseen::counts($request->user()),
             'pending' => OrderResource::collection($pending),
             'working' => OrderResource::collection($working),
             'waiter_calls' => WaiterCallResource::collection($calls),

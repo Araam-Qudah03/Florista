@@ -264,6 +264,8 @@ class ApiClient {
 
   Future<LiveData> live() async => LiveData.fromJson(await _send(() => _dio.get('/live')));
 
+  Future<void> markSeen(String section) async => _send(() => _dio.post('/seen', data: {'section': section}));
+
   Future<TodayData> today() async => TodayData.fromJson(await _send(() => _dio.get('/orders/today')));
 
   Future<Order> order(String reference) async => Order.fromJson((await _send(() => _dio.get('/orders/$reference')))['data']);

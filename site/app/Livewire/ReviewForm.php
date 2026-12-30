@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Review;
+use App\Shop\Push\StaffPush;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Validate;
@@ -10,7 +11,7 @@ use Livewire\Component;
 
 /**
  * «شاركنا رأيك» on the home page: name, rating and text. The review is saved unapproved; it appears on the home
- * page only after the shop approves it (web admin, a later step). Nothing is sent anywhere from here.
+ * page only after the shop approves it (web admin, a later step). The team's app gets a push.
  */
 class ReviewForm extends Component
 {
@@ -37,7 +38,7 @@ class ReviewForm extends Component
         }
         RateLimiter::hit($key, 3600);
 
-        Review::create([
+        $review = Review::create([
             'name' => trim($this->name),
             'rating' => $this->rating,
             'text' => trim($this->text),
@@ -45,6 +46,7 @@ class ReviewForm extends Component
             'approved' => false,
             'locale' => app()->getLocale(),
         ]);
+        StaffPush::newReview($review);
 
         $this->reset('name', 'rating', 'text');
         $this->sent = true;

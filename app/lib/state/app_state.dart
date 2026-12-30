@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +13,7 @@ import '../services/push.dart';
 /// Everything the screens share: the signed-in account, the language, the live orders (polled every few seconds,
 /// refreshed at once on a push) and the alarm.
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
-  AppState({required this.navigatorKey, ApiClient? api, this.bookingRing = const Duration(seconds: 8)}) : api = api ?? ApiClient();
+  AppState({required this.navigatorKey, ApiClient? api}) : api = api ?? ApiClient();
 
   final GlobalKey<NavigatorState> navigatorKey;
   final ApiClient api;
@@ -38,15 +37,16 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   /// The same for a booking's notification.
   String? openBookingRequest;
 
-  /// A new booking rings for a few seconds while the app is open; orders keep ringing until accepted.
-  final Duration bookingRing;
-  Timer? _bookingRing;
+  /// The same for a review's or a message's: 'reviews' or 'messages'.
+  String? openToolRequest;
 
   Timer? _timer;
   bool _refreshing = false;
+  bool _seeing = false;
 
   bool get signedIn => user != null;
   int get pendingCount => live?.pending.length ?? 0;
+  int unseen(String section) => live?.unseen[section] ?? 0;
   int get bookingsWaiting => live?.bookingsWaiting ?? 0;
 
   Future<void> boot() async {
@@ -58,9 +58,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await push.init(
       locale: locale,
       onMessage: (_) => refreshLive(),
-      onOpen: (RemoteMessage message) {
-        openOrderRequest = message.data['order'];
-        openBookingRequest = message.data['booking'];
+      onOpen: (data) {
+        openOrderRequest = data['order'];
+        openBookingRequest = data['booking'];
+        openToolRequest = switch (data['type']) {
+          'new_review' => 'reviews',
+          'new_message' => 'messages',
+          _ => null,
+        };
         refreshLive();
       },
     );
@@ -136,8 +141,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _clearSession() async {
     _timer?.cancel();
-    _bookingRing?.cancel();
-    _bookingRing = null;
     await alarm.update(shouldRing: false);
     await _storage.delete(key: 'token');
     api.token = null;
@@ -159,9 +162,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final data = await api.live();
       if (live == null || live!.pollSeconds != data.pollSeconds) _startPolling(data.pollSeconds);
-      final before = live?.bookingsWaiting;
       live = data;
-      if (before != null && bookingsWaiting > before) _ringForBooking();
       final wasOwner = user?.isOwner ?? false;
       if (data.user != null) user = data.user;
       if (wasOwner && !(user?.isOwner ?? false)) {
@@ -187,14 +188,23 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Whether the in-app alarm should be ringing now.
-  bool get shouldRing => pendingCount > 0 || _bookingRing != null;
+  bool get shouldRing => pendingCount > 0;
 
-  void _ringForBooking() {
-    _bookingRing?.cancel();
-    _bookingRing = Timer(bookingRing, () {
-      _bookingRing = null;
-      unawaited(alarm.update(shouldRing: shouldRing));
-    });
+  /// Called by a section while it is on the screen: its number goes back to zero, here and on the account's other
+  /// phones. Not while the phone is locked or another app is in front.
+  Future<void> seen(String section) async {
+    final front = WidgetsBinding.instance.lifecycleState;
+    if (unseen(section) == 0 || _seeing || (front != null && front != AppLifecycleState.resumed)) return;
+    _seeing = true;
+    try {
+      await api.markSeen(section);
+      live?.unseen[section] = 0;
+      notifyListeners();
+    } on ApiException {
+      // The next refresh tries again
+    } finally {
+      _seeing = false;
+    }
   }
 
   /// Runs one order button. Returns null on success, or the message to show (a 409 shows the fresh state).
@@ -245,7 +255,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    _bookingRing?.cancel();
     alarm.dispose();
     super.dispose();
   }

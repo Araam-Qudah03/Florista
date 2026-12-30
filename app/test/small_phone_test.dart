@@ -236,7 +236,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a new booking rings for a few seconds, an order until it is accepted', (tester) async {
+  testWidgets('an order rings until it is accepted, a booking never does', (tester) async {
     var waiting = 0;
     var pending = <Object>[];
     final site = FakeSite(
@@ -246,7 +246,6 @@ void main() {
         AppState(
             navigatorKey: GlobalKey(),
             api: ApiClient(adapter: site),
-            bookingRing: const Duration(milliseconds: 400),
           )
           ..user = account(Can.all)
           ..live = LiveData.fromJson({'bookings_waiting': 0});
@@ -262,9 +261,8 @@ void main() {
 
     waiting = 1;
     await refresh();
-    expect(state.shouldRing, isTrue);
-    await refresh(500);
-    expect(state.shouldRing, isFalse, reason: 'the same request does not ring again');
+    expect(state.unseen('bookings'), 1);
+    expect(state.shouldRing, isFalse);
 
     pending = [orderJson(1, 'pending')];
     await refresh(500);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
+import '../../widgets/common.dart';
 import '../admin_panel_screen.dart';
 import '../admin_tab.dart';
 import 'accounts_screen.dart';
@@ -27,12 +28,14 @@ class AdminDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = AppScope.of(context).user;
+    final state = AppScope.of(context);
+    final user = state.user;
 
     Widget item(IconData icon, String title, WidgetBuilder screen) => ListTile(
       minTileHeight: 54,
       leading: Icon(icon, color: Brand.rose),
       title: Text(tr(context, title), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+      trailing: state.unseen(title) > 0 ? Chip2('${state.unseen(title)}', color: Brand.rose, filled: true) : null,
       onTap: () {
         final navigator = Navigator.of(context);
         navigator.pop();

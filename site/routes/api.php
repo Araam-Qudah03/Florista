@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\ProductImageController;
 use App\Http\Controllers\Api\V1\ReceivingController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SalesController;
+use App\Http\Controllers\Api\V1\SeenController;
 use App\Http\Controllers\Api\V1\ShopStatusController;
 use App\Http\Controllers\Api\V1\WaiterCallController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('api.locale')->group(function (
             ->middleware(['owner', 'throttle:30,1,login-link:'])->name('admin.login-link');
 
         Route::get('/live', LiveController::class)->name('live');
+        Route::post('/seen', SeenController::class)->name('seen');
 
         Route::middleware('permission:orders.view')->group(function (): void {
             Route::get('/orders/today', [OrderController::class, 'today'])->name('orders.today');

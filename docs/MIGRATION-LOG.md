@@ -4656,3 +4656,23 @@ Then, in answer to questions about the values:
 
 ### For the next shop's migration
 - Order ratings are a platform feature: build them with the order page. Check every colour on the dark theme.
+
+## Step: Notifications with a message sound and unopened numbers (2026-12-30)
+
+### Prompts (copied in full)
+
+> ممتاز ويوصلني اشعار ع الابلكيشين امه في تقييم
+
+> التبوبيبات يلي داخل الابلكيشين يلي بيوصلهم اشعار يوصل بصوت مسج عادي وغير هيك يظهر ع التبويب رقم بعدد الاشعارات يلي مش مفتوحه
+
+### What was produced (decision: BRIEF 8.42)
+- Site: pushes `new_review` and `new_message`; `new_booking` moved to the quiet channel; `App\Shop\Unseen`, `users.seen`, `unseen` in `GET /live` and `POST /seen`.
+- App 1.4.4: the channel `florista_updates`, a notification while the app is open too, and the numbers on the tabs, tools and side menu.
+
+### Problems and fixes
+- Android shows no notification while the app is open: the app shows these itself. Orders have the in-app alarm there.
+- A channel's sound cannot change later, so the quiet pushes have their own channel. App 1.4.3 does not know it and rings loudly for them: phones should be updated.
+- The tabs are all built at once (`IndexedStack`), so only the tab on the screen may clear its number.
+
+### For the next shop's migration
+- Create one channel for urgent pushes and one for the others from the first version of the app, with the numbers per account.

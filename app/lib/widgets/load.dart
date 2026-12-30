@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api/admin_models.dart';
 import '../api/api_client.dart';
 import '../l10n.dart';
+import '../state/app_state.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -39,6 +40,13 @@ class LoadProblem extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Tells the site that [section] is on the screen now, when something in it is new. Call it while building.
+void markSeen(BuildContext context, String section) {
+  final state = AppScope.of(context);
+  if (state.unseen(section) == 0 || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+  WidgetsBinding.instance.addPostFrameCallback((_) => state.seen(section));
 }
 
 /// A list that loads page by page. [load] fetches one page; pulling down starts again. Change the key to change the

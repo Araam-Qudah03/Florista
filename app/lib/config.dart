@@ -11,5 +11,8 @@ class AppConfig {
   static const channelId = 'florista_orders';
   static const channelSound = 'florista_alarm';
 
-  static const appVersion = '1.4.3';
+  /// Bookings, reviews and messages: the phone's usual message sound.
+  static const updatesChannelId = 'florista_updates';
+
+  static const appVersion = '1.4.4';
 }

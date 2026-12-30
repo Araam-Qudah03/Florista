@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\ContactMessage;
+use App\Shop\Push\StaffPush;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Validate;
@@ -43,7 +44,7 @@ class ContactForm extends Component
         }
         RateLimiter::hit($key, 3600);
 
-        ContactMessage::create([
+        $message = ContactMessage::create([
             'first_name' => $this->firstName,
             'last_name' => $this->lastName,
             'phone' => $this->phone ?: null,
@@ -51,6 +52,7 @@ class ContactForm extends Component
             'message' => $this->message,
             'locale' => app()->getLocale(),
         ]);
+        StaffPush::newMessage($message);
 
         $this->reset('firstName', 'lastName', 'phone', 'email', 'message');
         $this->sent = true;

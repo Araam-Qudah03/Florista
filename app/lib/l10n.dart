@@ -110,6 +110,7 @@ const _strings = <String, Map<String, String>>{
     'en': 'Notifications are off for this app. Turn them on in the phone settings to get orders while it is locked.',
   },
   'channel_name': {'ar': 'طلبات أزهار فلوريستا', 'en': 'Florista Flowers orders'},
+  'channel_updates': {'ar': 'الحجوزات والتقييمات والرسائل', 'en': 'Bookings, reviews and messages'},
   'channel_desc': {'ar': 'طلبات جديدة واستدعاءات الجرسون، بصوت عالٍ', 'en': 'New orders and waiter calls, loud'},
   'error': {'ar': 'حدث خطأ', 'en': 'Something went wrong'},
   'admin_panel': {'ar': 'لوحة الإدارة', 'en': 'Admin panel'},

@@ -54,6 +54,8 @@ return [
         'credentials' => env('FIREBASE_CREDENTIALS'),
         'android_channel' => 'florista_orders',
         'sound' => 'florista_alarm',
+        // Bookings, reviews and messages: the phone's usual message sound, not the orders' alarm
+        'quiet_channel' => 'florista_updates',
     ],
 
 ];

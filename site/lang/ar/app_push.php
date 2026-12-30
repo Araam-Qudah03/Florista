@@ -12,6 +12,12 @@ return [
         'title' => 'حجز موعد جديد',
         'body' => ':product · :when · :name',
     ],
+    'new_review' => [
+        'title' => 'تقييم جديد :stars',
+    ],
+    'new_message' => [
+        'title' => 'رسالة جديدة من زبون',
+    ],
     'waiter_call' => [
         'title' => 'استدعاء الجرسون',
     ],

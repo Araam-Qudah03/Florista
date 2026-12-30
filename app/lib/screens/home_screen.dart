@@ -5,6 +5,7 @@ import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/load.dart';
 import '../widgets/order_card.dart';
 import '../widgets/shop_status.dart';
 import '../api/admin_models.dart';
@@ -53,6 +54,16 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => BookingScreen(reference: booking)));
       });
     }
+    final tool = state.openToolRequest;
+    if (tool != null) {
+      state.openToolRequest = null;
+      final screen = state.user == null ? null : AdminTab.tools(state.user!).where((t) => t.title == tool).firstOrNull?.screen;
+      if (screen != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.push(context, MaterialPageRoute(builder: screen));
+        });
+      }
+    }
     if (reference != null) {
       state.openOrderRequest = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,8 +98,8 @@ class _HomeScreenState extends State<HomeScreen> {
           body: const BookingsTab(),
           button: NavigationDestination(
             icon: Badge(
-              isLabelVisible: state.bookingsWaiting > 0,
-              label: Text('${state.bookingsWaiting}'),
+              isLabelVisible: state.unseen('bookings') > 0,
+              label: Text('${state.unseen('bookings')}'),
               child: const Icon(Icons.event_outlined),
             ),
             label: tr(context, 'tab_bookings'),
@@ -99,8 +110,8 @@ class _HomeScreenState extends State<HomeScreen> {
           body: const AdminTab(),
           button: NavigationDestination(
             icon: Badge(
-              isLabelVisible: (state.live?.messagesNew ?? 0) > 0,
-              label: Text('${state.live?.messagesNew ?? 0}'),
+              isLabelVisible: AdminTab.unseen(state) > 0,
+              label: Text('${AdminTab.unseen(state)}'),
               child: const Icon(Icons.admin_panel_settings_outlined),
             ),
             label: tr(context, 'tab_admin'),
@@ -109,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
     };
     final names = tabs.keys.toList();
     final selected = names.contains(_tab) ? names.indexOf(_tab) : 0;
+    if (names.isNotEmpty && names[selected] == 'bookings') markSeen(context, 'bookings');
 
     return Scaffold(
       drawer: (user?.isOwner ?? false) ? const AdminDrawer() : null,

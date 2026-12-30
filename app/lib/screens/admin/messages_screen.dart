@@ -19,29 +19,46 @@ class MessagesScreen extends StatefulWidget {
 
 class _MessagesScreenState extends State<MessagesScreen> {
   String? _status;
+  int _unseen = 0;
+  int _version = 0;
+  bool _opened = false;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr(context, 'messages'))),
-    body: Column(
-      children: [
-        FilterChips(
-          options: {null: tr(context, 'state_all'), 'new': tr(context, 'msg_new'), 'replied': tr(context, 'msg_replied')},
-          selected: _status,
-          onChanged: (value) => setState(() => _status = value),
-        ),
-        Expanded(
-          child: PagedList<ContactMessage>(
-            key: ValueKey(_status),
-            load: (page) => AppScope.read(context).api.messages(status: _status, page: page),
-            empty: tr(context, 'msg_none'),
-            row: (context, message, replace, reload) =>
-                _MessageCard(message, key: ValueKey(message.id), onChanged: replace, onDeleted: reload),
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Something new while the list is open loads it again; the first load has what was new before
+    final unseen = AppScope.of(context).unseen('messages');
+    if (_opened && unseen > _unseen) _version++;
+    _opened = true;
+    _unseen = unseen;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    markSeen(context, 'messages');
+
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'messages'))),
+      body: Column(
+        children: [
+          FilterChips(
+            options: {null: tr(context, 'state_all'), 'new': tr(context, 'msg_new'), 'replied': tr(context, 'msg_replied')},
+            selected: _status,
+            onChanged: (value) => setState(() => _status = value),
           ),
-        ),
-      ],
-    ),
-  );
+          Expanded(
+            child: PagedList<ContactMessage>(
+              key: ValueKey((_status, _version)),
+              load: (page) => AppScope.read(context).api.messages(status: _status, page: page),
+              empty: tr(context, 'msg_none'),
+              row: (context, message, replace, reload) =>
+                  _MessageCard(message, key: ValueKey(message.id), onChanged: replace, onDeleted: reload),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _MessageCard extends StatefulWidget {

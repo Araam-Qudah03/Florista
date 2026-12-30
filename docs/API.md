@@ -84,6 +84,7 @@ A push for a new order triggers an early refresh.
   "working": [ {Order} ],
   "bookings_waiting": 1,
   "messages_new": 2,
+  "unseen": { "bookings": 1, "reviews": 2, "messages": 0 },
   "waiter_calls": [ {WaiterCall} ],
   "poll_seconds": 2,
   "server_time": "2026-12-23T18:42:05+03:00"
@@ -92,6 +93,8 @@ A push for a new order triggers an early refresh.
 
 `bookings_waiting` is the number of booking requests nobody answered yet (0 without `orders.view`). It is not part of
 the orders or their alarm. `messages_new` counts the contact page messages nobody read yet (0 without `messages.manage`).
+`unseen` counts what arrived in each section since this account last opened it and nobody answered yet (0 without the
+section's permission). `POST /seen` with `{ "section": "bookings" | "reviews" | "messages" }` sets its number to zero → `204`.
 
 `shop_status` is the shop status (see "Shop status" below). `receiving` stays for apps installed before it.
 
@@ -503,11 +506,14 @@ and has `orders.view`, after the customer's response:
 |---|---|---|---|
 | `new_order` | An order is placed (any channel) | `order` (reference), `number` | "طلب جديد #1009", then the place · customer · total |
 | `new_booking` | A customer sends a booking request | `booking` (reference) | "حجز موعد جديد", then the product · time · name |
+| `new_review` | A customer rates an order or sends a review; only to accounts with `reviews.manage` | `review` (id) | "تقييم جديد ★★★★★", then the name and text |
+| `new_message` | A customer sends the contact form; only to accounts with `messages.manage` | `message` (id) | "رسالة جديدة من زبون", then the name and text |
 | `waiter_call` | A table asks for the waiter | `call` (id) | "استدعاء الجرسون", then the table and note |
 
-Texts follow the account's language. On Android each push is high priority on the channel `florista_orders`
+Texts follow the account's language. On Android an order or a waiter call is high priority on the channel `florista_orders`
 with the sound `florista_alarm` (`res/raw/florista_alarm`), so it rings with the app closed and the phone locked.
-The app creates that channel on first start. A token that Firebase reports as unregistered is deleted.
+The others use the channel `florista_updates` with the phone's usual message sound.
+The app creates both channels on first start. A token that Firebase reports as unregistered is deleted.
 The server reads the service-account file from `FIREBASE_CREDENTIALS` in `.env` (an absolute path, kept outside
 the project folder); when it is empty, no pushes are sent and everything else works.
 

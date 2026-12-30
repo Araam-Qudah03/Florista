@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Review;
 use App\Shop\CustomerSession;
+use App\Shop\Push\StaffPush;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
@@ -34,7 +35,7 @@ class OrderReview extends Component
         ], ['rating.required' => __('orders.rate_pick')], ['rating' => __('shop.rv_rating'), 'text' => __('shop.rv_text')]);
 
         // A second press or a second tab changes nothing
-        Review::createOrFirst(['order_id' => $this->order->id], [
+        $review = Review::createOrFirst(['order_id' => $this->order->id], [
             'name' => Str::limit(Str::before(trim($this->order->customer_name), ' '), 40, ''),
             'rating' => (int) $this->rating,
             'text' => trim($this->text),
@@ -42,6 +43,10 @@ class OrderReview extends Component
             'approved' => false,
             'locale' => app()->getLocale(),
         ]);
+
+        if ($review->wasRecentlyCreated) {
+            StaffPush::newReview($review);
+        }
     }
 
     public function render(): View
