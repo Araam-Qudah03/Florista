@@ -34,7 +34,7 @@ class DeliveryPricing
     }
 
     /**
-     * The area an address belongs to, with its delivery days.
+     * The area an address belongs to.
      *
      * @param  array{km?: float|int|string, lat?: float, lng?: float}  $address
      * @return array<string, mixed>|null

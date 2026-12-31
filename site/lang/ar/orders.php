@@ -46,6 +46,7 @@ return [
     'reference' => 'رمز الطلب',
     'prep' => 'وقت التحضير المتوقع',
     'arrival' => 'الوقت المتوقع للوصول',
+    'arrival_shop' => 'يحدد المحل موعد الوصول ويظهر لك هنا.',
     'arrival_today' => 'اليوم',
     'arrival_between' => 'بين :from و :to',
     'arrival_day' => ':day، :time',

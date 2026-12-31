@@ -95,7 +95,8 @@ class StatusChange {
   final String? reason;
 }
 
-/// The delivery time told to the customer: a range until the shop accepts the order, then a time of day.
+/// The delivery time told to the customer: for fast delivery a range until the shop accepts the
+/// order, then a time of day; for normal delivery the day the team set.
 class DeliveryTime {
   DeliveryTime.fromJson(Map<String, dynamic> json)
     : express = json['express'] == true,
@@ -110,14 +111,14 @@ class DeliveryTime {
   /// Fast or normal delivery, as the customer picked it; null from an older site.
   final String? type;
 
-  /// Null once the order is finished.
+  /// Null once the order is finished, and for a normal delivery without a day yet.
   final String? label;
   final bool late;
 
   /// The site's estimate for the order.
   final int? minutesTo;
 
-  /// Null until the shop accepts the order.
+  /// Null until there is an arrival to tell.
   final DateTime? dueTo;
 }
 

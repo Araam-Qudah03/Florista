@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
  *
  * - fast: only while the owner has it on, inside the shop's own area (express.area) and up to express.max_km by road.
  *   It has its own prices from kilometre to kilometre, and the time the owner wrote.
- * - normal: by area (DeliveryPricing::rowFor). It is told as a day, never as a time: the next delivery day of the area.
+ * - normal: by area (DeliveryPricing::rowFor). It has a price only: the shop decides the day with each order.
  *
  * Checkout shows this and PlaceOrder asks again, so a price or a condition is never taken from the browser.
  */
@@ -23,14 +23,12 @@ final readonly class DeliveryQuote
     /**
      * @param  string|null  $problem  why this kind is not available, for the customer; null when it is
      * @param  array{int, int}|null  $minutes  the earliest and the latest arrival, from the moment the shop accepts
-     * @param  array{Carbon, Carbon}|null  $window  the day of a normal delivery
      */
     private function __construct(
         public string $type,
         public ?float $fee = null,
         public ?string $problem = null,
         public ?array $minutes = null,
-        public ?array $window = null,
     ) {}
 
     /**
@@ -48,7 +46,7 @@ final readonly class DeliveryQuote
      */
     public static function for(string $type, array $address, int $prepMinutes = 0): self
     {
-        return $type === self::FAST ? self::fast($address, $prepMinutes) : self::normal($address, $prepMinutes);
+        return $type === self::FAST ? self::fast($address, $prepMinutes) : self::normal($address);
     }
 
     public function available(): bool
@@ -57,15 +55,11 @@ final readonly class DeliveryQuote
     }
 
     /**
-     * When it arrives, in words: a length of time for fast delivery, the day for normal delivery.
+     * When it arrives, in words. Null for normal delivery: the shop tells the day once it has the order.
      */
-    public function arrival(?string $locale = null): string
+    public function arrival(?string $locale = null): ?string
     {
-        return match (true) {
-            $this->window !== null => self::dayLabel($this->window[1], $locale),
-            $this->minutes !== null => DeliveryEstimate::label(...$this->minutes, locale: $locale),
-            default => '—',
-        };
+        return $this->minutes ? DeliveryEstimate::label(...$this->minutes, locale: $locale) : null;
     }
 
     /**
@@ -113,7 +107,7 @@ final readonly class DeliveryQuote
             : new self(self::FAST, (float) $band['fee'], minutes: DeliveryEstimate::fast($prepMinutes));
     }
 
-    private static function normal(array $address, int $prepMinutes): self
+    private static function normal(array $address): self
     {
         $row = app(DeliveryPricing::class)->rowFor($address);
 
@@ -121,23 +115,6 @@ final readonly class DeliveryQuote
             return new self(self::NORMAL, problem: __('checkout.out_range'));
         }
 
-        return new self(self::NORMAL, (float) $row['fee'], window: self::nextDay($row['days'] ?? [], $prepMinutes));
-    }
-
-    /**
-     * The next delivery day of an area, from the moment the order is prepared. Today counts.
-     *
-     * @param  list<int>  $days  0 = Sunday; none = every day
-     * @return array{Carbon, Carbon}
-     */
-    private static function nextDay(array $days, int $prepMinutes): array
-    {
-        $day = now()->addMinutes($prepMinutes);
-
-        while ($days !== [] && ! in_array($day->dayOfWeek, $days, true)) {
-            $day = $day->addDay()->startOfDay();
-        }
-
-        return [$day, $day->copy()->endOfDay()->startOfSecond()];
+        return new self(self::NORMAL, (float) $row['fee']);
     }
 }

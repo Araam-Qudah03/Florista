@@ -238,21 +238,36 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a normal delivery is accepted without a time: the customer is told the day', (tester) async {
+  testWidgets('a normal delivery is accepted with the day the team chose, or without one; it can be changed later', (tester) async {
+    final next = DateUtils.addDaysToDate(DateTime.now(), 1);
+    final tomorrow = next.toIso8601String().substring(0, 10);
     final site = FakeSite(
       (request) => switch (request.path) {
         '/live' => (200, {'receiving': true, 'pending': [], 'working': [], 'waiter_calls': []}),
         _ => (200, {'data': {...orderJson(10011, 'processing'), 'delivery': normalDay}}),
       },
     );
-    final order = Order.fromJson({...orderJson(10012, 'pending'), 'delivery': normalDay});
+    final order = Order.fromJson({...orderJson(10012, 'pending'), 'delivery': {...normalDay, 'label': null, 'due_from': null, 'due_to': null}});
     final live = LiveData.fromJson({'receiving': true, 'pending': [], 'working': [], 'waiter_calls': []});
     (await show(tester, site, account([Can.ordersView, Can.ordersStatus]), Scaffold(body: OrderCard(order)))).live = live;
-    expect(find.textContaining('الخميس 14 يناير 2027'), findsOneWidget);
+    expect(find.textContaining('الوصول:'), findsNothing);
 
     await tester.tap(find.text('اقبل الطلب'));
+    await tester.pumpAndSettle();
+    // No day is picked for the team, so the button waits
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'اقبل الطلب').last).onPressed, isNull);
+    await tester.tap(find.text('غداً'));
+    await tester.pump();
+    await tester.tap(find.text('اقبل الطلب').last);
     await settle(tester, () => site.sent('POST', '/orders/R10012/accept').isNotEmpty);
-    expect(site.sent('POST', '/orders/R10012/accept').single.data, isEmpty);
+    expect(site.sent('POST', '/orders/R10012/accept').single.data, {'arrival_date': tomorrow});
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اقبل الطلب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اقبل وحدد اليوم لاحقاً'));
+    await settle(tester, () => site.sent('POST', '/orders/R10012/accept').length == 2);
+    expect(site.sent('POST', '/orders/R10012/accept').last.data, isEmpty);
 
     await tester.pumpWidget(const SizedBox());
     final state = await show(tester, site, account([Can.ordersView, Can.ordersStatus]), const OrderScreen(reference: 'R10011'));
@@ -260,6 +275,13 @@ void main() {
     await tester.runAsync(state.refreshLive);
     await settle(tester, () => shown(find.textContaining('الخميس 14 يناير 2027')));
     expect(find.text('غيّر وقت الوصول'), findsNothing);
+    await tester.tap(find.text('غيّر يوم الوصول'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('غداً'));
+    await tester.pump();
+    await tester.tap(find.text('حفظ'));
+    await settle(tester, () => site.sent('PUT', '/orders/R10011/arrival').isNotEmpty);
+    expect(site.sent('PUT', '/orders/R10011/arrival').single.data, {'date': tomorrow});
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpWidget(const SizedBox());
   });

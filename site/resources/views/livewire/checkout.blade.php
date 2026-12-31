@@ -51,7 +51,7 @@
               @if (in_array('delivery', $methods, true))
               <label class="rcard"><input type="radio" name="method" value="delivery" wire:model.live="method"><span class="rc-t"><b>{{ __('checkout.delivery') }}</b><small>
                 @if ($savedAddress && $totals['blocked']) {{ $totals['blocked'] }}
-                @elseif ($savedAddress && $channel === 'delivery') {{ __('checkout.arrives_in', ['range' => $totals['eta']]) }}
+                @elseif ($savedAddress && $channel === 'delivery') {{ $deliveryType === 'fast' ? __('checkout.arrives_in', ['range' => $totals['eta']]) : __('checkout.normal_when') }}
                 @else {{ __('checkout.delivery_l') }}
                 @endif
               </small></span></label>
@@ -74,11 +74,12 @@
                 </button>
                 <h2 class="co-h2">{{ __('checkout.type_h') }}</h2>
                 @foreach ($types as $type)
-                  {{-- A price shows only for the kind the customer picked, once the place is known --}}
-                  @php($quote = $deliveryType === $type ? ($quotes[$type] ?? null) : null)
-                  <label class="rcard" wire:key="type-{{ $type }}"><input type="radio" name="deliveryType" value="{{ $type }}" wire:model.live="deliveryType"><span class="rc-t"><b>@if ($type === 'fast')<span aria-hidden="true">⚡</span> @endif{{ __('checkout.'.$type) }}</b><small>
+                  {{-- A price shows only for the kind the customer picked, once the place is known. A refused fast delivery keeps its message and cannot be pressed again --}}
+                  @php($refused = $type === 'fast' && $fastRefused)
+                  @php($quote = $deliveryType === $type || $refused ? ($quotes[$type] ?? null) : null)
+                  <label @class(['rcard', 'off' => $refused]) wire:key="type-{{ $type }}"><input type="radio" name="deliveryType" value="{{ $type }}" wire:model.live="deliveryType" @disabled($refused)><span class="rc-t"><b>@if ($type === 'fast')<span aria-hidden="true">⚡</span> @endif{{ __('checkout.'.$type) }}</b><small>
                     @if ($quote?->problem) <span class="blocked">{{ $quote->problem }}</span>
-                    @elseif ($quote) {{ __('checkout.arrives_in', ['range' => $quote->arrival()]) }}
+                    @elseif ($quote) {{ $quote->arrival() ? __('checkout.arrives_in', ['range' => $quote->arrival()]) : __('checkout.normal_when') }}
                     @else {{ __($savedAddress ? 'checkout.type_tap' : 'checkout.delivery_l') }}
                     @endif
                   </small></span>@if ($quote?->available())<span class="x">{{ $money($quote->fee) }}</span>@endif</label>
@@ -247,7 +248,7 @@
       @if ($mapOn ? $point : config('shop.delivery.demo_distance'))
         <p class="hint" @if ($mapOn) wire:loading.remove wire:target="setPoint" @endif>
           @php($quote = $this->draftQuote())
-          {{ __('checkout.'.$quote->type) }}: @if ($quote->available())<b>{{ $money($quote->fee) }}</b> — <b>{{ $quote->arrival() }}</b>@else <span class="blocked">{{ $quote->problem }}</span>@endif
+          {{ __('checkout.'.$quote->type) }}: @if ($quote->available())<b>{{ $money($quote->fee) }}</b>@if ($quote->arrival()) — <b>{{ $quote->arrival() }}</b>@endif @else <span class="blocked">{{ $quote->problem }}</span>@endif
         </p>
       @endif
       @error('point') <p class="field-err" role="alert">{{ $message }}</p> @enderror

@@ -6,7 +6,6 @@ use App\Shop\AreaFinder;
 use App\Shop\DeliveryPricing;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
@@ -21,7 +20,7 @@ use Filament\Support\Icons\Heroicon;
 /**
  * Everything about delivery (App\Shop\DeliveryQuote): the default preparation time; fast delivery with its switch,
  * area, distance, time and prices from kilometre to kilometre; normal delivery by area and, for other addresses, by
- * driving-distance band (admin-audit.md "Delivery pricing"), each with its days and hours; the store location the
+ * driving-distance band (admin-audit.md "Delivery pricing"), each with its price; the store location the
  * distance starts from; pickup on or off.
  */
 class DeliverySettings extends SettingsPage
@@ -109,8 +108,6 @@ class DeliverySettings extends SettingsPage
                         $radius('radius_km'),
                         Hidden::make('lat'),
                         Hidden::make('lng'),
-                        CheckboxList::make('days')->label(__('admin.settings.days'))->helperText(__('admin.settings.days_help'))
-                            ->options(__('booking.weekdays'))->columns(['default' => 2, 'sm' => 4, 'lg' => 7])->columnSpanFull(),
                     ]),
             ]),
             Section::make(__('admin.settings.origin'))->description(__('admin.settings.origin_help'))->columns(2)->schema([
@@ -212,18 +209,6 @@ class DeliverySettings extends SettingsPage
     }
 
     /**
-     * The delivery days of an area; every day is the same as none picked.
-     *
-     * @return array{days?: list<int>}
-     */
-    private static function keptDays(array $row): array
-    {
-        $days = collect($row['days'] ?? [])->map(fn (mixed $day): int => (int) $day)->filter(fn (int $day): bool => $day >= 0 && $day <= 6)->unique()->sort()->values()->all();
-
-        return in_array(count($days), [0, 7], true) ? [] : ['days' => $days];
-    }
-
-    /**
      * An area as it is kept: its name, its place on the map and its size.
      *
      * @return array<string, mixed>
@@ -247,7 +232,6 @@ class DeliverySettings extends SettingsPage
             ->map(fn (array $zone): array => [
                 ...self::place($zone),
                 'fee' => round((float) $zone['fee'], 2),
-                ...self::keptDays($zone),
             ])
             ->values()
             ->all();

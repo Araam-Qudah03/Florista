@@ -580,3 +580,10 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - The admin account alone gets it, because only it sets prices. It uses the phone's message sound, not the orders' alarm.
 - The place is told by its name when the customer picked it from the search, otherwise by its distance from the shop: finding a name for any pin needs a Google service that is not in use here.
 - Once per customer and place in 6 hours, and at most 5 places an hour per customer.
+
+### 8.53 The shop sets the day of a normal delivery, and a refused fast delivery is locked (2026-12-31, Baianati)
+- From: the site told the customer the day of a normal delivery ("today", or the next delivery day of the area). To: the customer sees the price only, and that the shop tells the day once it has the order. The team picks the day while accepting the order in the app, or later, and can change it; the customer sees it on the order's page. No day is picked for the team beforehand, and it does not change by itself when the driver leaves.
+- From: delivery days per area in the settings. To: removed, because nothing is calculated from them any more. Replaces the days of 8.44 and 8.51.
+- From: a customer outside the condition could pick fast delivery again and again. To: the first press shows "not available for your location, pick normal delivery", and then fast delivery is locked for that address. A new address starts again.
+- The web live screen still accepts an order without asking for the day; the day is set in the app. Older app builds keep working: the order is accepted without a day.
+- Fast delivery is unchanged: its price and time by the owner's settings, and the team can set the time.

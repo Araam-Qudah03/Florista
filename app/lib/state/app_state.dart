@@ -226,8 +226,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<String?> accept(Order order, {int? arrivalMinutes}) =>
-      act(order, () => api.accept(order.reference, arrivalMinutes: arrivalMinutes));
+  Future<String?> accept(Order order, {int? arrivalMinutes, String? arrivalDate}) =>
+      act(order, () => api.accept(order.reference, arrivalMinutes: arrivalMinutes, arrivalDate: arrivalDate));
+
+  Future<String?> setArrivalDay(Order order, String date) => act(order, () => api.setArrivalDay(order.reference, date));
 
   Future<String?> setArrival(Order order, int minutes) => act(order, () => api.setArrival(order.reference, minutes));
 

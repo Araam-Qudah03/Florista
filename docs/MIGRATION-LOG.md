@@ -4844,3 +4844,20 @@ Added while it was being built:
 
 ### For the next shop's migration
 - When a rule leaves some customers out, tell the shop about them instead of only refusing them.
+
+## Step: The shop sets the day of a normal delivery, a refused fast delivery is locked, app 1.4.8 (2026-12-31)
+
+### Prompt (copied in full)
+
+> كلود ما أنا تمام هيك تمام. بس لما أضغط عليه تمام التوصيل السريع، لما أكبس عليه ويكون مش التوصيل مش ضمنه خلاص بصح بتطلع لي قائمة إنه تمام التوصيل السريع غير متاح، أختار التوصيل العادي. لما أرجع أكبس عليه ما أقدر أكبس عليه خلاص، يعني اللي طالع له اللي ما بقدر يوصل توصيل سريع ما بقدر يكبس عليه. التوصيل العادي ما بدي انت تحدد لي صلاحية الوصول المتوقع اليوم، انت مالكيش دخل تحدد صلاحية، هاي بتطلع اشعار للادمن، الادمن هو بيحدد متى ممكن يوصل، انت بس عليك تحدد السعر، وحتى السعر مش انت تحدده، كله بوصل اشعار للادمن بس.
+
+### What was produced (decision: BRIEF 8.53)
+- Checkout: fast delivery locks after its message; normal delivery shows a price and no day.
+- API: `arrival_date` when accepting and `date` on the arrival call (docs/API.md). App 1.4.8: a sheet that asks for the day.
+- The user guide has the new step and pictures, without the delivery days of an area.
+
+### Problems and fixes
+- An order without an estimate had no delivery part in the API, so the app could not tell it was a delivery. Every home delivery has one now, with an empty label until there is a day.
+
+### For the next shop's migration
+- Do not promise a day or a time the shop has not given. Ask first who decides it.

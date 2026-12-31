@@ -212,11 +212,15 @@ Every order since midnight (shop time), newest first, all statuses, for the "Tod
 
 ### POST /orders/{order}/accept
 
+Body optional, for a normal delivery: `{ "arrival_date": "2027-01-14" }`, the day the team chose, today or later (from app 1.4.8).
 Body optional: `{ "arrival_minutes": 45 }` (5–1440), the arrival time the team chose for a fast delivery, counted from now;
 without it the site's own estimate is used. Moves `pending` → `confirmed` and records who did it. `200`
 `{ "data": {Order} }`, or `409`.
 
 ### PUT /orders/{order}/arrival
+
+`{ "date": "2027-01-14" }` sets or changes the day of an accepted normal delivery. Every home delivery has `delivery`; its
+`label` is null until there is an arrival to tell.
 
 `{ "minutes": 60 }` (5–1440, from now). Changes the arrival time of an accepted fast delivery; needs `orders.status` and is
 written to the change log. `200` `{ "data": {Order} }`; `409` before the order is accepted, after it ends, or when it is

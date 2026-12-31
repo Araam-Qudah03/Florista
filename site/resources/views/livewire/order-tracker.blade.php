@@ -34,6 +34,11 @@
         @endif
       </small>
     </section>
+  @elseif ($o->awaitsArrivalDay())
+    <section class="trk-eta" role="status">
+      <p>{{ __('orders.arrival') }} — {{ $o->deliveryTypeLabel() }}</p>
+      <small>{{ __('orders.arrival_shop') }}</small>
+    </section>
   @endif
 
   @if ($o->status === OrderStatus::Completed)<livewire:order-review :order="$o" :key="'review-'.$o->id" />@endif

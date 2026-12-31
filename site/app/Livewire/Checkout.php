@@ -47,6 +47,10 @@ class Checkout extends Component
     /** The kind of home delivery the customer picked (DeliveryQuote) */
     public string $deliveryType = DeliveryQuote::NORMAL;
 
+    /** The customer tried fast delivery for this address: where it is refused, it cannot be picked again */
+    #[Locked]
+    public bool $fastTried = false;
+
     /** @var array{building: string, street: string, apartment: string, floor: string, directions: string, km: float|int|string} */
     public array $address = ['building' => '', 'street' => '', 'apartment' => '', 'floor' => '', 'directions' => '', 'km' => 4];
 
@@ -95,6 +99,7 @@ class Checkout extends Component
     {
         $this->method = $this->pickMethod(session('checkout.method'));
         $this->deliveryType = $this->pickType(session('checkout.delivery_type'));
+        $this->fastTried = (bool) session('checkout.fast_tried');
         $customer = CustomerSession::current();
         $this->customer = $customer ? ['name' => $customer->name, 'phone' => $customer->phone] : null;
         $this->savedAddress = session('checkout.address');
@@ -190,8 +195,9 @@ class Checkout extends Component
 
     public function updatedDeliveryType(string $value): void
     {
-        $this->deliveryType = $this->pickType($value);
-        session(['checkout.delivery_type' => $this->deliveryType]);
+        $this->deliveryType = $this->fastRefused() ? DeliveryQuote::NORMAL : $this->pickType($value);
+        $this->fastTried = $this->fastTried || $this->deliveryType === DeliveryQuote::FAST;
+        session(['checkout.delivery_type' => $this->deliveryType, 'checkout.fast_tried' => $this->fastTried]);
         $this->resetValidation('savedAddress');
     }
 
@@ -279,7 +285,8 @@ class Checkout extends Component
         $data = $mapOn ? [...$data, ...$this->point] : $data;
         $data['directions'] = (string) ($data['directions'] ?? '');
         $this->savedAddress = $data;
-        session(['checkout.address' => $data]);
+        $this->fastTried = $this->deliveryType === DeliveryQuote::FAST;
+        session(['checkout.address' => $data, 'checkout.fast_tried' => $this->fastTried]);
         $this->addressOpen = false;
     }
 
@@ -398,6 +405,14 @@ class Checkout extends Component
     }
 
     /**
+     * Fast delivery was tried for this address and does not reach it.
+     */
+    private function fastRefused(): bool
+    {
+        return $this->fastTried && $this->savedAddress && ! DeliveryQuote::for(DeliveryQuote::FAST, $this->savedAddress)->available();
+    }
+
+    /**
      * Each kind of delivery a customer can pick, priced and timed for an address.
      *
      * @param  array<string, mixed>  $address
@@ -444,7 +459,7 @@ class Checkout extends Component
         $eta = match (true) {
             $this->step === 1 => '—',
             $channel === 'delivery' && ! $quote => __('checkout.eta_need_addr'),
-            $channel === 'delivery' => $quote->arrival(),
+            $channel === 'delivery' => $quote->arrival() ?? ($quote->available() ? __('checkout.eta_shop') : '—'),
             default => $prep ? $prep.' '.__('shop.min') : '—',
         };
 
@@ -513,6 +528,7 @@ class Checkout extends Component
             'unit' => TableSession::current(),
             'quotes' => $this->savedAddress ? $this->quotes($this->savedAddress) : [],
             'types' => DeliveryQuote::types(),
+            'fastRefused' => $this->fastRefused(),
             'mapOn' => DrivingDistance::isOn(),
             'receiving' => ShopStatus::acceptsOrders(),
             'busyMinutes' => ShopStatus::extraMinutes(),

@@ -10,7 +10,6 @@ use App\Models\Order;
 use App\Models\SalesUnit;
 use App\Shop\Push\StaffPush;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -64,13 +63,11 @@ class PlaceOrder
         }
 
         $fee = $quote->fee ?? 0.0;
-        $window = $quote?->window;
-        // The day of a normal delivery is kept as its start and end; the minutes say how far they were when the order was placed
-        $estimate = $window ? array_map(fn (Carbon $at): int => (int) ceil(now()->diffInMinutes($at)), $window) : $quote?->minutes;
+        $estimate = $quote?->minutes;
         $subtotal = $this->cart->subtotal();
         $receiptPath = $receipt?->store('receipts', 'local');
 
-        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $prepMinutes, $quote, $window, $estimate, $reward, $pointsDiscount, $points): Order {
+        $order = DB::transaction(function () use ($customer, $channel, $payment, $address, $unit, $tableCode, $carType, $carColor, $notes, $receiptPath, $lines, $fee, $subtotal, $prepMinutes, $quote, $estimate, $reward, $pointsDiscount, $points): Order {
             $offer = ['points' => 0, 'discount' => 0.0, 'gift' => null, 'rule' => null];
             $left = null;
             if ($reward !== null) {
@@ -101,8 +98,6 @@ class PlaceOrder
                 'express' => $quote?->type === DeliveryQuote::FAST,
                 'delivery_from_minutes' => $estimate[0] ?? null,
                 'delivery_to_minutes' => $estimate[1] ?? null,
-                'delivery_due_from' => $window[0] ?? null,
-                'delivery_due_to' => $window[1] ?? null,
                 'car_type' => $channel === OrderChannel::Street ? $carType : null,
                 'car_color' => $channel === OrderChannel::Street ? $carColor : null,
                 'subtotal' => $subtotal,

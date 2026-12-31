@@ -45,6 +45,7 @@ return [
     'reference' => 'Order code',
     'prep' => 'Expected preparation time',
     'arrival' => 'Expected arrival',
+    'arrival_shop' => 'The shop will set the arrival day, and you will see it here.',
     'arrival_today' => 'Today',
     'arrival_between' => 'between :from and :to',
     'arrival_day' => ':day, :time',

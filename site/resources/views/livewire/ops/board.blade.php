@@ -90,6 +90,8 @@
             </p>
             @if ($arrival = $o->arrivalLabel())
               <p @class(['due', 'late' => $o->isLate()])>@if ($o->express)<span class="express">⚡ {{ __('admin.fast') }}</span>@else<span>{{ $o->deliveryTypeLabel() }}</span> —@endif {{ __('ops.arrival') }}: <b>{{ $arrival }}</b></p>
+            @elseif ($o->awaitsArrivalDay())
+              <p class="due">{{ $o->deliveryTypeLabel() }}</p>
             @endif
             <p class="pay">{{ $o->payment_method->label() }}@if ($o->payment_method === PaymentMethod::Cliq) · <span class="warn">{{ $o->payment_status->label() }}</span>@endif</p>
             <ul class="items">

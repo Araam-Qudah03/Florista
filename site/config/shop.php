@@ -59,9 +59,7 @@ return [
         | Normal delivery goes from area to area, set by the owner in the web admin (docs/BRIEF.md 8.23, 8.50). An address
         | whose pin is within radius_km of the area's centre pays the area's fee; one in no area is not delivered to.
         | The places come from Google Places; Amman is the city itself, without the towns around it.
-        |
-        | An area may have delivery days: days (0 = Sunday, empty = every day). Customers are told the day, never an hour
-        | (docs/BRIEF.md 8.51).
+        | The day of delivery is not here: the shop sets it with each order (docs/BRIEF.md 8.53).
         */
         'zones' => [
             ['name' => 'إربد', 'lat' => 32.556810, 'lng' => 35.846887, 'radius_km' => 16.5, 'fee' => 3.00],

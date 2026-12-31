@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Shop;
 
-use App\Enums\OrderStatus;
 use App\Filament\Pages\Settings\DeliverySettings;
 use App\Livewire\Checkout;
 use App\Livewire\OrderTracker;
@@ -35,7 +34,7 @@ class DeliveryTypesTest extends TestCase
 
     private function checkout(float $km): Testable
     {
-        session()->forget(['checkout.address', 'checkout.delivery_type']);
+        session()->forget(['checkout.address', 'checkout.delivery_type', 'checkout.fast_tried']);
         app(Cart::class)->add(Product::factory()->create(['price' => 50, 'prep_time_min' => 0])->id, 1);
         CustomerSession::signIn('Test Guest', '0791234567');
 
@@ -66,8 +65,15 @@ class DeliveryTypesTest extends TestCase
             ->call('placeOrder')->assertHasErrors('savedAddress');
         $this->assertSame(0, Order::count());
 
-        $page->set('deliveryType', 'normal')->assertSet('totals.fee', 5.0)->call('placeOrder')->assertHasNoErrors();
+        $page->set('deliveryType', 'normal')->assertSet('totals.fee', 5.0)
+            // Refused once, it cannot be picked again for this address
+            ->assertSee(__('checkout.fast_not_here'))->assertSeeHtml('value="fast" wire:model.live="deliveryType" disabled')
+            ->set('deliveryType', 'fast')->assertSet('deliveryType', 'normal')
+            ->call('placeOrder')->assertHasNoErrors();
         $this->assertFalse(Order::first()->express);
+
+        // Another address starts again
+        $this->checkout(4)->assertDontSee(__('checkout.fast_not_here'))->set('deliveryType', 'fast')->assertSet('totals.blocked', null);
     }
 
     public function test_fast_delivery_needs_the_shops_own_area_as_well_as_the_distance(): void
@@ -122,72 +128,59 @@ class DeliveryTypesTest extends TestCase
         $this->assertSame(__('checkout.out_range'), DeliveryQuote::for('fast', ['km' => 151])->problem);
     }
 
-    public function test_normal_delivery_tells_the_next_delivery_day_and_never_a_time(): void
-    {
-        $this->assertSame('اليوم', DeliveryQuote::for('normal', ['km' => 4] + self::IRBID)->arrival('ar'));
-        $this->days([1, 4]);
-
-        // Monday 11 January 2027, late that evening, then the days after
-        foreach ([
-            '2027-01-11 10:00' => 'اليوم',
-            '2027-01-11 23:50' => 'الخميس 14 يناير 2027',
-            '2027-01-12 09:00' => 'الخميس 14 يناير 2027',
-            '2027-01-15 09:00' => 'الاثنين 18 يناير 2027',
-        ] as $now => $label) {
-            $this->travelTo($now);
-            $quote = DeliveryQuote::for('normal', ['km' => 48] + self::MAFRAQ, 20);
-            $this->assertSame([3.0, $label], [$quote->fee, $quote->arrival('ar')]);
-        }
-
-    }
-
-    public function test_an_order_keeps_its_day_until_the_driver_leaves(): void
+    public function test_a_normal_delivery_has_no_day_until_the_shop_sets_one(): void
     {
         $this->travelTo('2027-01-12 10:00');
-        $this->days([4]);
-        $label = 'الخميس 14 يناير 2027';
-        $this->checkout(40)->assertSet('totals.eta', $label)->call('placeOrder')->assertHasNoErrors();
+        $this->checkout(40)->assertSet('totals.eta', __('checkout.eta_shop'))->assertSee(__('checkout.normal_when'))->assertDontSee('اليوم')
+            ->call('placeOrder')->assertHasNoErrors();
         $order = Order::first();
+        $url = "/api/v1/orders/{$order->reference}";
+        Livewire::test(OrderTracker::class, ['order' => $order])->assertSee(__('orders.arrival_shop'));
 
-        Livewire::test(OrderTracker::class, ['order' => $order])->assertSee($label)->assertDontSee(__('orders.arrival_wait'));
-
-        // An older app still sends the minutes it asked for
         Sanctum::actingAs(User::factory()->owner()->create());
-        $this->withHeader('Accept-Language', 'ar')->postJson("/api/v1/orders/{$order->reference}/accept", ['arrival_minutes' => 30])
-            ->assertOk()->assertJsonPath('data.delivery.label', $label)->assertJsonPath('data.delivery.set_by_shop', false);
-        $this->putJson("/api/v1/orders/{$order->reference}/arrival", ['minutes' => 30])->assertConflict();
+        $this->withHeader('Accept-Language', 'ar');
+        $this->postJson("$url/accept", ['arrival_date' => '2027-01-11'])->assertUnprocessable();
+        // An older app sends minutes, or nothing: the day is still the shop's to set
+        $this->postJson("$url/accept", ['arrival_minutes' => 30])->assertOk()
+            ->assertJsonPath('data.delivery.label', null)->assertJsonPath('data.delivery.set_by_shop', false);
+        $this->putJson("$url/arrival", ['minutes' => 30])->assertConflict();
+        $this->putJson("$url/arrival", [])->assertUnprocessable();
 
-        $this->travelTo('2027-01-13 16:00');
-        foreach ([OrderStatus::Processing, OrderStatus::Ready, OrderStatus::OnTheWay] as $status) {
-            $order->refresh()->moveTo($status);
+        $label = 'الخميس 14 يناير 2027';
+        $this->putJson("$url/arrival", ['date' => '2027-01-14'])->assertOk()->assertJsonPath('data.delivery.label', $label);
+        foreach (['processing', 'ready', 'on_the_way'] as $status) {
+            $this->postJson("$url/status", ['status' => $status])->assertOk()->assertJsonPath('data.delivery.label', $label);
         }
+        Livewire::test(OrderTracker::class, ['order' => $order->fresh()])->assertSee($label)->assertDontSee(__('orders.arrival_shop'));
+
+        $this->travelTo('2027-01-14 20:00');
         $this->assertSame('اليوم', $order->fresh()->arrivalLabel('ar'));
         $this->assertFalse($order->fresh()->isLate());
-        Livewire::test(OrderTracker::class, ['order' => $order->fresh()])->assertSee('اليوم')->assertDontSee('باقي');
+        $this->travelTo('2027-01-15 08:00');
+        $this->assertTrue($order->fresh()->isLate());
     }
 
-    public function test_the_owner_sets_the_days_prices_and_preparation(): void
+    public function test_the_day_is_set_while_accepting(): void
+    {
+        $this->travelTo('2027-01-12 10:00');
+        $this->checkout(40)->call('placeOrder');
+        Sanctum::actingAs(User::factory()->owner()->create());
+
+        $this->withHeader('Accept-Language', 'ar')->postJson('/api/v1/orders/'.Order::first()->reference.'/accept', ['arrival_date' => '2027-01-12'])
+            ->assertOk()->assertJsonPath('data.delivery.label', 'اليوم')->assertJsonPath('data.delivery.set_by_shop', true);
+    }
+
+    public function test_the_owner_sets_the_prices_and_preparation(): void
     {
         $page = Livewire::actingAs(User::factory()->owner()->create())->test(DeliverySettings::class);
-        $zone = array_key_last($page->get('data.delivery.zones'));
 
-        $page->set("data.delivery.zones.$zone.days", ['4', '1'])
-            ->set('data.delivery.prep_minutes', 25)
+        $page->set('data.delivery.prep_minutes', 25)
             ->set('data.delivery.express.bands', [['from' => 0, 'to' => 5, 'fee' => 2]])
             ->call('save')->assertHasErrors('data.delivery.express.bands')
             ->set('data.delivery.express.bands', [['from' => 5, 'to' => 20, 'fee' => 4], ['from' => 0, 'to' => 5, 'fee' => 2]])
             ->call('save')->assertHasNoErrors();
 
-        $saved = ShopSettings::get('delivery.zones')[2];
-        $this->assertSame([1, 4], $saved['days']);
         $this->assertSame(25, ShopSettings::get('delivery.prep_minutes'));
         $this->assertSame(2.0, DeliveryQuote::for('fast', ['km' => 5])->fee);
-        $this->assertArrayNotHasKey('days', ShopSettings::get('delivery.zones')[0]);
-    }
-
-    /** @param list<int> $days */
-    private function days(array $days): void
-    {
-        ShopSettings::set('delivery.zones', [[...config('shop.delivery.zones')[2], 'days' => $days]]);
     }
 }

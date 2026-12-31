@@ -7,6 +7,7 @@ import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/arrival_day_sheet.dart';
 import '../widgets/arrival_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/order_actions.dart';
@@ -42,11 +43,18 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   Future<void> _changeArrival(Order order) async {
-    final minutes = await askArrival(context, order);
-    if (minutes == null || !mounted) return;
-    final error = await AppScope.read(context).setArrival(order, minutes);
+    final String? error;
+    if (order.delivery!.express) {
+      final minutes = await askArrival(context, order);
+      if (minutes == null || !mounted) return;
+      error = await AppScope.read(context).setArrival(order, minutes);
+    } else {
+      final day = (await askArrivalDay(context, order))?.day;
+      if (day == null || !mounted) return;
+      error = await AppScope.read(context).setArrivalDay(order, day);
+    }
     if (!mounted) return;
-    toast(context, error ?? tr(context, 'arrival_saved'));
+    toast(context, error ?? tr(context, order.delivery!.express ? 'arrival_saved' : 'day_saved'));
     await _load();
   }
 
@@ -100,14 +108,13 @@ class _OrderScreenState extends State<OrderScreen> {
       ),
       OrderDate(order),
       ArrivalLine(order),
-      // Normal delivery is told as a day, so only fast delivery has a time to change
-      if ((order.delivery?.express ?? false) && order.isOpen && !order.isPending && (state.user?.can(Can.ordersStatus) ?? false))
+      if (order.delivery != null && order.isOpen && !order.isPending && (state.user?.can(Can.ordersStatus) ?? false))
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: state.busy.contains(order.reference) ? null : () => _changeArrival(order),
             icon: const Icon(Icons.schedule),
-            label: Text(tr(context, 'arrival_change')),
+            label: Text(tr(context, order.delivery!.express ? 'arrival_change' : (order.delivery!.label == null ? 'day_set' : 'day_change'))),
           ),
         ),
       const SizedBox(height: 12),

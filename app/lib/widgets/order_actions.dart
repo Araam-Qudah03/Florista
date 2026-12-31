@@ -4,6 +4,7 @@ import '../api/models.dart';
 import '../l10n.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import 'arrival_day_sheet.dart';
 import 'arrival_sheet.dart';
 import 'cancel_dialog.dart';
 import 'common.dart';
@@ -33,10 +34,15 @@ class OrderActions extends StatelessWidget {
       onDone?.call();
     }
 
-    /// A delivery is accepted together with its arrival time.
+    /// A delivery is accepted together with its arrival: a time for fast delivery, a day for normal delivery.
     Future<void> accept() async {
-      // An area with its own delivery hours has its arrival time already
-      if (!(order.delivery?.express ?? false)) return run(() => state.accept(order));
+      final delivery = order.delivery;
+      if (delivery == null) return run(() => state.accept(order));
+      if (!delivery.express) {
+        final choice = await askArrivalDay(context, order);
+        if (choice != null) await run(() => state.accept(order, arrivalDate: choice.day));
+        return;
+      }
       final minutes = await askArrival(context, order);
       if (minutes != null) await run(() => state.accept(order, arrivalMinutes: minutes));
     }

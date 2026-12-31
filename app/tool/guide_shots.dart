@@ -1,7 +1,8 @@
 // Pictures of the app for the user guide (site/resources/guide), drawn from the app's own screens against a test site
 // with demo data. Not part of the app or its tests. Run from app/:
 //   flutter test --no-pub tool/guide_shots.dart --dart-define=API_BASE=<test site> --dart-define=TOKEN=<owner's token>
-//     --dart-define=ORDER=<pending delivery> --dart-define=BOOKING=<waiting booking> --dart-define=OUT=<folder>
+//     --dart-define=ORDER=<pending fast delivery> --dart-define=DAY_ORDER=<pending normal delivery>
+//     --dart-define=BOOKING=<waiting booking> --dart-define=OUT=<folder>
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -30,6 +31,7 @@ import 'package:material_ui/material_ui.dart';
 
 const token = String.fromEnvironment('TOKEN');
 const order = String.fromEnvironment('ORDER');
+const dayOrder = String.fromEnvironment('DAY_ORDER');
 const booking = String.fromEnvironment('BOOKING');
 const out = String.fromEnvironment('OUT');
 const only = String.fromEnvironment('ONLY');
@@ -170,6 +172,11 @@ void main() {
     await shot('app-orders', home);
     await shot('app-order', () => go(const OrderScreen(reference: order)));
     await shot('app-arrival', () => say('قبول'));
+    await shot('app-arrival-day', () async {
+      await go(const OrderScreen(reference: dayOrder));
+      await say('قبول');
+      await say('غداً');
+    });
     await shot('app-cancel', () async {
       await go(const OrderScreen(reference: order));
       await say('إلغاء الطلب');

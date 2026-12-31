@@ -75,8 +75,8 @@ class OrderResource extends JsonResource
                 'map_url' => $this->mapUrl(),
             ]),
             'points' => ['used' => (int) $this->points_used, 'earned' => (int) $this->points_earned, 'label' => $this->pointsLabel(), 'left' => $this->points_left],
-            // The time told to the customer; null for other channels and for orders from before estimates existed
-            'delivery' => $this->delivery_from_minutes === null ? null : [
+            // The arrival told to the customer; null for other channels. The label is null until there is one to tell
+            'delivery' => $this->channel !== OrderChannel::Delivery ? null : [
                 'express' => $this->express,
                 // The kind the customer picked, in words
                 'type_label' => $this->deliveryTypeLabel(),

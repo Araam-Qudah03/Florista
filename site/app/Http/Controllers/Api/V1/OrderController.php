@@ -11,6 +11,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
@@ -24,6 +25,9 @@ class OrderController extends Controller
 {
     /** From five minutes to one day. */
     private const ARRIVAL_RULES = ['integer', 'min:5', 'max:1440'];
+
+    /** The day of a normal delivery: today or later. */
+    private const DAY_RULES = ['date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:+1 year'];
 
     /**
      * Today's orders (shop time), newest first, every status, with the day's count and sales.
@@ -61,19 +65,19 @@ class OrderController extends Controller
 
     public function accept(Request $request, Order $order): JsonResponse
     {
-        $data = $request->validate(['arrival_minutes' => ['nullable', ...self::ARRIVAL_RULES]]);
+        $data = $request->validate(['arrival_minutes' => ['nullable', ...self::ARRIVAL_RULES], 'arrival_date' => ['nullable', ...self::DAY_RULES]]);
 
-        return $this->move($request, $order, OrderStatus::Confirmed, arrivalMinutes: isset($data['arrival_minutes']) ? (int) $data['arrival_minutes'] : null);
+        return $this->move($request, $order, OrderStatus::Confirmed, arrival: self::arrivalOf($data['arrival_date'] ?? null, $data['arrival_minutes'] ?? null));
     }
 
     /**
-     * The team changes the arrival time of an accepted delivery.
+     * The team changes the arrival of an accepted delivery: a time for fast delivery, a day for normal delivery.
      */
     public function arrival(Request $request, Order $order): JsonResponse
     {
-        $data = $request->validate(['minutes' => ['required', ...self::ARRIVAL_RULES]]);
+        $data = $request->validate(['minutes' => ['required_without:date', ...self::ARRIVAL_RULES], 'date' => ['nullable', ...self::DAY_RULES]]);
 
-        return $this->attempt($order, fn () => $order->setArrival((int) $data['minutes'], $request->user()));
+        return $this->attempt($order, fn () => $order->setArrival(self::arrivalOf($data['date'] ?? null, $data['minutes'] ?? null), $request->user()));
     }
 
     public function cancel(Request $request, Order $order): JsonResponse
@@ -99,9 +103,18 @@ class OrderController extends Controller
         return Storage::disk('local')->response($order->receipt_path);
     }
 
-    private function move(Request $request, Order $order, OrderStatus $to, ?string $reason = null, ?int $arrivalMinutes = null): JsonResponse
+    private static function arrivalOf(?string $date, int|string|null $minutes): int|Carbon|null
     {
-        return $this->attempt($order, fn () => $order->moveTo($to, $request->user(), $reason, $arrivalMinutes));
+        return match (true) {
+            $date !== null => Carbon::parse($date),
+            $minutes !== null => (int) $minutes,
+            default => null,
+        };
+    }
+
+    private function move(Request $request, Order $order, OrderStatus $to, ?string $reason = null, int|Carbon|null $arrival = null): JsonResponse
+    {
+        return $this->attempt($order, fn () => $order->moveTo($to, $request->user(), $reason, $arrival));
     }
 
     private function attempt(Order $order, Closure $change): JsonResponse

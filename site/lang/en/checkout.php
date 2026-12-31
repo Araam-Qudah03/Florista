@@ -20,6 +20,8 @@ return [
     'eta' => 'Est. delivery time',
     'prep_eta' => 'Est. preparation time',
     'due' => 'Amount due',
+    'eta_shop' => 'The shop tells you once it has your order',
+    'normal_when' => 'The shop tells you when it arrives once it has your order.',
     'eta_need_addr' => 'After you add the address',
     'range_min' => ':a–:b minutes',
     'range_long' => ':a to :b',

@@ -53,7 +53,7 @@ class ArrivalLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final delivery = order.delivery;
-    if (delivery == null || (delivery.label == null && !delivery.express)) return const SizedBox.shrink();
+    if (delivery == null || (delivery.label == null && !order.isOpen)) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.only(top: 10),

@@ -270,8 +270,12 @@ class ApiClient {
 
   Future<Order> order(String reference) async => Order.fromJson((await _send(() => _dio.get('/orders/$reference')))['data']);
 
-  Future<Order> accept(String reference, {int? arrivalMinutes}) async =>
-      Order.fromJson((await _send(() => _dio.post('/orders/$reference/accept', data: {'arrival_minutes': ?arrivalMinutes})))['data']);
+  Future<Order> accept(String reference, {int? arrivalMinutes, String? arrivalDate}) async =>
+      Order.fromJson((await _send(() => _dio.post('/orders/$reference/accept', data: {'arrival_minutes': ?arrivalMinutes, 'arrival_date': ?arrivalDate})))['data']);
+
+  /// The day of a normal delivery, as 2027-01-14.
+  Future<Order> setArrivalDay(String reference, String date) async =>
+      Order.fromJson((await _send(() => _dio.put('/orders/$reference/arrival', data: {'date': date})))['data']);
 
   Future<Order> setArrival(String reference, int minutes) async =>
       Order.fromJson((await _send(() => _dio.put('/orders/$reference/arrival', data: {'minutes': minutes})))['data']);
