@@ -21,6 +21,7 @@ document.addEventListener("alpine:init", () => {
     // The pin is read from $wire: in these options it would change with every render and restart the map.
     // Kept outside Alpine's state: its proxies break Google's objects
     let wire, maps, map, places, session, asked = 0, timer, starting = false;
+    let placeName = ""; // of the search result the pin is on; kept while zooming, gone once the pin moves
 
     return {
       query: "", results: [], message: "", locating: false,
@@ -41,14 +42,15 @@ document.addEventListener("alpine:init", () => {
             center: point ? { lat: point.lat, lng: point.lng } : shop, zoom: point ? 17 : 13,
             disableDefaultUI: true, zoomControl: true, gestureHandling: "greedy", clickableIcons: false,
           });
-          map.addListener("dragend", () => this.send());
+          map.addListener("dragend", () => { placeName = ""; this.send(); });
           map.addListener("click", e => this.goTo(e.latLng));
           map.addListener("zoom_changed", () => { if (wire.point) this.send(); });
         } catch { this.message = texts.failed; }
         starting = false;
       },
 
-      goTo(position) {
+      goTo(position, name = "") {
+        placeName = name;
         map.panTo(position);
         if (map.getZoom() < 16) map.setZoom(16);
         this.send(position);
@@ -60,7 +62,7 @@ document.addEventListener("alpine:init", () => {
         timer = setTimeout(() => {
           const c = position ?? map.getCenter();
           const [lat, lng] = typeof c.lat === "function" ? [c.lat(), c.lng()] : [c.lat, c.lng];
-          wire.setPoint(lat, lng);
+          wire.setPoint(lat, lng, placeName);
         }, 500);
       },
 
@@ -89,7 +91,7 @@ document.addEventListener("alpine:init", () => {
         try {
           const place = new places.Place({ id: result.id, requestedLanguage: lang });
           await place.fetchFields({ fields: ["location"] });
-          this.goTo(place.location);
+          this.goTo(place.location, [result.main, result.sub].filter(Boolean).join(lang === "ar" ? "، " : ", "));
         } catch { this.message = texts.failed; }
         session = undefined; // Google bills one search up to the pick
       },

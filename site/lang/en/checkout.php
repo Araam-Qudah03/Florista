@@ -98,7 +98,7 @@ return [
     'addr_save' => 'Save address',
     'demo_dist' => 'Demo: driving distance from the shop',
     'not_here' => 'Not available for your address',
-    'out_range' => 'Delivery is not available for your location.',
+    'out_range' => 'There is no delivery price for your location yet. Contact us or try again later.',
 
     'need_addr' => 'Please confirm the delivery address on the map to calculate the delivery fee.',
     'need_car' => 'Enter the car type and colour.',

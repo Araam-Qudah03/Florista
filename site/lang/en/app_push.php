@@ -18,6 +18,11 @@ return [
     'new_message' => [
         'title' => 'New customer message',
     ],
+    'no_delivery_price' => [
+        'title' => 'A customer from a place without a delivery price',
+        'body' => ':place · :name. Add its price in the delivery settings.',
+        'body_km' => ':km km away · :name. Add its price in the delivery settings.',
+    ],
     'waiter_call' => [
         'title' => 'Waiter call',
     ],

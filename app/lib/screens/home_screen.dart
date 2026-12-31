@@ -10,6 +10,7 @@ import '../widgets/order_card.dart';
 import '../widgets/shop_status.dart';
 import '../api/admin_models.dart';
 import 'admin/admin_drawer.dart';
+import 'admin_panel_screen.dart';
 import 'admin_tab.dart';
 import 'bookings/booking_screen.dart';
 import 'bookings/bookings_tab.dart';
@@ -57,7 +58,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final tool = state.openToolRequest;
     if (tool != null) {
       state.openToolRequest = null;
-      final screen = state.user == null ? null : AdminTab.tools(state.user!).where((t) => t.title == tool).firstOrNull?.screen;
+      final user = state.user;
+      final setting = (user?.isOwner ?? false) ? AdminDrawer.settings.where((s) => s.title == tool).firstOrNull : null;
+      final screen = setting != null
+          ? (BuildContext _) => AdminPanelScreen(page: setting.page, title: setting.title)
+          : user == null
+          ? null
+          : AdminTab.tools(user).where((t) => t.title == tool).firstOrNull?.screen;
       if (screen != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) Navigator.push(context, MaterialPageRoute(builder: screen));

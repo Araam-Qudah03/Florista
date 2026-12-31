@@ -6,15 +6,18 @@ use App\Enums\OrderChannel;
 use App\Enums\PaymentMethod;
 use App\Shop\Cart;
 use App\Shop\CustomerSession;
+use App\Shop\DeliveryPricing;
 use App\Shop\DeliveryQuote;
 use App\Shop\DrivingDistance;
 use App\Shop\Loyalty;
 use App\Shop\Money;
 use App\Shop\PlaceOrder;
+use App\Shop\Push\StaffPush;
 use App\Shop\ShopStatus;
 use App\Shop\TableSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -216,9 +219,12 @@ class Checkout extends Component
     }
 
     /**
-     * The customer moved the map: measures the road from the shop to the pin.
+     * The customer moved the map: measures the road from the shop to the pin. A place without a delivery price is told to
+     * the admin, who may add its area.
+     *
+     * @param  string  $place  the name of a search result, only for that message
      */
-    public function setPoint(float $lat, float $lng): void
+    public function setPoint(float $lat, float $lng, string $place = ''): void
     {
         $this->resetValidation('point');
         $this->point = null;
@@ -241,6 +247,11 @@ class Checkout extends Component
         }
 
         $this->point = ['lat' => round($lat, 6), 'lng' => round($lng, 6), 'km' => $km];
+
+        $customer = CustomerSession::current();
+        if ($customer && ! $this->draftQuote()->available() && ! app(DeliveryPricing::class)->rowFor($this->point)) {
+            StaffPush::noDeliveryPrice($customer, $this->point, Str::limit(Str::squish($place), 80));
+        }
     }
 
     public function saveAddress(): void

@@ -39,7 +39,7 @@ class Push {
     FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
     FirebaseMessaging.onMessage.listen((message) {
       onMessage(message);
-      if (const {'new_booking', 'new_review', 'new_message'}.contains(message.data['type'])) _showUpdate(message, locale);
+      if (const {'new_booking', 'new_review', 'new_message', 'no_delivery_price'}.contains(message.data['type'])) _showUpdate(message, locale);
     });
     FirebaseMessaging.onMessageOpenedApp.listen((message) => onOpen(message.data));
     final initial = await FirebaseMessaging.instance.getInitialMessage();

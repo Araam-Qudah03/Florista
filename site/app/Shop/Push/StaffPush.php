@@ -5,18 +5,23 @@ namespace App\Shop\Push;
 use App\Enums\Permission;
 use App\Models\Booking;
 use App\Models\ContactMessage;
+use App\Models\Customer;
 use App\Models\DeviceToken;
 use App\Models\Order;
 use App\Models\Review;
 use App\Models\WaiterCall;
+use App\Shop\DeliveryPricing;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
  * Pushes to the devices of every active account that sees the orders: a new order, a new booking and a waiter call. Sent after the response, so the customer never
  * waits for Firebase. On Android they use the app's own channel with the shop's loud alarm. Bookings,
- * reviews and contact messages go to the accounts that may open them, on a channel with the phone's usual sound.
+ * reviews and contact messages go to the accounts that may open them, on a channel with the phone's usual sound. A place
+ * without a delivery price goes to the admin alone, who sets the prices.
  */
 class StaffPush
 {
@@ -87,6 +92,51 @@ class StaffPush
         );
     }
 
+    /**
+     * A customer's place has no delivery price. Once per customer and place in 6 hours, and at most 5 places an hour, so
+     * moving the pin around does not ring again and again.
+     *
+     * @param  array{lat: float, lng: float, km: float}  $point
+     */
+    public static function noDeliveryPrice(Customer $customer, array $point, string $place): void
+    {
+        $key = 'no-delivery-price:'.$customer->id;
+
+        if (RateLimiter::tooManyAttempts($key, 5) || ! Cache::add($key.':'.round($point['lat'], 1).':'.round($point['lng'], 1), true, now()->addHours(6))) {
+            return;
+        }
+        RateLimiter::hit($key, 3600);
+
+        dispatch(fn (StaffPush $push) => $push->sendNoDeliveryPrice($customer->id, $point, $place))->afterResponse();
+    }
+
+    /**
+     * @param  array{lat: float, lng: float, km: float}  $point
+     */
+    public function sendNoDeliveryPrice(int $customerId, array $point, string $place): int
+    {
+        $customer = Customer::find($customerId);
+
+        if (! $customer) {
+            return 0;
+        }
+
+        return $this->toTeam(
+            type: 'no_delivery_price',
+            data: ['customer' => (string) $customer->id, 'at' => $point['lat'].','.$point['lng']],
+            text: fn (string $locale): array => [
+                __('app_push.no_delivery_price.title', [], $locale),
+                __($place === '' ? 'app_push.no_delivery_price.body_km' : 'app_push.no_delivery_price.body', [
+                    'place' => $place,
+                    'km' => DeliveryPricing::kmLabel($point['km']),
+                    'name' => $customer->name,
+                ], $locale),
+            ],
+            permission: null,
+            loud: false,
+        );
+    }
+
     public function sendNewBooking(int $bookingId): int
     {
         $booking = Booking::find($bookingId);
@@ -153,9 +203,10 @@ class StaffPush
     /**
      * @param  array<string, string>  $data
      * @param  callable(string): array{0: string, 1: string}  $text
+     * @param  Permission|null  $permission  who gets it; null = the admin alone
      * @return int Devices the push reached
      */
-    private function toTeam(string $type, array $data, callable $text, Permission $permission = Permission::OrdersView, bool $loud = true): int
+    private function toTeam(string $type, array $data, callable $text, ?Permission $permission = Permission::OrdersView, bool $loud = true): int
     {
         if (! $this->fcm->enabled()) {
             return 0;
@@ -163,7 +214,7 @@ class StaffPush
 
         $sent = 0;
         $devices = DeviceToken::with('user')->get()
-            ->filter(fn (DeviceToken $device): bool => (bool) $device->user?->allows($permission));
+            ->filter(fn (DeviceToken $device): bool => (bool) ($permission ? $device->user?->allows($permission) : $device->user?->isOwner()));
 
         foreach ($devices as $device) {
             [$title, $body] = $text($device->user->locale === 'en' ? 'en' : 'ar');

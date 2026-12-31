@@ -37,7 +37,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   /// The same for a booking's notification.
   String? openBookingRequest;
 
-  /// The same for a review's or a message's: 'reviews' or 'messages'.
+  /// The same for a review's or a message's: 'reviews' or 'messages'. A place without a delivery price opens
+  /// 'set_delivery'.
   String? openToolRequest;
 
   Timer? _timer;
@@ -64,6 +65,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         openToolRequest = switch (data['type']) {
           'new_review' => 'reviews',
           'new_message' => 'messages',
+          'no_delivery_price' => 'set_delivery',
           _ => null,
         };
         refreshLive();

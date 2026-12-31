@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Enums\OrderStatus;
 use App\Enums\Permission;
+use App\Livewire\Checkout;
 use App\Livewire\ContactForm;
 use App\Livewire\OrderReview;
 use App\Models\Booking;
@@ -18,6 +19,7 @@ use App\Shop\Push\StaffPush;
 use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Mockery\MockInterface;
@@ -94,6 +96,32 @@ class UnseenApiTest extends TestCase
 
         app(StaffPush::class)->sendNewOrder($order->id);
         $this->assertSame(['florista_orders', 'florista_alarm'], $this->channelAndSound('new_order', $orders));
+    }
+
+    public function test_a_place_without_a_delivery_price_is_told_to_the_admin_alone_and_once(): void
+    {
+        $this->fakeFirebase();
+        config(['services.google_maps.browser_key' => 'browser', 'services.google_maps.server_key' => 'server']);
+        Http::fake(['routes.googleapis.com/*' => Http::response(['routes' => [['distanceMeters' => 29400]]])]);
+        $admin = DeviceToken::factory()->for(User::factory()->owner()->create())->create()->token;
+        $this->deviceOf(Permission::OrdersView);
+        CustomerSession::signIn('Test Guest', '0791234567');
+        $checkout = Livewire::test(Checkout::class);
+
+        $checkout->call('setPoint', 31.95, 35.93, 'Amman');
+        $this->app->terminate();
+        $this->assertSame([], $this->sent);
+
+        $checkout->call('setPoint', 32.3326, 35.7517, 'Ajloun')->call('setPoint', 32.3331, 35.7519);
+        $this->app->terminate();
+        $this->assertSame([$admin], array_keys($this->sent['no_delivery_price']));
+        $this->assertStringContainsString('Ajloun', $this->sent['no_delivery_price'][$admin]['notification']['body']);
+        $this->assertStringContainsString('Test Guest', $this->sent['no_delivery_price'][$admin]['notification']['body']);
+        $this->assertQuiet('no_delivery_price', $admin);
+
+        $checkout->call('setPoint', 29.532, 35.006);
+        $this->app->terminate();
+        $this->assertStringContainsString('29.4', $this->sent['no_delivery_price'][$admin]['notification']['body']);
     }
 
     private function assertQuiet(string $type, string $token): void

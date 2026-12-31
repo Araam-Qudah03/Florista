@@ -573,3 +573,10 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 - Our choice: an area with no days picked is delivered every day, and an order placed on a delivery day is for the same day until midnight.
 - In the app a normal order is accepted without asking for a time, and has no "change the arrival time" button.
 - Replaces the price list of 8.22 and the hours of 8.44.
+
+### 8.52 The admin is told about a place without a delivery price (2026-12-31, Baianati)
+- The system's own prices stay Irbid 3 JOD, Amman 5 JOD and Mafraq 3 JOD. The admin adds any other place with its price. We set no price for other places: a 5 JOD price for them was tried and refused by Baianati.
+- From: a customer in no area read "delivery is not available for your location", and the shop never knew. To: they read that their location has no price yet, and the admin gets a notification in the app with the customer's name and the place. A tap opens the delivery settings.
+- The admin account alone gets it, because only it sets prices. It uses the phone's message sound, not the orders' alarm.
+- The place is told by its name when the customer picked it from the search, otherwise by its distance from the shop: finding a name for any pin needs a Google service that is not in use here.
+- Once per customer and place in 6 hours, and at most 5 places an hour per customer.

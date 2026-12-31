@@ -4822,3 +4822,25 @@ Added while it was being built:
 
 ### For the next shop's migration
 - Show a customer only their own price. Ask whether normal delivery is promised as a day or as a time.
+
+## Step: A notification for a place without a delivery price, app 1.4.7 (2026-12-31)
+
+### Prompt (copied in full)
+
+> اسمع، شايف الصورة لما اخترت عزلون بتوصيل عادي طلع لي غير متاح. ليش؟ أنا توصيل عادي عندي بيقدر يوصل على أي منطقة، ومجرد ما أحدد لوكيشن تاعي المفروض إنه يطلع لي دايركت قديش السعر، أو إنه يوصل نوتيفيكيشن للأدمن والأدمن يبعث له كم سعر التوصيل، أو ما بعرف الترتيب، بس المهم إنه السعر ما يطلع سعر التوصيل غير لما يحدد موقعه. تمام؟ يعني مجرد ما الزبون حط بالموقع عمان يطلع له دايركت سعر التوصيل، بس بالأول ما يكون طالع كبداية، لا بس يحدد الموقع. التوصيل السريع اللي هو داخل إربد حتى بعد 20 كيلومتر، طبعا هاي المعلومة ما بتطلع أبدا للزبون. الزبون اختار الموقع حتى بعد 20 كيلومتر بيطلع له توصيل سريع. اختار تعدى الشرط على طول بتطلع له نوتيفيكيشن إنه التوصيل السريع غير متاح، اختار توصيل عادي. يا رب تكوني فهمت.
+
+> معلومة إنه إحنا قلنا التوصيل العادي من منطقة لمنطقة والتوصيل السريع من كيلو لكيلو بس ضمن الشرط.
+
+> انا ما بدي تحدد العجلون قديش سعرها، انا بدي بس شغله واحده، انه لما يضغط انا هسه انا محطوط عندي بالسيستم اشي رئيسي اربث 3، عمان 5، المفرق 3. المدن الثانية إذا حدا اختار مدن هذا الادمن بضيفها، الادمن هو حر بإضافة المدن وكم سعرها. خلص إذا الزبون اختار لوكيشن مش موجود ضمن السعر الأساسي على السيستم أو السعر الأساسي على التطبيق مش موجود أو مش مربوط، يبعث نوتيفيكيشن للزبون، يبعث نوتيفيكيشن عفوا للادمن مش للزبون.
+> اعمل هاد
+
+### What was produced (decision: BRIEF 8.52)
+- The notification from the site, its tap in the app, the customer's message and the user guide.
+- App 1.4.7, which also accepts a normal order without asking for a time.
+
+### Problems and fixes
+- A price for "everywhere else" was built first and refused: prices are the admin's alone. It was taken out before it was saved.
+- Zooming the map after a search sent the pin again without the place's name. The name is now kept until the pin moves.
+
+### For the next shop's migration
+- When a rule leaves some customers out, tell the shop about them instead of only refusing them.
