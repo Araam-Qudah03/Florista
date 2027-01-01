@@ -198,6 +198,13 @@ return [
         'track_poll_seconds' => 3,
     ],
 
+    // Ordering needs no code: limits on new profiles and on orders, as [most, minutes]. The address limits are wide
+    // because every customer on the shop's own Wi-Fi shares one address.
+    'limits' => [
+        'profile' => ['device' => [10, 60], 'ip' => [120, 60], 'phone' => [10, 60]],
+        'order' => ['device' => [6, 10], 'ip' => [120, 60], 'phone' => [12, 60]],
+    ],
+
     // Home-page story: synced from ../data/scenes.json by `php artisan shop:sync-data`
     'story' => [
         'path' => resource_path('data/scenes.json'),
