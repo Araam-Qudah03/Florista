@@ -4861,3 +4861,21 @@ Added while it was being built:
 
 ### For the next shop's migration
 - Do not promise a day or a time the shop has not given. Ask first who decides it.
+
+## Ordering without a WhatsApp code
+- Date: 2027-01-02.
+
+### What was asked
+Baianati: remove the WhatsApp code as on The Line, check that everything works, then put the site on `florista.baianati.com`.
+
+### What was produced
+- **Sign-in**: name and phone only, on the live site too. The code field, its button and the development note are gone; the sheet is titled «لمن الطلب؟».
+- **Privacy**: a phone proves nothing without a code, so `App\Shop\CustomerSession` ties a profile to the device: a random value in the `fl_device` cookie (one year), its SHA-256 in `customers.device_hash`. `customers.phone` is no longer unique.
+- **Sign-out** forgets the device and asks first, because its orders do not show there again.
+- **Limits** (config `shop.limits`): new profiles and orders per device, address and phone.
+- **Tests**: `SignInWithoutCodeTest`.
+
+### What to know
+- Clearing the browser's data or changing the phone starts a new profile: earlier orders and points do not show there. Decide this before loyalty points are switched on.
+- The same person on two devices is two customers in the admin's list and reports.
+- The user guide was not changed.
