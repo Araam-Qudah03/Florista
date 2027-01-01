@@ -60,6 +60,7 @@ return [
     'none' => 'You have no orders yet.',
     'signed_in_as' => 'Orders of :name',
     'sign_out' => 'Sign out',
+    'sign_out_sure' => 'After signing out, your orders will not show on this device again. Continue?',
     'signin_first' => 'Sign in from the cart to see your orders.',
     'order' => 'Order',
     'placed_at' => 'Placed at',
