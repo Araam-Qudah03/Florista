@@ -120,7 +120,7 @@ return [
                 'The site stores no bank card numbers. CliQ receipts are seen only by the shop\'s team, to check the payment.',
             ]],
             ['title' => 'Cookies', 'text' => [
-                'We use only what the site needs to work: to remember your basket, language and sign-in. We use no advertising cookies.',
+                'We use only what the site needs to work: to remember your basket and language, and your device once you order (one year) so that only you see your orders. We use no advertising cookies.',
             ]],
             ['title' => 'Messages', 'text' => [
                 'We contact you by phone or WhatsApp about your order or booking.',
