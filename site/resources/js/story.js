@@ -1,6 +1,6 @@
 /* أزهار فلوريستا — the home-page story (layout "stage" in data/scenes.json), from the external UI package "new UI".
    The pinned bouquet is a GSAP timeline scrubbed by the scroll (ScrollTrigger). Timings are the package's own:
-   the pin lasts almost four screen heights on every device (PIN_SCREENS); the first glide from the entrance plays it and lands on «ما هي المناسبة؟».
+   the pin lasts just over two screen heights on every device (PIN_SCREENS); the first glide from the entrance plays it and lands on «ما هي المناسبة؟».
    Reduced motion: no timeline, the static copy shows.
    The butterfly flies over the page with requestAnimationFrame and stays still under reduced motion.
    Rendered by resources/views/partials/story.blade.php. */
@@ -10,10 +10,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 // How far the visitor scrolls to play the whole story, in screen heights: more is slower
-const PIN_SCREENS = 3.7;
+const PIN_SCREENS = 2.2;
 
 // «نختار الورد» and «نربط الباقة» (package times 32 to 75) take SLOW times the scroll of the rest of the story
-const SLOW_FROM = 32, SLOW_TO = 75, SLOW = 3;
+const SLOW_FROM = 32, SLOW_TO = 75, SLOW = 2;
 const at = t => t + (SLOW - 1) * Math.min(SLOW_TO - SLOW_FROM, Math.max(0, t - SLOW_FROM));
 const span = (t, duration) => at(t + duration) - at(t);
 
@@ -49,7 +49,7 @@ if (story) {
           start: "top top",
           pin: scene,
           end: () => "+=" + innerHeight * PIN_SCREENS,
-          scrub: 0.9,
+          scrub: 0.5,
           invalidateOnRefresh: true,
         },
       });

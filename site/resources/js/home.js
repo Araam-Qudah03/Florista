@@ -19,7 +19,7 @@ const hdrH = () => ($("#hdr") || {}).offsetHeight || 0;
 
 /* ---------- the glide: entrance → the next section ---------- */
 // How long the glide takes: long enough to see the bouquet being built on the way
-const GLIDE_MS = 8000;
+const GLIDE_MS = 4000;
 if (ent) {
   // the glide lands on «ما هي المناسبة؟» (#occasions); on the section after it, «أصناف», when there are no occasions
   const next = () => { const occasions = $("#occasions"); if (occasions && !occasions.hidden) return occasions; let el = ent.nextElementSibling; while (el && (el.hidden || el.tagName !== "SECTION")) el = el.nextElementSibling; return el; };

@@ -4879,3 +4879,21 @@ Baianati: remove the WhatsApp code as on The Line, check that everything works, 
 - Clearing the browser's data or changing the phone starts a new profile: earlier orders and points do not show there. Decide this before loyalty points are switched on.
 - The same person on two devices is two customers in the admin's list and reports.
 - The user guide was not changed.
+
+## Step: The live site's admin without styles, and the slow home scroll (2027-01-02)
+
+### Prompt (copied in full)
+
+> الادمن داشبورد الui تبعه ضارب
+> السكرولابيل بالصفحة الرئيسية بطل سريع بس صار كثير كثير بطيئ
+> بدي الحل
+
+> شوف المشامل وحلخا بعدين اعطيني نسخة التطبيق
+
+### What was found and changed
+- Admin: every file under `/css/filament`, `/js/filament` and `/fonts/filament` answers 404 on the server. They are not in git; `php artisan filament:upgrade` writes them after `composer install`, and that did not happen there. The fix is one command on the server, in `site/`: `php artisan filament:assets`. No code changed.
+- Home page: from `GLIDE_MS` 8000 to 4000 (`home.js`), `PIN_SCREENS` 3.7 to 2.2, `SLOW` 3 to 2 and `scrub` 0.9 to 0.5 (`story.js`). Why: the first scroll held the visitor for 8 s over 4.6 screens. It was length, not stutter: the live page kept 60 frames a second.
+- Measured in Chrome at 1440×800 and 390×800 with a simulated wheel: 8.2 s before, 4.2 s after, and it still stops at «ما هي المناسبة؟». Not checked on a real phone.
+
+### For the next shop's migration
+- After a deployment open `/admin/login` and check that its style files answer 200. With `composer install --no-scripts`, run `php artisan filament:assets` by hand.
