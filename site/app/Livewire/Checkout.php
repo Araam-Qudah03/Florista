@@ -32,8 +32,8 @@ use Livewire\WithFileUploads;
  * details for street units, notes, coupon and payment.
  *
  * "Confirm and pay" runs every check the platform runs, saves the order as Pending (App\Shop\PlaceOrder) and opens its
- * success and tracking page. Sign-in is name and phone in local and test builds until the WhatsApp code arrives;
- * there is no online card payment.
+ * success and tracking page. Sign-in is name and phone without a code; the profile belongs to the device
+ * (App\Shop\CustomerSession). There is no online card payment.
  */
 class Checkout extends Component
 {
@@ -160,14 +160,10 @@ class Checkout extends Component
     }
 
     /**
-     * Name and phone only. The WhatsApp code arrives in a later step; until then this runs in local builds and tests only.
+     * Name and phone only, no code: App\Shop\CustomerSession says whose profile it opens.
      */
     public function signIn(): void
     {
-        if (! app()->environment(['local', 'testing'])) {
-            throw ValidationException::withMessages(['phone' => __('shop.error')]);
-        }
-
         $data = $this->validate([
             'name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'regex:/^07\d{8}$/'],
@@ -354,6 +350,7 @@ class Checkout extends Component
 
         $session = TableSession::current();
         $payment = PaymentMethod::from($this->payment);
+        CustomerSession::limit('order', $customer->phone);
 
         $order = $placeOrder->handle(
             customer: $customer,

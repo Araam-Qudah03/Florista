@@ -8,7 +8,7 @@
       @foreach (\App\Shop\Loyalty::status($points) as $line)<small>{{ $line }}</small>@endforeach</section>
   @endif
   @if ($customer)
-    <form class="ord-who" method="post" action="{{ route('orders.sign-out') }}">
+    <form class="ord-who" method="post" action="{{ route('orders.sign-out') }}" data-sure="{{ __('orders.sign_out_sure') }}" onsubmit="return confirm(this.dataset.sure)">
       @csrf
       <span>{{ __('orders.signed_in_as', ['name' => $customer->name]) }} <bdi>{{ $customer->phone }}</bdi></span>
       <button class="btn outline" type="submit">{{ __('orders.sign_out') }}</button>

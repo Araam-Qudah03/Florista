@@ -405,6 +405,7 @@ From: a booking link that opened WhatsApp. To: the bookings of 8.9 (with its Ste
 
 ### 8.20 Order privacy, the panel's second password, fast delivery wording, user guide (2026-12-28, Baianati's request)
 - Each customer sees only their own orders, in «طلباتي» and on the tracking page; anyone else gets "not found", also with the link. Added: «تسجيل الخروج» for a shared device (the address goes too), an open tracking page stops when another customer signs in, and the browser keeps no copy of these pages.
+- **Replaced on 2027-01-02 (Baianati):** no WhatsApp code for now. Customers order with name and phone on the live site too, and a profile belongs to the device (a cookie), so a typed phone number never opens another customer's orders or points. Before that:
 - Still needed before going live: the WhatsApp code at sign-in. Without it a customer is known only by the phone typed. The live site refuses sign-in until the code exists, so this cannot leak there; local and test builds accept any phone.
 - «لوحة الأدمن» in the app. From: email and password again, and a lock after 10 idle minutes. To: opens directly for the signed-in admin. Baianati chose this after being told that whoever holds the admin's unlocked phone can change accounts, passwords and prices. Signing in to the app and to the web admin still needs the password, and the site still refuses every non-admin account. The unlock routes stay for older builds.
 - Fast delivery is told only for addresses up to 20 km. The about page's general promise «توصيل سريع وآمن» became «توصيل آمن».
